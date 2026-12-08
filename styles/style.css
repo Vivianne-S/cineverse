@@ -31,13 +31,13 @@
     var(--color-violet)
   );
 
-  /* Glass surfaces (applied to components in Phase 01.3+) */
-  --glass-bg: rgba(21, 16, 32, 0.55);
-  --glass-bg-strong: rgba(33, 21, 47, 0.72);
-  --glass-border: rgba(233, 213, 255, 0.12);
-  --glass-border-accent: rgba(255, 45, 170, 0.28);
-  --blur-panel: 16px;
-  --blur-subtle: 8px;
+  /* Glass surfaces — Neon Liquid Glass (Phase 01.3+) */
+  --glass-bg: rgba(21, 16, 32, 0.28);
+  --glass-bg-strong: rgba(33, 21, 47, 0.38);
+  --glass-border: rgba(233, 213, 255, 0.2);
+  --glass-border-accent: rgba(255, 45, 170, 0.38);
+  --blur-panel: 14px;
+  --blur-subtle: 10px;
 
   /* Opaque fallback when backdrop-filter is unavailable */
   --glass-fallback-bg: var(--color-surface);
@@ -145,16 +145,18 @@
 html {
   color-scheme: dark;
   hanging-punctuation: first last;
+  background-color: var(--color-bg);
 }
 
 body {
+  position: relative;
   min-height: 100vh;
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   color: var(--color-text);
-  background-color: var(--color-bg);
+  background-color: transparent;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -277,4 +279,178 @@ p {
 .skip-link:focus,
 .skip-link:focus-visible {
   transform: translateY(0);
+}
+
+/* ==========================================================================
+   Phase 01.3: Neon Liquid Glass — artwork background and glass panels
+   ========================================================================== */
+
+/* Foreground sits above the fixed background (z-index 0), not below body paint */
+body > .app-shell,
+body > .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Background artwork — assets/images/bg.png
+   -------------------------------------------------------------------------- */
+.app-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  background-image: url("../assets/images/bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Legacy glow nodes remain in HTML but must not compete with artwork */
+.app-background__glow {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Neon Liquid Glass — multilayer panel material
+   -------------------------------------------------------------------------- */
+.glass-panel,
+.glass-surface {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(1.45) brightness(1.04);
+  backdrop-filter: blur(var(--blur-panel)) saturate(1.45) brightness(1.04);
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    var(--shadow-panel),
+    0 12px 48px rgba(8, 6, 15, 0.32),
+    0 0 1px rgba(255, 45, 170, 0.45),
+    0 0 1px rgba(34, 211, 238, 0.35),
+    0 0 22px rgba(255, 45, 170, 0.18),
+    0 0 28px rgba(34, 211, 238, 0.12),
+    0 0 36px rgba(139, 92, 246, 0.1),
+    inset 0 1px 0 rgba(248, 247, 255, 0.28),
+    inset 1px 0 0 rgba(255, 45, 170, 0.08),
+    inset -1px 0 0 rgba(34, 211, 238, 0.08),
+    inset 0 0 32px rgba(217, 70, 239, 0.06),
+    inset 0 -20px 40px rgba(59, 130, 246, 0.07);
+}
+
+.watchlist-panel.glass-panel {
+  background: var(--glass-bg-strong);
+}
+
+.glass-surface {
+  background: var(--glass-bg-strong);
+  border-radius: var(--radius-lg);
+  -webkit-backdrop-filter: blur(var(--blur-subtle)) saturate(1.5) brightness(1.05);
+  backdrop-filter: blur(var(--blur-subtle)) saturate(1.5) brightness(1.05);
+  box-shadow:
+    var(--shadow-soft),
+    0 0 1px rgba(255, 45, 170, 0.5),
+    0 0 1px rgba(34, 211, 238, 0.4),
+    0 0 24px rgba(255, 45, 170, 0.16),
+    0 0 30px rgba(34, 211, 238, 0.14),
+    inset 0 1px 0 rgba(248, 247, 255, 0.3),
+    inset 1px 0 0 rgba(255, 45, 170, 0.1),
+    inset -1px 0 0 rgba(34, 211, 238, 0.1),
+    inset 0 0 24px rgba(217, 70, 239, 0.07),
+    inset 0 -14px 28px rgba(59, 130, 246, 0.09);
+}
+
+/* Luminous gradient edge — pink / violet / cyan rim light */
+.glass-panel::before,
+.glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+      145deg,
+      rgba(255, 45, 170, 0.92) 0%,
+      rgba(217, 70, 239, 0.65) 18%,
+      rgba(139, 92, 246, 0.42) 42%,
+      rgba(34, 211, 238, 0.68) 68%,
+      rgba(59, 130, 246, 0.48) 88%,
+      rgba(255, 45, 170, 0.55) 100%
+    ),
+    linear-gradient(
+      325deg,
+      rgba(34, 211, 238, 0.35) 0%,
+      transparent 40%,
+      rgba(255, 45, 170, 0.35) 100%
+    );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Gloss + crystal sheen — top/side only so text is never washed out */
+.glass-panel::after,
+.glass-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      118deg,
+      rgba(248, 247, 255, 0.22) 0%,
+      rgba(233, 213, 255, 0.08) 22%,
+      transparent 42%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(248, 247, 255, 0.06) 0%,
+      transparent 38%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 72%,
+      rgba(34, 211, 238, 0.07) 88%,
+      rgba(255, 45, 170, 0.05) 100%
+    );
+  background-size: 100% 48%, 100% 36%, 100% 28%;
+  background-repeat: no-repeat;
+  background-position: top left, top center, bottom center;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.glass-panel > *,
+.glass-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Readable type on bright ribbon areas — shadow on text, not a panel overlay */
+.glass-panel :where(h1, h2, h3, h4, p, label, legend, li),
+.glass-surface :where(h2, h3, p) {
+  text-shadow:
+    0 1px 2px rgba(8, 6, 15, 0.85),
+    0 2px 12px rgba(8, 6, 15, 0.45);
+}
+
+.glass-panel :where(.panel-header__tagline, .discovery-section__note) {
+  color: var(--color-lavender);
+}
+
+.glass-panel :where(.panel-header__intro, .featured-carousel__description) {
+  color: var(--color-text);
 }
