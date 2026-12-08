@@ -19,15 +19,16 @@
   <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Decorative aurora layers — styled in Phase 01.3 -->
+  <!-- Background -->
   <div class="app-background" aria-hidden="true">
     <div class="app-background__glow app-background__glow--primary"></div>
     <div class="app-background__glow app-background__glow--secondary"></div>
   </div>
 
   <div class="app-shell">
+    <!-- Navigation -->
     <aside class="app-rail" aria-label="Application sidebar">
-      <a class="app-rail__brand" href="#main-content">
+      <a class="app-rail__brand" href="#main-content" aria-label="Cineverse">
         <span class="app-rail__logo" aria-hidden="true"></span>
         <span class="app-rail__name">Cineverse</span>
       </a>
@@ -35,7 +36,12 @@
       <nav class="app-rail__nav" aria-label="Primary">
         <ul class="nav-list">
           <li class="nav-list__item">
-            <a class="nav-link nav-link--active" href="#discover" aria-current="page">
+            <a
+              class="nav-link nav-link--active"
+              href="#discover"
+              aria-current="page"
+              aria-label="Discover"
+            >
               <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -46,7 +52,7 @@
             </a>
           </li>
           <li class="nav-list__item">
-            <span class="nav-link nav-link--unavailable" aria-disabled="true">
+            <span class="nav-link nav-link--unavailable" aria-disabled="true" aria-label="Movies, coming soon">
               <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -58,7 +64,11 @@
             </span>
           </li>
           <li class="nav-list__item">
-            <span class="nav-link nav-link--unavailable" aria-disabled="true">
+            <span
+              class="nav-link nav-link--unavailable"
+              aria-disabled="true"
+              aria-label="TV Shows, coming soon"
+            >
               <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -70,7 +80,7 @@
             </span>
           </li>
           <li class="nav-list__item">
-            <a class="nav-link" href="#watchlist-panel">
+            <a class="nav-link" href="#watchlist-panel" aria-label="My Watchlist">
               <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -96,6 +106,7 @@
         </p>
       </header>
 
+      <!-- Featured movies -->
       <section
         id="featured-carousel"
         class="featured-carousel"
@@ -156,9 +167,10 @@
         </div>
       </section>
 
+      <!-- Search -->
       <section id="discover" class="search-section" aria-labelledby="search-heading">
         <h2 id="search-heading" class="search-section__heading">Search</h2>
-        <!-- Phase 02: use <form> with submit listener; native submit reloads without JavaScript -->
+        <!-- Real <form> + preventDefault when search JS is added -->
         <div id="search-form" class="search-form" role="search">
           <label class="search-form__label" for="search-query">
             Search for TV shows and movies
@@ -177,6 +189,7 @@
         </div>
       </section>
 
+      <!-- Discovery -->
       <section id="results" class="discovery-section" aria-labelledby="discovery-heading">
         <div class="discovery-section__header">
           <h2 id="discovery-heading" class="discovery-section__heading">Discovery</h2>
@@ -228,6 +241,7 @@
       </section>
     </main>
 
+    <!-- Watchlist -->
     <aside id="watchlist-panel" class="watchlist-panel glass-panel" aria-labelledby="watchlist-heading">
       <header class="watchlist-panel__header">
         <h2 id="watchlist-heading" class="watchlist-panel__title">My Watchlist</h2>
@@ -240,6 +254,7 @@
     </aside>
   </div>
 
+  <!-- Footer -->
   <footer class="site-footer">
     <p class="site-footer__brand">
       <span class="site-footer__name">Cineverse</span>
