@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Cineverse — Explore beyond the screen. Discover movies and TV shows."
+    />
+    <title>Cineverse — Explore beyond the screen.</title>
+    <!-- styles/style.css — Phase 01.2 -->
+    <!-- Google Fonts (Outfit, Inter) — Phase 01.2 -->
+  </head>
+  <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Decorative aurora layers — styled in Phase 01.3 -->
+  <div class="app-background" aria-hidden="true">
+    <div class="app-background__glow app-background__glow--primary"></div>
+    <div class="app-background__glow app-background__glow--secondary"></div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="app-rail" aria-label="Application sidebar">
+      <a class="app-rail__brand" href="#main-content">
+        <span class="app-rail__logo" aria-hidden="true"></span>
+        <span class="app-rail__name">Cineverse</span>
+      </a>
+
+      <nav class="app-rail__nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li class="nav-list__item">
+            <a class="nav-link nav-link--active" href="#discover" aria-current="page">
+              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M12 3l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17.8l-6.2 4.5 2.4-7.4L2 10.4h7.6L12 3z"
+                />
+              </svg>
+              <span class="nav-link__text">Discover</span>
+            </a>
+          </li>
+          <li class="nav-list__item">
+            <span class="nav-link nav-link--unavailable" aria-disabled="true">
+              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M4 4h16v2H4V4zm0 5h10v2H4V9zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"
+                />
+              </svg>
+              <span class="nav-link__text">Movies</span>
+              <span class="nav-link__badge">Soon</span>
+            </span>
+          </li>
+          <li class="nav-list__item">
+            <span class="nav-link nav-link--unavailable" aria-disabled="true">
+              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zM8 15l2.5-3.21L13 15h5l-4-5-3 4H8z"
+                />
+              </svg>
+              <span class="nav-link__text">TV Shows</span>
+              <span class="nav-link__badge">Soon</span>
+            </span>
+          </li>
+          <li class="nav-list__item">
+            <a class="nav-link" href="#watchlist-panel">
+              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"
+                />
+              </svg>
+              <span class="nav-link__text">My Watchlist</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="glass-panel" tabindex="-1">
+      <header class="panel-header">
+        <div class="panel-header__branding">
+          <h1 class="panel-header__title">Cineverse</h1>
+          <p class="panel-header__tagline">Explore beyond the screen.</p>
+        </div>
+        <p class="panel-header__intro">
+          A cinematic discovery guide for movies and TV shows — browse, search and save titles
+          to your watchlist. This is not a streaming service.
+        </p>
+      </header>
+
+      <section
+        id="featured-carousel"
+        class="featured-carousel"
+        aria-label="Featured top-rated movies"
+      >
+        <div class="featured-carousel__viewport">
+          <article class="featured-carousel__slide" aria-label="Featured placeholder slide">
+            <div class="featured-carousel__backdrop" aria-hidden="true"></div>
+            <div class="featured-carousel__overlay" aria-hidden="true"></div>
+            <div class="featured-carousel__frame">
+              <span class="featured-carousel__index" aria-hidden="true">01</span>
+              <div class="featured-carousel__decor" aria-hidden="true"></div>
+              <div class="featured-carousel__content glass-surface">
+                <h2 class="featured-carousel__heading">Featured top-rated movies</h2>
+                <p class="featured-carousel__description">
+                  Highlights from TMDB will appear here after integration. No movie data is shown
+                  during the design phase.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="featured-carousel__controls">
+          <button
+            type="button"
+            class="featured-carousel__arrow featured-carousel__arrow--prev"
+            disabled
+            aria-label="Previous slide"
+          >
+            <span aria-hidden="true">&#8592;</span>
+          </button>
+          <div class="featured-carousel__indicators" role="group" aria-label="Slide indicators">
+            <button
+              type="button"
+              class="featured-carousel__indicator"
+              disabled
+              aria-current="true"
+              aria-label="Slide 1"
+            >
+              01
+            </button>
+            <button type="button" class="featured-carousel__indicator" disabled aria-label="Slide 2">
+              02
+            </button>
+            <button type="button" class="featured-carousel__indicator" disabled aria-label="Slide 3">
+              03
+            </button>
+          </div>
+          <button
+            type="button"
+            class="featured-carousel__arrow featured-carousel__arrow--next"
+            disabled
+            aria-label="Next slide"
+          >
+            <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="discover" class="search-section" aria-labelledby="search-heading">
+        <h2 id="search-heading" class="search-section__heading">Search</h2>
+        <!-- Phase 02: use <form> with submit listener; native submit reloads without JavaScript -->
+        <div id="search-form" class="search-form" role="search">
+          <label class="search-form__label" for="search-query">
+            Search for TV shows and movies
+          </label>
+          <div class="search-form__row">
+            <input
+              class="search-form__input"
+              type="search"
+              id="search-query"
+              name="query"
+              autocomplete="off"
+              placeholder="Enter a title…"
+            />
+            <button class="search-form__submit" type="button">Search</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="discovery-section" aria-labelledby="discovery-heading">
+        <div class="discovery-section__header">
+          <h2 id="discovery-heading" class="discovery-section__heading">Discovery</h2>
+          <p class="discovery-section__note">
+            Sorting and genre filters will activate in a later phase.
+          </p>
+        </div>
+
+        <div class="discovery-toolbar" aria-label="Result filters">
+          <div class="discovery-toolbar__field">
+            <label class="discovery-toolbar__label" for="sort-select">Sort by</label>
+            <select class="discovery-toolbar__select" id="sort-select" name="sort" disabled>
+              <option value="name-asc">Name (A–Ö)</option>
+              <option value="rating-desc">Rating (highest first)</option>
+            </select>
+          </div>
+          <div class="discovery-toolbar__field">
+            <label class="discovery-toolbar__label" for="genre-select">Genre</label>
+            <select class="discovery-toolbar__select" id="genre-select" name="genre" disabled>
+              <option value="all">Alla</option>
+              <option value="comedy">Comedy</option>
+              <option value="drama">Drama</option>
+              <option value="crime">Crime</option>
+              <option value="action">Action</option>
+              <option value="science-fiction">Science-Fiction</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="loading-message" class="state-message state-message--loading" hidden>
+          <p>Loading…</p>
+        </div>
+
+        <div id="error-message" class="state-message state-message--error" role="alert" hidden>
+          <p></p>
+        </div>
+
+        <div
+          id="results-grid"
+          class="results-grid"
+          role="region"
+          aria-labelledby="discovery-heading"
+          aria-live="polite"
+        >
+          <p class="results-grid__empty" id="results-empty">
+            Search for TV shows and movies to discover titles.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <aside id="watchlist-panel" class="watchlist-panel glass-panel" aria-labelledby="watchlist-heading">
+      <header class="watchlist-panel__header">
+        <h2 id="watchlist-heading" class="watchlist-panel__title">My Watchlist</h2>
+        <p class="watchlist-panel__description">
+          Save titles from the detail view. Your list will be stored in this browser.
+        </p>
+      </header>
+      <p class="watchlist-panel__empty">Your watchlist is empty.</p>
+      <ul class="watchlist-panel__list" id="watchlist-list" hidden></ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <p class="site-footer__brand">
+      <span class="site-footer__name">Cineverse</span>
+      <span class="site-footer__tagline">Explore beyond the screen.</span>
+    </p>
+    <p class="site-footer__attribution">
+      <a
+        class="site-footer__link"
+        href="https://www.tvmaze.com"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Data från TVmaze
+      </a>
+    </p>
+    <p class="site-footer__attribution site-footer__attribution--placeholder">
+      Movie data and TMDB attribution will be added when movie features are available.
+    </p>
+  </footer>
+</body>
+</html>
