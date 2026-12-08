@@ -1,0 +1,16 @@
+# Local TMDB configuration (copy from config.example.js)
+scripts/config.js
+
+# Environment variables
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# Editor and IDE (local only)
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
