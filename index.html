@@ -113,36 +113,66 @@
         aria-label="Featured top-rated movies"
       >
         <div class="featured-carousel__viewport">
-          <article class="featured-carousel__slide" aria-label="Featured placeholder slide">
+          <article
+            class="featured-carousel__slide featured-carousel__slide--placeholder"
+            aria-label="Placeholder slide"
+          >
             <div class="featured-carousel__backdrop" aria-hidden="true"></div>
             <div class="featured-carousel__overlay" aria-hidden="true"></div>
+            <div class="featured-carousel__decor" aria-hidden="true"></div>
             <div class="featured-carousel__frame">
-              <span class="featured-carousel__index" aria-hidden="true">01</span>
-              <div class="featured-carousel__decor" aria-hidden="true"></div>
-              <div class="featured-carousel__content glass-surface">
-                <h2 class="featured-carousel__heading">Featured top-rated movies</h2>
+              <div class="featured-carousel__content">
+                <p class="featured-carousel__eyebrow">Featured / Top rated</p>
+                <h2 class="featured-carousel__heading">Featured movies</h2>
                 <p class="featured-carousel__description">
-                  Highlights from TMDB will appear here after integration. No movie data is shown
-                  during the design phase.
+                  Movie information will appear here when TMDB is connected.
                 </p>
+                <div class="featured-carousel__actions">
+                  <button
+                    type="button"
+                    class="featured-carousel__btn featured-carousel__btn--primary"
+                    disabled
+                  >
+                    View Details
+                  </button>
+                  <button
+                    type="button"
+                    class="featured-carousel__btn featured-carousel__btn--secondary"
+                    disabled
+                  >
+                    + My Watchlist
+                  </button>
+                </div>
               </div>
+              <span class="featured-carousel__index" aria-hidden="true">01</span>
             </div>
           </article>
+
+          <div class="featured-carousel__arrows">
+            <button
+              type="button"
+              class="featured-carousel__arrow featured-carousel__arrow--prev"
+              disabled
+              aria-label="Previous slide"
+            >
+              <span aria-hidden="true">&#8592;</span>
+            </button>
+            <button
+              type="button"
+              class="featured-carousel__arrow featured-carousel__arrow--next"
+              disabled
+              aria-label="Next slide"
+            >
+              <span aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
         </div>
 
-        <div class="featured-carousel__controls">
-          <button
-            type="button"
-            class="featured-carousel__arrow featured-carousel__arrow--prev"
-            disabled
-            aria-label="Previous slide"
-          >
-            <span aria-hidden="true">&#8592;</span>
-          </button>
+        <div class="featured-carousel__toolbar">
           <div class="featured-carousel__indicators" role="group" aria-label="Slide indicators">
             <button
               type="button"
-              class="featured-carousel__indicator"
+              class="featured-carousel__indicator featured-carousel__indicator--current"
               disabled
               aria-current="true"
               aria-label="Slide 1"
@@ -156,14 +186,6 @@
               03
             </button>
           </div>
-          <button
-            type="button"
-            class="featured-carousel__arrow featured-carousel__arrow--next"
-            disabled
-            aria-label="Next slide"
-          >
-            <span aria-hidden="true">&#8594;</span>
-          </button>
         </div>
       </section>
 
