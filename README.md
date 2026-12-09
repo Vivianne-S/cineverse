@@ -2,98 +2,92 @@
 
 **Explore beyond the screen.**
 
-Cineverse is a modern movie and TV show discovery application built for a Backend Web Development examination (JavaScript 1). It is inspired by discovery platforms such as Netflix, IMDb, and Letterboxd, with a distinct **Neon Cinematic Dark** visual identity.
+Cineverse is a movie and TV show discovery application built for a Backend Web Development examination (JavaScript 1). It uses a **Neon Liquid Glass** visual identity with a cinematic dashboard layout. It is a discovery guide—not a streaming service.
 
-## Project overview
+## Project status
 
-Users can search for TV shows and movies, browse structured results, open detailed views, and maintain a personal watchlist. The application is a discovery guide—not a streaming service; there is no video playback.
+| Area | Status |
+|------|--------|
+| Design foundation (HTML/CSS) | **Complete** on `feature/design-foundation` |
+| JavaScript and APIs | **Not started** |
+| `details.html` | Planned |
 
-## Project objectives
+The UI includes a featured carousel shell, search and discovery sections, watchlist panel, and footer. Controls that depend on logic are present in markup but **disabled** until their phases. There is no fake movie or TV data in the interface.
 
-- Meet all **G** (pass) examination requirements using the TVMaze API for TV shows.
-- Implement all five **VG** extensions: sorting, genre filtering, watchlist, `localStorage` persistence, and a separate `details.html` detail page.
-- Extend the app with **TMDB** for movies, unified search, and shared watchlist/filter/sort behavior where appropriate.
-- Use vanilla JavaScript (ES6+), semantic HTML5, and CSS3 without frameworks or build tools.
-- Keep code readable, separated (API vs. DOM vs. storage), and explainable for oral examination.
+See [TESTING.md](TESTING.md) for manual verification notes and known limitations.
+
+## Repository contents
+
+```
+cineverse/
+├── index.html              # Dashboard (semantic structure, integration hooks)
+├── styles/style.css        # Tokens, layout, Neon Liquid Glass components
+├── assets/images/bg.png    # Fixed background artwork
+├── scripts/
+│   └── config.example.js   # TMDB key template (copy to config.js locally)
+├── TESTING.md              # Manual test log (design foundation)
+└── README.md
+```
+
+`scripts/config.js` is gitignored and must not be committed.
 
 ## Technology stack
 
-- HTML5, CSS3, vanilla JavaScript (ES6+)
-- Native JavaScript modules (`import` / `export`)
-- [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)
+- HTML5, CSS3, vanilla JavaScript (ES6+ modules — **planned**)
+- [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) — planned
 - [TVMaze API](https://www.tvmaze.com/api) — TV shows (no API key)
-- [The Movie Database (TMDB) API](https://developer.themoviedb.org/docs/getting-started) — movies (API key required)
-- `localStorage` for watchlist persistence
-- Git; target hosting: private GitHub repository `cineverse`
+- [TMDB API](https://developer.themoviedb.org/docs/getting-started) — movies (API key, local config)
+- `localStorage` — watchlist persistence (planned)
+- Local development via HTTP (e.g. Live Server)
 
-## API responsibilities
+## Examination objectives
 
-| Source   | Role |
-|----------|------|
-| **TVMaze** | TV show search, show details, episodes. Works without TMDB configuration. |
-| **TMDB**   | Movie search, details, genres, posters, and related metadata. Optional at runtime until configured. |
+- **G:** TVMaze search, details, episodes, attribution **Data från TVmaze**
+- **VG:** Sorting, genre filter, watchlist, `localStorage`, separate `details.html`
+- **Extension:** TMDB movies, unified search, shared filters/sort where appropriate
 
-TVMaze and TMDB failures should be handled independently so TV results can still display if TMDB is missing or unavailable.
+Swedish fallbacks for missing TV data: **Ingen bild**, **Ingen genre**, **Inget betyg**.
 
-Mandatory Swedish fallbacks for missing TV data (examination): **"Ingen bild"**, **"Ingen genre"**, **"Inget betyg"**.
+## Development roadmap
 
-## Planned features
+| Phase | Focus | Status |
+|-------|--------|--------|
+| 00 | Project initialization | Complete (`main`) |
+| 01 | Design foundation (tokens, glass UI, dashboard, carousel, search, discovery, watchlist, footer, responsive/a11y CSS) | Complete (`feature/design-foundation`) |
+| 01.9 | Manual testing documentation | Complete |
+| 02 | **TVMaze API module** — `fetch`, response parsing, shared error handling (no search UI) | Next |
+| 03 | **TV show search and result rendering** — semantic `<form>`, submit handler with `preventDefault`, wire UI to TVMaze | Planned |
+| Later | Sorting, genre filtering, watchlist + `localStorage`, `details.html`, TMDB, carousel data | Planned |
 
-Development is phased. The following are **planned**, not necessarily implemented yet:
+**Phase 02 is API-only.** Do not implement search form conversion, submit handlers, or result rendering in Phase 02. Those belong to **Phase 03**. Sorting, genre filters, watchlist, and TMDB remain in their later phases.
 
-- Search form and TV show results (name, image, genres, rating)
-- Loading and error states for API requests
-- TV show detail view and episode list (e.g. `S1E1 Pilot`)
-- TMDB movie search and movie details
-- Combined search and media-type filtering
-- Sort by name (A–Ö) and rating (missing ratings last)
-- Genre filter: Alla, Comedy, Drama, Crime, Action, Science-Fiction
-- Personal watchlist (add/remove, no duplicates) persisted in `localStorage`
-- Separate `details.html` with ID and media type stored in `localStorage`
-- Neon Cinematic Dark UI (responsive, accessible focus states, reduced-motion support)
-- Navigation areas: Discover, Movies, TV Shows, My Watchlist
+## Design direction
 
-Check **Development status** below for what exists in this repository today.
+- Deep surfaces, neon pink / magenta / violet accents, liquid glass panels
+- Typography: **Outfit** (headings), **Inter** (body)
+- Responsive breakpoints: primary at `48rem` and `75rem`
+- `prefers-reduced-motion` respected in CSS
+- Background art: `assets/images/bg.png` (do not replace without approval)
 
-## Design direction — Neon Cinematic Dark
+## Local development
 
-- Deep blacks and purple surfaces, neon pink / magenta / violet accents
-- Typography: **Outfit** (headings), **Inter** (body), with system fallbacks
-- Cinematic layout, poster-forward cards, glass-style navigation, subtle glow and transitions
-- No copied layouts from existing brands; original Cineverse styling
+1. Clone the repository and check out `feature/design-foundation` (or `main` after merge).
+2. Serve the project root over HTTP (required for correct asset paths and future ES modules).
+   - **Recommended:** [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) — open `index.html` with Live Server.
+3. Open the served URL in a browser. No build step is required for the current static UI.
 
-## Local development *(preliminary)*
-
-1. Clone or unzip the project.
-2. Open the project folder in your editor.
-3. Serve files over HTTP (required for ES modules). **Recommended:** [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) in VS Code — right-click `index.html` → **Open with Live Server** once `index.html` exists.
-4. TVMaze-based features will work without TMDB setup once implemented.
-
-*Index page, styles, and scripts will be added in later phases.*
-
-## TMDB configuration
-
-Movies require a TMDB API key (v3). **Do not commit real keys.**
+## TMDB configuration (future movie features)
 
 1. Copy `scripts/config.example.js` to `scripts/config.js`.
 2. Replace `YOUR_TMDB_API_KEY_HERE` with your key from [TMDB Settings](https://www.themoviedb.org/settings/api).
-3. `scripts/config.js` is gitignored; only `config.example.js` is tracked.
+3. Never commit `config.js`.
 
-How instructors should run the submitted ZIP without exposing personal credentials will be finalized in **Phase 06**. TV show functionality via TVMaze remains independent of TMDB.
+TVMaze features will not require TMDB. Submission instructions for instructors will be finalized before delivery (Phase 06).
 
 ## API attribution
 
-- TV data: [TVMaze](https://www.tvmaze.com) — display **"Data från TVmaze"** with a link to https://www.tvmaze.com in the application (to be added in UI phases).
-- Movie data: [The Movie Database (TMDB)](https://www.themoviedb.org/). Use TMDB-required attribution, logos, and disclaimers per [TMDB API Terms](https://www.themoviedb.org/api-terms-of-use) when movie features are implemented.
-
-## Development status
-
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 00 | Project initialization (`README`, `.gitignore`, config example, Git `main`) | Complete |
-| 01+ | HTML/CSS foundation, TVMaze, TMDB, VG features, UI polish | Not started |
-
-**Current repository contents:** documentation and example configuration only—no application HTML, CSS, or JavaScript logic yet.
+- TV: **Data från TVmaze** linked to https://www.tvmaze.com (implemented in footer).
+- Movies: TMDB attribution and terms apply when movie features are implemented.
 
 ## License
 
