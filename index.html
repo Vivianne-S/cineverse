@@ -191,22 +191,41 @@
 
       <!-- Search -->
       <section id="discover" class="search-section" aria-labelledby="search-heading">
-        <h2 id="search-heading" class="search-section__heading">Search</h2>
+        <h2 id="search-heading" class="search-section__heading">Discover your next favorite</h2>
+        <p class="search-section__tagline">Explore movies and TV shows.</p>
         <!-- Real <form> + preventDefault when search JS is added -->
         <div id="search-form" class="search-form" role="search">
           <label class="search-form__label" for="search-query">
             Search for TV shows and movies
           </label>
-          <div class="search-form__row">
+          <div class="search-form__bar">
+            <span class="search-form__icon" aria-hidden="true">
+              <svg
+                class="search-form__icon-svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.75" />
+                <path
+                  d="M16 16l4.5 4.5"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
             <input
               class="search-form__input"
               type="search"
               id="search-query"
               name="query"
               autocomplete="off"
-              placeholder="Enter a title…"
+              placeholder="Search movies and TV shows…"
             />
-            <button class="search-form__submit" type="button">Search</button>
+            <button class="search-form__submit" type="button" disabled>Search</button>
           </div>
         </div>
       </section>
@@ -214,32 +233,50 @@
       <!-- Discovery -->
       <section id="results" class="discovery-section" aria-labelledby="discovery-heading">
         <div class="discovery-section__header">
-          <h2 id="discovery-heading" class="discovery-section__heading">Discovery</h2>
-          <p class="discovery-section__note">
-            Sorting and genre filters will activate in a later phase.
-          </p>
-        </div>
-
-        <div class="discovery-toolbar" aria-label="Result filters">
-          <div class="discovery-toolbar__field">
+          <div class="discovery-section__lead">
+            <h2 id="discovery-heading" class="discovery-section__heading">Discovery</h2>
+            <p class="discovery-section__note">
+              Sorting and genre filters will activate in a later phase.
+            </p>
+          </div>
+          <div class="discovery-toolbar__field discovery-toolbar__field--sort">
             <label class="discovery-toolbar__label" for="sort-select">Sort by</label>
             <select class="discovery-toolbar__select" id="sort-select" name="sort" disabled>
               <option value="name-asc">Name (A–Ö)</option>
               <option value="rating-desc">Rating (highest first)</option>
             </select>
           </div>
-          <div class="discovery-toolbar__field">
-            <label class="discovery-toolbar__label" for="genre-select">Genre</label>
-            <select class="discovery-toolbar__select" id="genre-select" name="genre" disabled>
-              <option value="all">Alla</option>
-              <option value="comedy">Comedy</option>
-              <option value="drama">Drama</option>
-              <option value="crime">Crime</option>
-              <option value="action">Action</option>
-              <option value="science-fiction">Science-Fiction</option>
-            </select>
-          </div>
         </div>
+
+        <fieldset class="genre-filter" disabled>
+          <legend class="genre-filter__legend">Genre</legend>
+          <div class="genre-filter__options">
+            <label class="genre-pill">
+              <input type="radio" name="genre" value="all" checked />
+              <span class="genre-pill__text">Alla</span>
+            </label>
+            <label class="genre-pill">
+              <input type="radio" name="genre" value="comedy" />
+              <span class="genre-pill__text">Comedy</span>
+            </label>
+            <label class="genre-pill">
+              <input type="radio" name="genre" value="drama" />
+              <span class="genre-pill__text">Drama</span>
+            </label>
+            <label class="genre-pill">
+              <input type="radio" name="genre" value="crime" />
+              <span class="genre-pill__text">Crime</span>
+            </label>
+            <label class="genre-pill">
+              <input type="radio" name="genre" value="action" />
+              <span class="genre-pill__text">Action</span>
+            </label>
+            <label class="genre-pill">
+              <input type="radio" name="genre" value="science-fiction" />
+              <span class="genre-pill__text">Science-Fiction</span>
+            </label>
+          </div>
+        </fieldset>
 
         <div id="loading-message" class="state-message state-message--loading" hidden>
           <p>Loading…</p>
@@ -256,9 +293,35 @@
           aria-labelledby="discovery-heading"
           aria-live="polite"
         >
-          <p class="results-grid__empty" id="results-empty">
-            Search for TV shows and movies to discover titles.
-          </p>
+          <div class="results-empty" id="results-empty">
+            <svg
+              class="results-empty__icon"
+              width="56"
+              height="56"
+              viewBox="0 0 64 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 18h30l4 8H10V18z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M10 26v24a4 4 0 004 4h36a4 4 0 004-4V26H10z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path d="M22 14v8M30 10v12M38 16v6" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <h3 class="results-empty__heading">Your next favorite awaits</h3>
+            <p class="results-empty__text">
+              Search for a movie or TV show to start exploring.
+            </p>
+          </div>
         </div>
       </section>
     </main>
