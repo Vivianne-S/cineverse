@@ -80,7 +80,14 @@
             </span>
           </li>
           <li class="nav-list__item">
-            <a class="nav-link" href="#watchlist-panel" aria-label="My Watchlist">
+            <button
+              type="button"
+              class="nav-link"
+              id="watchlist-toggle"
+              aria-expanded="false"
+              aria-controls="watchlist-panel"
+              aria-label="My Watchlist"
+            >
               <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -88,7 +95,7 @@
                 />
               </svg>
               <span class="nav-link__text">My Watchlist</span>
-            </a>
+            </button>
           </li>
         </ul>
       </nav>
@@ -347,7 +354,12 @@
     </main>
 
     <!-- Watchlist -->
-    <aside id="watchlist-panel" class="watchlist-panel glass-panel" aria-labelledby="watchlist-heading">
+    <aside
+      id="watchlist-panel"
+      class="watchlist-panel glass-panel"
+      aria-labelledby="watchlist-heading"
+      hidden
+    >
       <header class="watchlist-panel__header">
         <div class="watchlist-panel__title-row">
           <div class="watchlist-panel__title-group">
@@ -369,7 +381,12 @@
             </svg>
             <h2 id="watchlist-heading" class="watchlist-panel__title">My Watchlist</h2>
           </div>
-          <span class="watchlist-panel__count" id="watchlist-count" aria-label="Saved titles">0</span>
+          <div class="watchlist-panel__header-actions">
+            <span class="watchlist-panel__count" id="watchlist-count" aria-label="Saved titles">0</span>
+            <button type="button" class="watchlist-panel__close" aria-label="Close watchlist">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
         </div>
         <p class="watchlist-panel__description">Your personal collection of favorites.</p>
       </header>
