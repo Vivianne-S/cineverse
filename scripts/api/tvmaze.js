@@ -101,7 +101,10 @@ export async function getEpisodes(showId) {
   }
 
   return data
-    .filter((episode) => episode && typeof episode === "object")
+    .filter(
+      (episode) =>
+        episode && typeof episode === "object" && !Array.isArray(episode),
+    )
     .map((episode) => mapEpisode(episode));
 }
 
@@ -124,7 +127,15 @@ export async function searchShows(query) {
 
   // TVMaze returns [] when there are no matches — not an error
   return data
-    .filter((entry) => entry && typeof entry === "object" && entry.show)
+    .filter(
+      (entry) =>
+        entry &&
+        typeof entry === "object" &&
+        !Array.isArray(entry) &&
+        entry.show &&
+        typeof entry.show === "object" &&
+        !Array.isArray(entry.show),
+    )
     .map((entry) => mapShowSummary(entry.show))
     .filter((show) => isPositiveInteger(show.id));
 }
