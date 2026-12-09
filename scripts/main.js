@@ -1,11 +1,16 @@
 import { searchShows } from "./api/tvmaze.js";
-import { renderResults } from "./ui.js";
+import {
+  renderResults,
+  renderSkeletonResults,
+  removeSkeletonCards,
+} from "./ui.js";
 
 const VALIDATION_ERROR_ID = "search-validation-error";
 const EMPTY_SEARCH_MESSAGE = "Please enter a search term.";
 const SEARCH_BUTTON_LABEL = "Search";
 const SEARCHING_BUTTON_LABEL = "Searching...";
 const LOADING_STATUS_MESSAGE = "Searching for TV shows…";
+const SEARCH_SKELETON_COUNT = 6;
 
 let searchResults = [];
 let isSearchInProgress = false;
@@ -63,7 +68,8 @@ function hideApiError() {
 }
 
 function removeDynamicResultCards(resultsGrid) {
-  const cards = resultsGrid.querySelectorAll(".show-card");
+  removeSkeletonCards(resultsGrid);
+  const cards = resultsGrid.querySelectorAll(".show-card:not(.show-card--skeleton)");
   cards.forEach((card) => {
     card.remove();
   });
@@ -96,9 +102,11 @@ function setSearchLoading(loading, elements) {
     resultsGrid.setAttribute("aria-busy", "true");
     loadingMessageText.textContent = LOADING_STATUS_MESSAGE;
     resultsEmpty.hidden = true;
+    renderSkeletonResults(resultsGrid, SEARCH_SKELETON_COUNT);
     return;
   }
 
+  removeSkeletonCards(resultsGrid);
   submitButton.disabled = false;
   submitButton.textContent = SEARCH_BUTTON_LABEL;
   resultsGrid.setAttribute("aria-busy", "false");

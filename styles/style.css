@@ -1639,6 +1639,106 @@ button.search-form__submit:disabled {
   }
 }
 
+/* Skeleton loading cards (decorative; aria-hidden in DOM) */
+.show-card--skeleton {
+  pointer-events: none;
+  cursor: default;
+  border-color: rgba(217, 70, 239, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 255, 0.06),
+    var(--shadow-soft),
+    0 0 14px rgba(139, 92, 246, 0.08);
+}
+
+.show-card--skeleton:hover {
+  border-color: rgba(217, 70, 239, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 255, 0.06),
+    var(--shadow-soft),
+    0 0 14px rgba(139, 92, 246, 0.08);
+  transform: none;
+}
+
+.show-card__skeleton-poster,
+.show-card__skeleton-line {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      165deg,
+      rgba(33, 21, 47, 0.55) 0%,
+      rgba(21, 16, 32, 0.5) 100%
+    ),
+    radial-gradient(ellipse at 28% 18%, rgba(255, 45, 170, 0.1), transparent 58%),
+    radial-gradient(ellipse at 72% 82%, rgba(139, 92, 246, 0.12), transparent 55%);
+  border: 1px solid rgba(233, 213, 255, 0.1);
+}
+
+.show-card__skeleton-poster {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 1px solid rgba(217, 70, 239, 0.16);
+  border-inline: none;
+  border-top: none;
+}
+
+.show-card__skeleton-line {
+  border-radius: var(--radius-pill);
+  height: 0.75rem;
+}
+
+.show-card__skeleton-line--title {
+  width: 78%;
+  height: 1rem;
+}
+
+.show-card__skeleton-line--genre {
+  width: 92%;
+}
+
+.show-card__skeleton-line--rating {
+  width: 42%;
+  margin-top: auto;
+}
+
+.show-card--skeleton .show-card__skeleton-poster::after,
+.show-card--skeleton .show-card__skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(233, 213, 255, 0.07) 46%,
+    rgba(255, 45, 170, 0.11) 50%,
+    rgba(139, 92, 246, 0.09) 54%,
+    transparent 62%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+  animation: skeleton-shimmer 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show-card--skeleton .show-card__skeleton-poster::after,
+  .show-card--skeleton .show-card__skeleton-line::after {
+    content: none;
+    animation: none;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .results-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
