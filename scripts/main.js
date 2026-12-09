@@ -1,9 +1,44 @@
 import { searchShows } from "./api/tvmaze.js";
 
+const VALIDATION_ERROR_ID = "search-validation-error";
+const EMPTY_SEARCH_MESSAGE = "Please enter a search term.";
+
 let searchResults = [];
 let isSearchInProgress = false;
 
-function showSearchError(message) {
+function showValidationError(searchInput, message) {
+  const validationBox = document.getElementById(VALIDATION_ERROR_ID);
+  const validationText = validationBox?.querySelector(".search-form__validation-text");
+  const searchBar = searchInput.closest(".search-form__bar");
+
+  if (!validationBox || !validationText || !searchBar) {
+    return;
+  }
+
+  validationText.textContent = message;
+  validationBox.hidden = false;
+  searchBar.classList.add("search-form__bar--invalid");
+  searchInput.setAttribute("aria-invalid", "true");
+  searchInput.setAttribute("aria-describedby", VALIDATION_ERROR_ID);
+}
+
+function hideValidationError(searchInput) {
+  const validationBox = document.getElementById(VALIDATION_ERROR_ID);
+  const validationText = validationBox?.querySelector(".search-form__validation-text");
+  const searchBar = searchInput.closest(".search-form__bar");
+
+  if (!validationBox || !validationText || !searchBar) {
+    return;
+  }
+
+  validationText.textContent = "";
+  validationBox.hidden = true;
+  searchBar.classList.remove("search-form__bar--invalid");
+  searchInput.removeAttribute("aria-invalid");
+  searchInput.removeAttribute("aria-describedby");
+}
+
+function showApiError(message) {
   const errorBox = document.getElementById("error-message");
   const errorText = errorBox?.querySelector("p");
   if (!errorBox || !errorText) {
@@ -13,7 +48,7 @@ function showSearchError(message) {
   errorBox.hidden = false;
 }
 
-function hideSearchError() {
+function hideApiError() {
   const errorBox = document.getElementById("error-message");
   const errorText = errorBox?.querySelector("p");
   if (!errorBox || !errorText) {
@@ -47,13 +82,14 @@ async function handleSearchSubmit(event) {
     return;
   }
 
-  hideSearchError();
+  hideValidationError(searchInput);
+  hideApiError();
   searchResults = [];
   removeDynamicResultCards(resultsGrid);
 
   const query = searchInput.value.trim();
   if (query.length === 0) {
-    showSearchError("Please enter a search term.");
+    showValidationError(searchInput, EMPTY_SEARCH_MESSAGE);
     return;
   }
 
@@ -65,7 +101,7 @@ async function handleSearchSubmit(event) {
     searchResults = results;
   } catch (error) {
     console.error("Cineverse search failed:", error);
-    showSearchError(
+    showApiError(
       "We could not load TV shows right now. Please check your connection and try again.",
     );
   } finally {
@@ -84,6 +120,9 @@ function init() {
   }
 
   searchForm.addEventListener("submit", handleSearchSubmit);
+  searchInput.addEventListener("input", () => {
+    hideValidationError(searchInput);
+  });
 }
 
 init();

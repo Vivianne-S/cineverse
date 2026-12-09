@@ -1210,6 +1210,50 @@ body > .site-footer {
   box-shadow: var(--shadow-soft), var(--glow-pink);
 }
 
+.search-form__bar--invalid {
+  border-color: rgba(239, 68, 68, 0.65);
+  box-shadow:
+    var(--shadow-soft),
+    0 0 0 1px rgba(239, 68, 68, 0.35),
+    0 0 16px rgba(239, 68, 68, 0.12);
+}
+
+.search-form__bar--invalid:focus-within {
+  border-color: rgba(239, 68, 68, 0.75);
+}
+
+.search-form__validation-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-relaxed);
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: var(--radius-md);
+  -webkit-backdrop-filter: blur(var(--blur-subtle));
+  backdrop-filter: blur(var(--blur-subtle));
+}
+
+.search-form__validation-error[hidden] {
+  display: none;
+}
+
+.search-form__validation-icon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--color-error);
+}
+
+.search-form__validation-text {
+  flex: 1;
+  min-width: 0;
+}
+
 .search-form__icon {
   display: flex;
   flex-shrink: 0;
