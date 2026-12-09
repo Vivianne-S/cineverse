@@ -74,6 +74,9 @@ export function createShowCard(show) {
 
   const rating = document.createElement("p");
   rating.classList.add("show-card__rating");
+  if (Number.isFinite(show.rating)) {
+    rating.classList.add("show-card__rating--has-value");
+  }
   rating.textContent = resolveRatingText(show.rating);
 
   body.append(title, genres, rating);
