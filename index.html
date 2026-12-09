@@ -318,8 +318,14 @@
           </div>
         </header>
 
-        <div id="loading-message" class="state-message state-message--loading" hidden>
-          <p>Loading…</p>
+        <div
+          id="loading-message"
+          class="visually-hidden"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p id="loading-message-text"></p>
         </div>
 
         <div id="error-message" class="state-message state-message--error" role="alert" hidden>
@@ -332,6 +338,7 @@
           role="region"
           aria-labelledby="tv-shows-heading"
           aria-live="polite"
+          aria-busy="false"
         >
           <div class="results-empty" id="results-empty">
             <svg

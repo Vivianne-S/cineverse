@@ -3,6 +3,9 @@ import { renderResults } from "./ui.js";
 
 const VALIDATION_ERROR_ID = "search-validation-error";
 const EMPTY_SEARCH_MESSAGE = "Please enter a search term.";
+const SEARCH_BUTTON_LABEL = "Search";
+const SEARCHING_BUTTON_LABEL = "Searching...";
+const LOADING_STATUS_MESSAGE = "Searching for TV shows…";
 
 let searchResults = [];
 let isSearchInProgress = false;
@@ -66,6 +69,42 @@ function removeDynamicResultCards(resultsGrid) {
   });
 }
 
+function setSearchLoading(loading, elements) {
+  const {
+    submitButton,
+    resultsGrid,
+    loadingMessage,
+    loadingMessageText,
+    resultsEmpty,
+  } = elements;
+
+  if (
+    !submitButton ||
+    !resultsGrid ||
+    !loadingMessage ||
+    !loadingMessageText ||
+    !resultsEmpty
+  ) {
+    return;
+  }
+
+  isSearchInProgress = loading;
+
+  if (loading) {
+    submitButton.disabled = true;
+    submitButton.textContent = SEARCHING_BUTTON_LABEL;
+    resultsGrid.setAttribute("aria-busy", "true");
+    loadingMessageText.textContent = LOADING_STATUS_MESSAGE;
+    resultsEmpty.hidden = true;
+    return;
+  }
+
+  submitButton.disabled = false;
+  submitButton.textContent = SEARCH_BUTTON_LABEL;
+  resultsGrid.setAttribute("aria-busy", "false");
+  loadingMessageText.textContent = "";
+}
+
 async function handleSearchSubmit(event) {
   event.preventDefault();
 
@@ -78,11 +117,28 @@ async function handleSearchSubmit(event) {
   const submitButton = searchForm.querySelector(".search-form__submit");
   const resultsGrid = document.getElementById("results-grid");
   const resultsEmpty = document.getElementById("results-empty");
+  const loadingMessage = document.getElementById("loading-message");
+  const loadingMessageText = document.getElementById("loading-message-text");
 
-  if (!searchInput || !submitButton || !resultsGrid || !resultsEmpty) {
+  if (
+    !searchInput ||
+    !submitButton ||
+    !resultsGrid ||
+    !resultsEmpty ||
+    !loadingMessage ||
+    !loadingMessageText
+  ) {
     console.error("Cineverse: search UI elements are missing.");
     return;
   }
+
+  const searchUi = {
+    submitButton,
+    resultsGrid,
+    loadingMessage,
+    loadingMessageText,
+    resultsEmpty,
+  };
 
   hideValidationError(searchInput);
   hideApiError();
@@ -96,8 +152,7 @@ async function handleSearchSubmit(event) {
     return;
   }
 
-  isSearchInProgress = true;
-  submitButton.disabled = true;
+  setSearchLoading(true, searchUi);
 
   try {
     const results = await searchShows(query);
@@ -110,8 +165,7 @@ async function handleSearchSubmit(event) {
     );
     renderResults([], resultsGrid, resultsEmpty, { hasSearched: false });
   } finally {
-    submitButton.disabled = false;
-    isSearchInProgress = false;
+    setSearchLoading(false, searchUi);
   }
 }
 
