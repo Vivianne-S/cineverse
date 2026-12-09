@@ -1,4 +1,5 @@
 import { searchShows } from "./api/tvmaze.js";
+import { renderResults } from "./ui.js";
 
 const VALIDATION_ERROR_ID = "search-validation-error";
 const EMPTY_SEARCH_MESSAGE = "Please enter a search term.";
@@ -76,8 +77,9 @@ async function handleSearchSubmit(event) {
   const searchInput = document.getElementById("search-query");
   const submitButton = searchForm.querySelector(".search-form__submit");
   const resultsGrid = document.getElementById("results-grid");
+  const resultsEmpty = document.getElementById("results-empty");
 
-  if (!searchInput || !submitButton || !resultsGrid) {
+  if (!searchInput || !submitButton || !resultsGrid || !resultsEmpty) {
     console.error("Cineverse: search UI elements are missing.");
     return;
   }
@@ -90,6 +92,7 @@ async function handleSearchSubmit(event) {
   const query = searchInput.value.trim();
   if (query.length === 0) {
     showValidationError(searchInput, EMPTY_SEARCH_MESSAGE);
+    renderResults([], resultsGrid, resultsEmpty, { hasSearched: false });
     return;
   }
 
@@ -99,11 +102,13 @@ async function handleSearchSubmit(event) {
   try {
     const results = await searchShows(query);
     searchResults = results;
+    renderResults(searchResults, resultsGrid, resultsEmpty, { hasSearched: true });
   } catch (error) {
     console.error("Cineverse search failed:", error);
     showApiError(
       "We could not load TV shows right now. Please check your connection and try again.",
     );
+    renderResults([], resultsGrid, resultsEmpty, { hasSearched: false });
   } finally {
     submitButton.disabled = false;
     isSearchInProgress = false;

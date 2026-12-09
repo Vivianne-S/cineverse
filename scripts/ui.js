@@ -3,6 +3,11 @@ const FALLBACK_GENRE = "Ingen genre";
 const FALLBACK_RATING = "Inget betyg";
 const FALLBACK_TITLE = "Unknown title";
 
+const EMPTY_INITIAL_HEADING = "Your next favorite awaits";
+const EMPTY_INITIAL_TEXT = "Search for a movie or TV show to start exploring.";
+const EMPTY_NO_RESULTS_HEADING = "No matching shows";
+const EMPTY_NO_RESULTS_TEXT = "Try a different search term or check the spelling.";
+
 function isPositiveInteger(value) {
   return Number.isInteger(value) && value > 0;
 }
@@ -30,6 +35,56 @@ function resolveRatingText(rating) {
     return String(rating);
   }
   return FALLBACK_RATING;
+}
+
+function removeResultCards(resultsGrid) {
+  const cards = resultsGrid.querySelectorAll(".show-card");
+  cards.forEach((card) => {
+    card.remove();
+  });
+}
+
+function updateResultsEmptyState(resultsEmpty, hasSearched) {
+  const heading = resultsEmpty.querySelector(".results-empty__heading");
+  const text = resultsEmpty.querySelector(".results-empty__text");
+
+  if (!heading || !text) {
+    return;
+  }
+
+  resultsEmpty.classList.toggle("results-empty--no-results", hasSearched);
+
+  if (hasSearched) {
+    heading.textContent = EMPTY_NO_RESULTS_HEADING;
+    text.textContent = EMPTY_NO_RESULTS_TEXT;
+    return;
+  }
+
+  heading.textContent = EMPTY_INITIAL_HEADING;
+  text.textContent = EMPTY_INITIAL_TEXT;
+}
+
+export function renderResults(shows, resultsGrid, resultsEmpty, options) {
+  if (!resultsGrid || !resultsEmpty) {
+    return;
+  }
+
+  const hasSearched = Boolean(options && options.hasSearched === true);
+
+  removeResultCards(resultsGrid);
+
+  if (!Array.isArray(shows) || shows.length === 0) {
+    updateResultsEmptyState(resultsEmpty, hasSearched);
+    resultsEmpty.hidden = false;
+    return;
+  }
+
+  resultsEmpty.hidden = true;
+  updateResultsEmptyState(resultsEmpty, false);
+
+  shows.forEach((show) => {
+    resultsGrid.append(createShowCard(show));
+  });
 }
 
 export function createShowCard(show) {
