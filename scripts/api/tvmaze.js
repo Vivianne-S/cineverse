@@ -80,6 +80,31 @@ export async function getShowById(id) {
   return detail;
 }
 
+function mapEpisode(episode) {
+  const season = Number.isInteger(episode.season) ? episode.season : null;
+  const number = Number.isInteger(episode.number) ? episode.number : null;
+  const name = typeof episode.name === "string" ? episode.name : null;
+
+  return { season, number, name };
+}
+
+export async function getEpisodes(showId) {
+  if (typeof showId !== "number" || !isPositiveInteger(showId)) {
+    throw new Error("Show id must be a positive integer");
+  }
+
+  const url = `${TVMAZE_BASE_URL}/shows/${showId}/episodes`;
+  const data = await fetchJson(url);
+
+  if (!Array.isArray(data)) {
+    throw new Error("TVMaze episodes response is not an array");
+  }
+
+  return data
+    .filter((episode) => episode && typeof episode === "object")
+    .map((episode) => mapEpisode(episode));
+}
+
 export async function searchShows(query) {
   if (typeof query !== "string") {
     throw new Error("Search query must be a string");
