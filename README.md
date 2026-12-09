@@ -10,13 +10,14 @@ Cineverse is a movie and TV show discovery application built for a Backend Web D
 |------|--------|
 | Design foundation (HTML/CSS) | **Complete** (merged to `main` via PR #1) |
 | TVMaze API module (`scripts/api/tvmaze.js`) | **Complete** (merged to `main` via PR #2) |
-| TV show search UI and result rendering (Phase 03) | **Complete** on `feature/tv-show-search` (eight commits; not merged to `main` at documentation time) |
+| TV show search UI and result rendering (Phase 03) | **Complete** (merged to `main` via PR #3) |
+| Search loading, skeleton cards, error + retry (Phase 04) | **Complete** on `feature/search-states` (three commits; not merged to `main` at documentation time) |
 | Sorting and genre filtering (client-side) | **Not implemented** — dropdowns present, disabled |
 | Watchlist data and `localStorage` | **Not implemented** — collapsible panel UI only |
 | `details.html` / episode UI | **Not implemented** |
-| TMDB movies | **Not implemented** — hidden Movies scaffold in markup only |
+| TMDB movies (**approved extension**, not an original examination requirement) | **Not implemented** — hidden Movies scaffold in markup only |
 
-The UI includes a featured carousel shell, semantic search form, **TV Shows** results section with Neon Liquid Glass cards, a collapsible watchlist panel, and footer. There is no fake movie data and no TMDB-backed results.
+The UI includes a featured carousel shell, semantic search form, **TV Shows** results section with Neon Liquid Glass cards, loading skeleton placeholders, a glass error panel with **Try again**, a collapsible watchlist panel, and footer. There is no fake movie data and no TMDB-backed results.
 
 See [TESTING.md](TESTING.md) for verification logs, regression notes, and known limitations.
 
@@ -28,8 +29,8 @@ cineverse/
 ├── styles/style.css        # Tokens, layout, cards, media sections
 ├── assets/images/bg.png    # Fixed background artwork
 ├── scripts/
-│   ├── main.js             # Init, search state, watchlist panel toggle
-│   ├── ui.js               # createShowCard(), renderResults()
+│   ├── main.js             # Init, search/retry flow, loading + error state, watchlist toggle
+│   ├── ui.js               # createShowCard(), renderResults(), skeleton card factories
 │   ├── api/
 │   │   └── tvmaze.js       # TVMaze fetch layer (ES module)
 │   └── config.example.js   # TMDB key template (copy to config.js locally)
@@ -39,29 +40,78 @@ cineverse/
 
 `scripts/config.js` is gitignored and must not be committed.
 
-## Search and rendering architecture (Phase 03)
+## Search and rendering architecture (Phase 03 + 04)
 
 Three layers keep responsibilities separate (examination-friendly):
 
 ```text
-User submit → scripts/main.js (state, validation, API call)
-           → scripts/api/tvmaze.js (fetch, normalize)
-           → scripts/main.js (searchResults[])
-           → scripts/ui.js renderResults() / createShowCard()
-           → #results-grid DOM
+User submit or Try again → scripts/main.js executeSearch()
+                        → scripts/api/tvmaze.js (fetch, normalize)
+                        → scripts/main.js (searchResults[], error state)
+                        → scripts/ui.js renderResults() / skeleton helpers / createShowCard()
+                        → #results-grid DOM
 ```
 
 | Module | Responsibility |
 |--------|----------------|
-| **`scripts/main.js`** | `DOMContentLoaded` init; `searchResults` and `isSearchInProgress`; `preventDefault` on `#search-form`; inline validation and `#error-message` API errors; overlapping search guard (`submit` disabled during fetch); watchlist open/close + `Escape`; calls `renderResults` after success, failure, or empty query |
-| **`scripts/ui.js`** | `createShowCard(show)` — `createElement`, `textContent`, BEM classes, Swedish fallbacks; `renderResults(shows, grid, empty, { hasSearched })` — clears `.show-card` nodes, toggles `#results-empty`, preserves empty element in DOM |
+| **`scripts/main.js`** | `executeSearch()` shared by form submit and retry; `isSearchInProgress` + `setSearchLoading()`; inline validation; glass `#error-message` + `lastFailedSearchQuery`; overlapping request guards; watchlist open/close + `Escape` |
+| **`scripts/ui.js`** | `createShowCard(show)`; `renderResults(...)`; `createSkeletonCard()`, `renderSkeletonResults()`, `removeSkeletonCards()` — DOM factories only, no fetch |
 | **`scripts/api/tvmaze.js`** | No DOM; `searchShows` returns normalized show summaries |
 
-**Empty states**
+### Six search lifecycle states
 
-- **Initial:** `#results-empty` visible with default copy in HTML.
-- **No matches:** after a successful search returning `[]`, copy switches to “No matching shows” (`hasSearched: true`).
-- **Invalid empty submit:** inline validation message; `renderResults(..., { hasSearched: false })` restores initial empty copy and visibility (fixes a Phase 03 bug where cards were cleared but the empty state could stay hidden after a prior successful search).
+Only one primary results-area presentation should dominate at a time (loading uses skeleton cards inside `#results-grid`; API errors hide `#results-empty`).
+
+| State | Visible UI | API called? |
+|-------|------------|-------------|
+| **1. Initial** | `#results-empty` (default copy) | No |
+| **2. Validation error** | `#search-validation-error`, initial empty restored | No |
+| **3. Loading** | Six skeleton cards, visually hidden `#loading-message` status, submit disabled | Yes (in flight) |
+| **4. Successful results** | `.show-card` result cards | Yes (completed) |
+| **5. No results** | `#results-empty` (“No matching shows”) | Yes (completed, `[]`) |
+| **6. API error** | `#error-message` glass panel + **Try again**; empty hidden | Yes (failed) |
+
+### Request progress: `isSearchInProgress` and `setSearchLoading()`
+
+- **`isSearchInProgress`** is the single in-memory flag for whether a search request is active. It is set only inside **`setSearchLoading(loading, searchUi)`** (not duplicated elsewhere).
+- **`setSearchLoading(true, …)`** disables the submit button, sets “Searching…”, sets `#results-grid` `aria-busy="true"`, writes the loading text to `#loading-message-text`, hides `#results-empty`, and calls **`renderSkeletonResults(resultsGrid, 6)`**.
+- **`setSearchLoading(false, …)`** (always from `finally`) restores the submit label, `aria-busy="false"`, clears status text, removes skeleton cards, and re-enables the retry button when present.
+- **Guards:** `handleSearchSubmit`, `executeSearch`, and `handleRetryClick` return early when `isSearchInProgress` is already true.
+
+### Skeleton card architecture (`scripts/ui.js`)
+
+- **`createSkeletonCard()`** — decorative `article.show-card.show-card--skeleton` with `aria-hidden="true"`: poster placeholder (`aspect-ratio` 2:3 via shared `show-card__media`), and three line placeholders (title / genre / rating). No text, images, IDs, or focusable children.
+- **`renderSkeletonResults(grid, count)`** — idempotent: removes existing skeletons, appends six cards by default.
+- **`removeSkeletonCards(grid)`** — removes `.show-card--skeleton` nodes only.
+- **`renderResults()`** calls `removeSkeletonCards()` before rendering real cards or empty states.
+- **CSS:** translucent pink/violet glass surfaces; continuous low-opacity **shimmer** on placeholders; **hover elevation disabled** on skeletons. **`prefers-reduced-motion: reduce`** removes skeleton shimmer (`::after` content disabled) in addition to global motion reductions.
+
+### Shared search and retry: `executeSearch()`
+
+- **`handleSearchSubmit`** — validates trim; empty/whitespace shows inline validation and restores initial empty (**no API**); valid queries clear `lastFailedSearchQuery` then call **`executeSearch(query, context)`**.
+- **`handleRetryClick`** — repeats **`lastFailedSearchQuery`** (not the current input value if the user edited the field); updates `#search-query` to match; calls the same **`executeSearch()`** (no duplicated fetch logic).
+- **`executeSearch()`** clears prior API/validation UI, removes result/skeleton cards, runs **`setSearchLoading(true)` → `searchShows()` → success or error path → `setSearchLoading(false)`** in `finally`.
+
+### `lastFailedSearchQuery` and stale retry prevention
+
+- Set to the trimmed query on API **failure**; cleared on **success** and on any new **manual** form submission (including **empty or whitespace-only** submits, which also hide the error panel).
+- Retry is ignored when the stored query is missing or whitespace-only.
+- There are **no automatic retries**; each **Try again** click triggers at most one guarded request.
+
+### Error panel and **Try again**
+
+- **`#error-message`** — Neon Liquid Glass panel (not a solid red alert): connection icon, heading **“Unable to load TV shows”**, friendly description, **“Last search:”** with query set via **`textContent`** only.
+- **`role="alert"`** + `aria-atomic="true"` on **`.search-error__alert`**; the **Try again** button sits **outside** the alert region for clearer screen reader separation.
+- While the error is visible, **`#results-empty` is hidden** so initial empty copy does not compete with the error state.
+- On retry/start, **`hideSearchApiError()`** clears stale errors; focus moves from the retry button to the search input before the panel hides so focus is not lost to a hidden control.
+
+### Accessibility decisions (Phase 04)
+
+- Persistent **`#loading-message`** — visually hidden, `role="status"`, `aria-live="polite"`, never toggled with the `hidden` attribute; status text empty when idle.
+- **`#results-grid`** — `aria-busy` reflects loading; result updates remain `aria-live="polite"` (loading is announced via the status region, not skeleton cards).
+- Skeleton cards — `aria-hidden="true"`, non-interactive (`pointer-events: none`).
+- Decorative SVG icons — `aria-hidden="true"`, `focusable="false"`.
+- Retry and search controls — visible `:focus-visible` outlines; reduced motion respected for shimmer and hover.
 
 **Swedish examination fallbacks on cards:** **Ingen bild**, **Ingen genre**, **Inget betyg**. Rating `0` is shown as a numeric rating with gold styling, not as “Inget betyg”.
 
@@ -122,14 +172,16 @@ Documented in previous revisions; verified in [TESTING.md](TESTING.md). **Not ca
 | **G — Episodes** | **Partial** — `getEpisodes` in API only; no episode UI |
 | **G — Attribution** | **Implemented** in footer (**Data från TVmaze**) |
 | **G — Swedish missing-data fallbacks** | **Implemented** on TV cards |
+| **G — Loading feedback during search** | **Functionally implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
+| **G — API / network error feedback + recovery** | **Functionally implemented** (Phase 04) — error panel and explicit **Try again** |
 | **VG — Sort / genre filter** | **Partial** — UI dropdowns only (disabled, no logic) |
 | **VG — Watchlist** | **Partial** — collapsible shell only |
 | **VG — `localStorage`** | **Not implemented** |
 | **VG — `details.html`** | **Not implemented** |
-| **Extension — TMDB / movies** | **Not implemented** |
-| **Extension — unified search** | **Not implemented** |
+| **Approved extension — TMDB / movies** | **Not implemented** (not required for base examination) |
+| **Approved extension — unified search** | **Not implemented** |
 
-Passing grade (**G**) or **VG** is **not** claimed by this documentation.
+Overall **G** and **VG** completion is **still incomplete** (details page, filters, watchlist data, and other VG items remain). Passing grade (**G**) or **VG** is **not** claimed by this documentation.
 
 ## Development roadmap
 
@@ -140,10 +192,18 @@ Passing grade (**G**) or **VG** is **not** claimed by this documentation.
 | 01.9 | Design testing documentation | Complete |
 | 02 | TVMaze API module | Complete (merged to `main`) |
 | 02.5 | API documentation | Complete |
-| **03** | **TV show search, cards, rendering, media section layout** | **Complete** on `feature/tv-show-search` |
-| **04** | Loading UX, richer error UX, polish | Planned |
-| Later | Active sort/filter, watchlist data + `localStorage`, `details.html`, TMDB, carousel data | Planned |
+| **03** | **TV show search, cards, rendering, media section layout** | **Complete** (merged to `main` via PR #3) |
+| **04** | Loading UX, skeleton cards, error panel, retry, regression review | **Complete** on `feature/search-states` (three implementation commits + Phase 04.4 review; documentation in Phase 04.5) |
+| **05+** | Active sort/filter, watchlist data + `localStorage`, `details.html`, TMDB extension, carousel data | Planned |
 | **09** (future) | Optional client-side filter to hide titles without poster images (off by default; **Ingen bild** fallback preserved for visible titles) | Planned — not implemented |
+
+### Phase 04 commits (`feature/search-states`)
+
+1. `bfbd033` — `feat(ui): add search loading lifecycle and submit feedback`
+2. `4947893` — `feat(ui): add neon glass skeleton loading cards`
+3. `1f4430c` — `feat(ui): improve search error feedback with retry`
+
+Phase **04.4** was a documentation-only regression and accessibility **review step** (no additional application commit). See [TESTING.md](TESTING.md).
 
 ### Phase 03 commits (`feature/tv-show-search`)
 
@@ -166,10 +226,10 @@ Passing grade (**G**) or **VG** is **not** claimed by this documentation.
 
 ## Local development
 
-1. Clone the repository and check out `feature/tv-show-search` (or `main` after merge).
+1. Clone the repository and check out `feature/search-states` (or `main` after Phase 04 merge).
 2. Serve the project root over HTTP (required for ES modules).
    - **Recommended:** [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer).
-3. Open the served URL. Use the search form on the dashboard — results appear under **TV Shows**.
+3. Open the served URL. Use the search form on the dashboard — results appear under **TV Shows**; loading shows skeleton cards; failures show the error panel with **Try again**.
 
 API-only console check (optional):
 
