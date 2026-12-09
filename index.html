@@ -329,35 +329,91 @@
     <!-- Watchlist -->
     <aside id="watchlist-panel" class="watchlist-panel glass-panel" aria-labelledby="watchlist-heading">
       <header class="watchlist-panel__header">
-        <h2 id="watchlist-heading" class="watchlist-panel__title">My Watchlist</h2>
-        <p class="watchlist-panel__description">
-          Save titles from the detail view. Your list will be stored in this browser.
-        </p>
+        <div class="watchlist-panel__title-row">
+          <div class="watchlist-panel__title-group">
+            <svg
+              class="watchlist-panel__title-icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M7 4.5A2.5 2.5 0 019.5 2h5A2.5 2.5 0 0117 4.5V20l-5-3.25L7 20V4.5z"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h2 id="watchlist-heading" class="watchlist-panel__title">My Watchlist</h2>
+          </div>
+          <span class="watchlist-panel__count" id="watchlist-count" aria-label="Saved titles">0</span>
+        </div>
+        <p class="watchlist-panel__description">Your personal collection of favorites.</p>
       </header>
-      <p class="watchlist-panel__empty">Your watchlist is empty.</p>
+      <div class="watchlist-panel__divider" aria-hidden="true"></div>
+      <div class="watchlist-panel__empty">
+        <div class="watchlist-panel__empty-surface">
+          <div class="watchlist-panel__empty-icon-wrap">
+            <svg
+              class="watchlist-panel__empty-icon"
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M7 4.5A2.5 2.5 0 019.5 2h5A2.5 2.5 0 0117 4.5V20l-5-3.25L7 20V4.5z"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h3 class="watchlist-panel__empty-heading">Nothing saved yet</h3>
+          <p class="watchlist-panel__empty-text">
+            Save movies and TV shows to build your personal watchlist.
+          </p>
+        </div>
+      </div>
       <ul class="watchlist-panel__list" id="watchlist-list" hidden></ul>
     </aside>
   </div>
 
   <!-- Footer -->
-  <footer class="site-footer">
-    <p class="site-footer__brand">
-      <span class="site-footer__name">Cineverse</span>
-      <span class="site-footer__tagline">Explore beyond the screen.</span>
-    </p>
-    <p class="site-footer__attribution">
-      <a
-        class="site-footer__link"
-        href="https://www.tvmaze.com"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        Data från TVmaze
-      </a>
-    </p>
-    <p class="site-footer__attribution site-footer__attribution--placeholder">
-      Movie data and TMDB attribution will be added when movie features are available.
-    </p>
+  <footer class="site-footer glass-panel">
+    <div class="site-footer__inner">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <span class="site-footer__name">Cineverse</span>
+          <span class="site-footer__tagline">Explore beyond the screen.</span>
+        </div>
+        <div class="site-footer__credits">
+          <p class="site-footer__provider-label">Powered by</p>
+          <p class="site-footer__attribution">
+            <a
+              class="site-footer__link"
+              href="https://www.tvmaze.com"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Data från TVmaze
+            </a>
+          </p>
+          <p class="site-footer__attribution site-footer__attribution--placeholder">
+            Movie data and TMDB attribution will be added when movie features are available.
+          </p>
+        </div>
+      </div>
+      <div class="site-footer__divider" aria-hidden="true"></div>
+      <p class="site-footer__copyright">
+        © 2026 Cineverse · A movie &amp; TV discovery experience
+      </p>
+    </div>
   </footer>
 </body>
 </html>
