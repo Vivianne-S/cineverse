@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Cineverse — TV show details (development preview)."
+    />
+    <title>Cineverse — TV show details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="app-background" aria-hidden="true">
+      <div class="app-background__glow app-background__glow--primary"></div>
+      <div class="app-background__glow app-background__glow--secondary"></div>
+    </div>
+
+    <header class="details-scaffold__header glass-panel">
+      <a class="details-scaffold__brand" href="index.html">Cineverse</a>
+    </header>
+
+    <main id="main-content" class="details-scaffold">
+      <p class="details-scaffold__eyebrow">TV show details</p>
+      <h1 class="details-scaffold__heading">TV show details</h1>
+
+      <p id="details-status" class="details-scaffold__status"></p>
+
+      <p class="details-scaffold__note">
+        This page is a temporary destination while details loading is implemented.
+        No TVMaze metadata is fetched in this phase.
+      </p>
+
+      <a
+        id="details-back-link"
+        class="details-scaffold__back"
+        href="index.html#discover"
+      >
+        Back to Discover
+      </a>
+    </main>
+
+    <footer class="site-footer glass-panel">
+      <div class="site-footer__inner">
+        <div class="site-footer__top">
+          <div class="site-footer__brand">
+            <span class="site-footer__name">Cineverse</span>
+            <span class="site-footer__tagline">Explore beyond the screen.</span>
+          </div>
+          <div class="site-footer__credits">
+            <p class="site-footer__provider-label">Powered by</p>
+            <p class="site-footer__attribution">
+              <a
+                class="site-footer__link"
+                href="https://www.tvmaze.com"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Data från TVmaze
+              </a>
+            </p>
+          </div>
+        </div>
+        <div class="site-footer__divider" aria-hidden="true"></div>
+        <p class="site-footer__copyright">
+          © 2026 Cineverse · A movie &amp; TV discovery experience
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="scripts/details-page.js"></script>
+  </body>
+</html>

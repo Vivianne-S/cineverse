@@ -1,11 +1,19 @@
 import { searchShows } from "./api/tvmaze.js";
 import {
+  clearDiscoverRestorePending,
+  consumeDiscoverRestorePending,
+  isDiscoverRestorePending,
+  readDiscoverSearchQuery,
+  saveDiscoverSearchQuery,
+} from "./storage.js";
+import {
   renderResults,
   renderSkeletonResults,
   removeSkeletonCards,
 } from "./ui.js";
 
 const VALIDATION_ERROR_ID = "search-validation-error";
+const CARD_NAVIGATION_ERROR_ID = "card-navigation-error";
 const EMPTY_SEARCH_MESSAGE = "Please enter a search term.";
 const SEARCH_BUTTON_LABEL = "Search";
 const SEARCHING_BUTTON_LABEL = "Searching...";
@@ -17,6 +25,7 @@ const API_ERROR_DESCRIPTION =
 let searchResults = [];
 let isSearchInProgress = false;
 let lastFailedSearchQuery = null;
+let lastSuccessfulSearchQuery = null;
 
 function showValidationError(searchInput, message) {
   const validationBox = document.getElementById(VALIDATION_ERROR_ID);
@@ -68,6 +77,30 @@ function showSearchApiError(failedQuery, resultsEmpty) {
   if (resultsEmpty) {
     resultsEmpty.hidden = true;
   }
+}
+
+function showCardNavigationError(message) {
+  const errorBox = document.getElementById(CARD_NAVIGATION_ERROR_ID);
+  const errorText = errorBox?.querySelector(".card-navigation-error__text");
+
+  if (!errorBox || !errorText) {
+    return;
+  }
+
+  errorText.textContent = message;
+  errorBox.hidden = false;
+}
+
+function hideCardNavigationError() {
+  const errorBox = document.getElementById(CARD_NAVIGATION_ERROR_ID);
+  const errorText = errorBox?.querySelector(".card-navigation-error__text");
+
+  if (!errorBox || !errorText) {
+    return;
+  }
+
+  errorText.textContent = "";
+  errorBox.hidden = true;
 }
 
 function hideSearchApiError() {
@@ -204,7 +237,9 @@ async function executeSearch(query, context) {
   moveFocusFromRetry(context.retryButton, context.searchInput);
   hideValidationError(context.searchInput);
   hideSearchApiError();
+  hideCardNavigationError();
   searchResults = [];
+  lastSuccessfulSearchQuery = null;
   removeDynamicResultCards(context.resultsGrid);
   context.searchInput.value = trimmedQuery;
 
@@ -214,9 +249,13 @@ async function executeSearch(query, context) {
     const results = await searchShows(trimmedQuery);
     searchResults = results;
     lastFailedSearchQuery = null;
+    lastSuccessfulSearchQuery = trimmedQuery;
     renderResults(searchResults, context.resultsGrid, context.resultsEmpty, {
       hasSearched: true,
+      discoverSearchQuery: trimmedQuery,
+      onCardStorageFailure: showCardNavigationError,
     });
+    saveDiscoverSearchQuery(trimmedQuery);
   } catch (error) {
     console.error("Cineverse search failed:", error);
     lastFailedSearchQuery = trimmedQuery;
@@ -246,6 +285,8 @@ async function handleSearchSubmit(event) {
   if (query.length === 0) {
     lastFailedSearchQuery = null;
     hideSearchApiError();
+    hideCardNavigationError();
+    lastSuccessfulSearchQuery = null;
     showValidationError(context.searchInput, EMPTY_SEARCH_MESSAGE);
     renderResults([], context.resultsGrid, context.resultsEmpty, { hasSearched: false });
     return;
@@ -355,6 +396,105 @@ function initWatchlistPanel() {
   });
 }
 
+function isSearchApiErrorVisible() {
+  const errorBox = document.getElementById("error-message");
+  return Boolean(errorBox && !errorBox.hidden);
+}
+
+function memoryMatchesCompletedSearch(context, query) {
+  if (isSearchInProgress) {
+    return false;
+  }
+
+  if (lastSuccessfulSearchQuery !== query) {
+    return false;
+  }
+
+  if (context.searchInput.value.trim() !== query) {
+    return false;
+  }
+
+  if (isSearchApiErrorVisible()) {
+    return false;
+  }
+
+  return true;
+}
+
+function discoverUiMatchesCompletedSearch(context, query) {
+  if (!memoryMatchesCompletedSearch(context, query)) {
+    return false;
+  }
+
+  const skeletons = context.resultsGrid.querySelectorAll(".show-card--skeleton");
+  if (skeletons.length > 0) {
+    return false;
+  }
+
+  if (searchResults.length > 0) {
+    if (!context.resultsEmpty.hidden) {
+      return false;
+    }
+
+    const cards = context.resultsGrid.querySelectorAll(
+      ".show-card:not(.show-card--skeleton)",
+    );
+    return cards.length === searchResults.length;
+  }
+
+  if (context.resultsEmpty.hidden) {
+    return false;
+  }
+
+  return context.resultsEmpty.classList.contains("results-empty--no-results");
+}
+
+async function handleDiscoverPageShow(searchForm) {
+  if (!isDiscoverRestorePending()) {
+    return;
+  }
+
+  const savedQuery = readDiscoverSearchQuery();
+  if (!savedQuery || savedQuery.trim().length === 0) {
+    clearDiscoverRestorePending();
+    return;
+  }
+
+  const context = getSearchContext(searchForm);
+  if (!context) {
+    return;
+  }
+
+  const query = savedQuery.trim();
+
+  if (discoverUiMatchesCompletedSearch(context, query)) {
+    clearDiscoverRestorePending();
+    return;
+  }
+
+  if (memoryMatchesCompletedSearch(context, query)) {
+    renderResults(searchResults, context.resultsGrid, context.resultsEmpty, {
+      hasSearched: true,
+      discoverSearchQuery: query,
+      onCardStorageFailure: showCardNavigationError,
+    });
+    clearDiscoverRestorePending();
+    return;
+  }
+
+  if (!consumeDiscoverRestorePending()) {
+    return;
+  }
+
+  await executeSearch(query, context);
+}
+
+function initDiscoverPageLifecycle(searchForm) {
+  window.addEventListener("pageshow", () => {
+    void handleDiscoverPageShow(searchForm);
+  });
+}
+
 function init() {
   const searchForm = document.getElementById("search-form");
   const searchInput = document.getElementById("search-query");
@@ -368,6 +508,7 @@ function init() {
   searchForm.addEventListener("submit", handleSearchSubmit);
   searchInput.addEventListener("input", () => {
     hideValidationError(searchInput);
+    hideCardNavigationError();
   });
 
   if (retryButton) {
@@ -375,6 +516,7 @@ function init() {
   }
 
   initWatchlistPanel();
+  initDiscoverPageLifecycle(searchForm);
 }
 
 init();

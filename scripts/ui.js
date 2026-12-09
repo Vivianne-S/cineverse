@@ -1,3 +1,10 @@
+import {
+  buildShowDetailsHref,
+  isValidShowId,
+  markDiscoverRestorePending,
+  saveSelectedShowId,
+} from "./storage.js";
+
 const FALLBACK_IMAGE = "Ingen bild";
 const FALLBACK_GENRE = "Ingen genre";
 const FALLBACK_RATING = "Inget betyg";
@@ -150,23 +157,37 @@ export function renderResults(shows, resultsGrid, resultsEmpty, options) {
   resultsEmpty.hidden = true;
   updateResultsEmptyState(resultsEmpty, false);
 
+  const onCardStorageFailure =
+    options && typeof options.onCardStorageFailure === "function"
+      ? options.onCardStorageFailure
+      : null;
+
+  const discoverSearchQuery =
+    options && typeof options.discoverSearchQuery === "string"
+      ? options.discoverSearchQuery
+      : null;
+
   shows.forEach((show) => {
-    resultsGrid.append(createShowCard(show));
+    resultsGrid.append(
+      createShowCard(show, {
+        onStorageFailure: onCardStorageFailure,
+        discoverSearchQuery,
+      }),
+    );
   });
 }
 
-export function createShowCard(show) {
-  if (!show || typeof show !== "object" || Array.isArray(show)) {
-    throw new Error("Show must be a valid object");
-  }
+function isModifiedCardNavigation(event) {
+  return (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  );
+}
 
-  const card = document.createElement("article");
-  card.classList.add("show-card");
-
-  if (isPositiveInteger(show.id)) {
-    card.dataset.showId = String(show.id);
-  }
-
+function appendShowCardContent(cardRoot, show) {
   const media = document.createElement("div");
   media.classList.add("show-card__media");
 
@@ -203,7 +224,58 @@ export function createShowCard(show) {
   rating.textContent = resolveRatingText(show.rating);
 
   body.append(title, genres, rating);
-  card.append(media, body);
+  cardRoot.append(media, body);
+}
 
-  return card;
+export function createShowCard(show, options = {}) {
+  if (!show || typeof show !== "object" || Array.isArray(show)) {
+    throw new Error("Show must be a valid object");
+  }
+
+  const onStorageFailure =
+    typeof options.onStorageFailure === "function" ? options.onStorageFailure : null;
+
+  if (!isValidShowId(show.id)) {
+    const card = document.createElement("article");
+    card.classList.add("show-card", "show-card--unavailable");
+
+    if (isPositiveInteger(show.id)) {
+      card.dataset.showId = String(show.id);
+    }
+
+    appendShowCardContent(card, show);
+    return card;
+  }
+
+  const link = document.createElement("a");
+  link.classList.add("show-card", "show-card--link");
+  link.href = buildShowDetailsHref(show.id, options.discoverSearchQuery ?? "");
+  link.dataset.showId = String(show.id);
+
+  const titleText = resolveTitle(show.name);
+  link.setAttribute("aria-label", `View details for ${titleText}`);
+
+  appendShowCardContent(link, show);
+
+  link.addEventListener("click", (event) => {
+    if (isModifiedCardNavigation(event)) {
+      saveSelectedShowId(show.id);
+      return;
+    }
+
+    const result = saveSelectedShowId(show.id);
+    if (!result.ok) {
+      event.preventDefault();
+      if (onStorageFailure) {
+        onStorageFailure(
+          result.error ?? "Show selection could not be saved.",
+        );
+      }
+      return;
+    }
+
+    markDiscoverRestorePending();
+  });
+
+  return link;
 }

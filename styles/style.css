@@ -1659,6 +1659,31 @@ button.search-form__submit:disabled {
     box-shadow var(--duration-normal) var(--ease-out);
 }
 
+.show-card--link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.show-card--link:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+.show-card--unavailable {
+  cursor: default;
+}
+
+.show-card--unavailable:hover {
+  border-color: rgba(217, 70, 239, 0.28);
+  box-shadow:
+    inset 0 0 0 1px rgba(233, 213, 255, 0.08),
+    var(--shadow-soft),
+    0 0 18px rgba(139, 92, 246, 0.1);
+  transform: none;
+}
+
+.show-card--link:hover,
 .show-card:hover {
   border-color: rgba(255, 45, 170, 0.38);
   box-shadow:
@@ -1756,9 +1781,95 @@ button.search-form__submit:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .show-card--link:hover,
   .show-card:hover {
     transform: none;
   }
+}
+
+.card-navigation-error {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(255, 45, 170, 0.32);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.card-navigation-error__text {
+  margin: 0;
+}
+
+.details-scaffold__header {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max-width);
+  margin: var(--space-4) auto 0;
+  padding: var(--space-4) var(--space-6);
+}
+
+.details-scaffold__brand {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.details-scaffold__brand:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+.details-scaffold {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+  margin: var(--space-8) auto var(--space-12);
+  padding: var(--space-8) var(--space-6);
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(217, 70, 239, 0.28);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.details-scaffold__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.details-scaffold__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+}
+
+.details-scaffold__status,
+.details-scaffold__note {
+  margin: 0 0 var(--space-4);
+  line-height: var(--line-height-body);
+  color: var(--color-text-muted);
+}
+
+.details-scaffold__back {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  text-decoration: none;
+  background-image: var(--gradient-brand);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-pink);
+}
+
+.details-scaffold__back:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
 }
 
 /* Skeleton loading cards (decorative; aria-hidden in DOM) */
