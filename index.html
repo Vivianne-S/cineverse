@@ -257,53 +257,66 @@
         </form>
       </section>
 
-      <!-- Discovery -->
-      <section id="results" class="discovery-section" aria-labelledby="discovery-heading">
-        <div class="discovery-section__header">
-          <div class="discovery-section__lead">
-            <h2 id="discovery-heading" class="discovery-section__heading">Discovery</h2>
-            <p class="discovery-section__note">
-              Sorting and genre filters will activate in a later phase.
-            </p>
+      <!-- TV Shows (TVMaze) -->
+      <section id="results" class="media-section media-section--tv" aria-labelledby="tv-shows-heading">
+        <header class="media-section__header">
+          <h2 id="tv-shows-heading" class="media-section__heading">
+            <span class="media-section__title">
+              <svg
+                class="media-section__icon"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="12"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                />
+                <path
+                  d="M8 21h8M12 17v4"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+              </svg>
+              TV Shows
+            </span>
+          </h2>
+          <div class="media-section__controls">
+            <div class="media-section__control">
+              <label class="visually-hidden" for="tv-genre-select">Genre</label>
+              <select
+                class="media-section__select"
+                id="tv-genre-select"
+                name="genre"
+                disabled
+              >
+                <option value="all">All genres</option>
+                <option value="comedy">Comedy</option>
+                <option value="drama">Drama</option>
+                <option value="crime">Crime</option>
+                <option value="action">Action</option>
+                <option value="science-fiction">Science-Fiction</option>
+              </select>
+            </div>
+            <div class="media-section__control">
+              <label class="visually-hidden" for="sort-select">Sort by</label>
+              <select class="media-section__select" id="sort-select" name="sort" disabled>
+                <option value="name-asc">Name (A–Ö)</option>
+                <option value="rating-desc">Rating (highest first)</option>
+              </select>
+            </div>
           </div>
-          <div class="discovery-toolbar__field discovery-toolbar__field--sort">
-            <label class="discovery-toolbar__label" for="sort-select">Sort by</label>
-            <select class="discovery-toolbar__select" id="sort-select" name="sort" disabled>
-              <option value="name-asc">Name (A–Ö)</option>
-              <option value="rating-desc">Rating (highest first)</option>
-            </select>
-          </div>
-        </div>
-
-        <fieldset class="genre-filter" disabled>
-          <legend class="genre-filter__legend">Genre</legend>
-          <div class="genre-filter__options">
-            <label class="genre-pill">
-              <input type="radio" name="genre" value="all" checked />
-              <span class="genre-pill__text">Alla</span>
-            </label>
-            <label class="genre-pill">
-              <input type="radio" name="genre" value="comedy" />
-              <span class="genre-pill__text">Comedy</span>
-            </label>
-            <label class="genre-pill">
-              <input type="radio" name="genre" value="drama" />
-              <span class="genre-pill__text">Drama</span>
-            </label>
-            <label class="genre-pill">
-              <input type="radio" name="genre" value="crime" />
-              <span class="genre-pill__text">Crime</span>
-            </label>
-            <label class="genre-pill">
-              <input type="radio" name="genre" value="action" />
-              <span class="genre-pill__text">Action</span>
-            </label>
-            <label class="genre-pill">
-              <input type="radio" name="genre" value="science-fiction" />
-              <span class="genre-pill__text">Science-Fiction</span>
-            </label>
-          </div>
-        </fieldset>
+        </header>
 
         <div id="loading-message" class="state-message state-message--loading" hidden>
           <p>Loading…</p>
@@ -317,7 +330,7 @@
           id="results-grid"
           class="results-grid"
           role="region"
-          aria-labelledby="discovery-heading"
+          aria-labelledby="tv-shows-heading"
           aria-live="polite"
         >
           <div class="results-empty" id="results-empty">
@@ -350,6 +363,73 @@
             </p>
           </div>
         </div>
+      </section>
+
+      <!-- Movies (TMDB) — hidden scaffold until movie search is implemented -->
+      <section
+        id="movies"
+        class="media-section media-section--movies"
+        aria-labelledby="movies-heading"
+        hidden
+      >
+        <header class="media-section__header">
+          <h2 id="movies-heading" class="media-section__heading">
+            <span class="media-section__title">
+              <svg
+                class="media-section__icon media-section__icon--film"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect
+                  x="3"
+                  y="5"
+                  width="18"
+                  height="14"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                />
+                <path
+                  d="M7 5l2 4M17 5l-2 4M7 19l2-4M17 19l-2-4"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+              </svg>
+              Movies
+            </span>
+          </h2>
+          <div class="media-section__controls">
+            <div class="media-section__control">
+              <label class="visually-hidden" for="movies-genre-select">Genre</label>
+              <select
+                class="media-section__select"
+                id="movies-genre-select"
+                name="movies-genre"
+                disabled
+              >
+                <option value="all">All genres</option>
+              </select>
+            </div>
+            <div class="media-section__control">
+              <label class="visually-hidden" for="movies-sort-select">Sort by</label>
+              <select
+                class="media-section__select"
+                id="movies-sort-select"
+                name="movies-sort"
+                disabled
+              >
+                <option value="name-asc">Name (A–Ö)</option>
+                <option value="rating-desc">Rating (highest first)</option>
+              </select>
+            </div>
+          </div>
+        </header>
       </section>
     </main>
 
