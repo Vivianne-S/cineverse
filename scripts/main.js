@@ -1,11 +1,22 @@
 import { searchShows } from "./api/tvmaze.js";
-import { renderResults } from "./ui.js";
+import {
+  renderResults,
+  renderSkeletonResults,
+  removeSkeletonCards,
+} from "./ui.js";
 
 const VALIDATION_ERROR_ID = "search-validation-error";
 const EMPTY_SEARCH_MESSAGE = "Please enter a search term.";
+const SEARCH_BUTTON_LABEL = "Search";
+const SEARCHING_BUTTON_LABEL = "Searching...";
+const LOADING_STATUS_MESSAGE = "Searching for TV shows…";
+const SEARCH_SKELETON_COUNT = 6;
+const API_ERROR_DESCRIPTION =
+  "We could not load TV shows right now. Please check your connection and try again.";
 
 let searchResults = [];
 let isSearchInProgress = false;
+let lastFailedSearchQuery = null;
 
 function showValidationError(searchInput, message) {
   const validationBox = document.getElementById(VALIDATION_ERROR_ID);
@@ -39,31 +50,181 @@ function hideValidationError(searchInput) {
   searchInput.removeAttribute("aria-describedby");
 }
 
-function showApiError(message) {
+function showSearchApiError(failedQuery, resultsEmpty) {
   const errorBox = document.getElementById("error-message");
-  const errorText = errorBox?.querySelector("p");
-  if (!errorBox || !errorText) {
+  const errorText = document.getElementById("error-message-text");
+  const errorQuery = document.getElementById("error-message-query");
+  const retryButton = document.getElementById("error-retry-button");
+
+  if (!errorBox || !errorText || !errorQuery || !retryButton) {
     return;
   }
-  errorText.textContent = message;
+
+  errorText.textContent = API_ERROR_DESCRIPTION;
+  errorQuery.textContent = failedQuery;
+  retryButton.disabled = false;
   errorBox.hidden = false;
+
+  if (resultsEmpty) {
+    resultsEmpty.hidden = true;
+  }
 }
 
-function hideApiError() {
+function hideSearchApiError() {
   const errorBox = document.getElementById("error-message");
-  const errorText = errorBox?.querySelector("p");
-  if (!errorBox || !errorText) {
+  const errorText = document.getElementById("error-message-text");
+  const errorQuery = document.getElementById("error-message-query");
+  const retryButton = document.getElementById("error-retry-button");
+
+  if (!errorBox || !errorText || !errorQuery || !retryButton) {
     return;
   }
+
   errorText.textContent = "";
+  errorQuery.textContent = "";
+  retryButton.disabled = false;
   errorBox.hidden = true;
 }
 
 function removeDynamicResultCards(resultsGrid) {
-  const cards = resultsGrid.querySelectorAll(".show-card");
+  removeSkeletonCards(resultsGrid);
+  const cards = resultsGrid.querySelectorAll(".show-card:not(.show-card--skeleton)");
   cards.forEach((card) => {
     card.remove();
   });
+}
+
+function setSearchLoading(loading, elements) {
+  const {
+    submitButton,
+    resultsGrid,
+    loadingMessage,
+    loadingMessageText,
+    resultsEmpty,
+    retryButton,
+  } = elements;
+
+  if (
+    !submitButton ||
+    !resultsGrid ||
+    !loadingMessage ||
+    !loadingMessageText ||
+    !resultsEmpty
+  ) {
+    return;
+  }
+
+  isSearchInProgress = loading;
+
+  if (loading) {
+    submitButton.disabled = true;
+    submitButton.textContent = SEARCHING_BUTTON_LABEL;
+    resultsGrid.setAttribute("aria-busy", "true");
+    loadingMessageText.textContent = LOADING_STATUS_MESSAGE;
+    resultsEmpty.hidden = true;
+    if (retryButton) {
+      retryButton.disabled = true;
+    }
+    renderSkeletonResults(resultsGrid, SEARCH_SKELETON_COUNT);
+    return;
+  }
+
+  removeSkeletonCards(resultsGrid);
+  submitButton.disabled = false;
+  submitButton.textContent = SEARCH_BUTTON_LABEL;
+  resultsGrid.setAttribute("aria-busy", "false");
+  loadingMessageText.textContent = "";
+  if (retryButton) {
+    retryButton.disabled = false;
+  }
+}
+
+function getSearchContext(searchForm) {
+  const searchInput = document.getElementById("search-query");
+  const submitButton = searchForm?.querySelector(".search-form__submit");
+  const resultsGrid = document.getElementById("results-grid");
+  const resultsEmpty = document.getElementById("results-empty");
+  const loadingMessage = document.getElementById("loading-message");
+  const loadingMessageText = document.getElementById("loading-message-text");
+  const retryButton = document.getElementById("error-retry-button");
+
+  if (
+    !searchForm ||
+    !searchInput ||
+    !submitButton ||
+    !resultsGrid ||
+    !resultsEmpty ||
+    !loadingMessage ||
+    !loadingMessageText
+  ) {
+    return null;
+  }
+
+  return {
+    searchForm,
+    searchInput,
+    submitButton,
+    resultsGrid,
+    resultsEmpty,
+    loadingMessage,
+    loadingMessageText,
+    retryButton,
+  };
+}
+
+function moveFocusFromRetry(retryButton, searchInput) {
+  if (!retryButton || !searchInput) {
+    return;
+  }
+
+  if (document.activeElement === retryButton) {
+    searchInput.focus();
+  }
+}
+
+async function executeSearch(query, context) {
+  if (isSearchInProgress) {
+    return;
+  }
+
+  const trimmedQuery = query.trim();
+  if (trimmedQuery.length === 0) {
+    return;
+  }
+
+  const searchUi = {
+    submitButton: context.submitButton,
+    resultsGrid: context.resultsGrid,
+    loadingMessage: context.loadingMessage,
+    loadingMessageText: context.loadingMessageText,
+    resultsEmpty: context.resultsEmpty,
+    retryButton: context.retryButton,
+  };
+
+  moveFocusFromRetry(context.retryButton, context.searchInput);
+  hideValidationError(context.searchInput);
+  hideSearchApiError();
+  searchResults = [];
+  removeDynamicResultCards(context.resultsGrid);
+  context.searchInput.value = trimmedQuery;
+
+  setSearchLoading(true, searchUi);
+
+  try {
+    const results = await searchShows(trimmedQuery);
+    searchResults = results;
+    lastFailedSearchQuery = null;
+    renderResults(searchResults, context.resultsGrid, context.resultsEmpty, {
+      hasSearched: true,
+    });
+  } catch (error) {
+    console.error("Cineverse search failed:", error);
+    lastFailedSearchQuery = trimmedQuery;
+    showSearchApiError(trimmedQuery, context.resultsEmpty);
+    removeDynamicResultCards(context.resultsGrid);
+  } finally {
+    setSearchLoading(false, searchUi);
+  }
 }
 
 async function handleSearchSubmit(event) {
@@ -74,45 +235,44 @@ async function handleSearchSubmit(event) {
   }
 
   const searchForm = event.currentTarget;
-  const searchInput = document.getElementById("search-query");
-  const submitButton = searchForm.querySelector(".search-form__submit");
-  const resultsGrid = document.getElementById("results-grid");
-  const resultsEmpty = document.getElementById("results-empty");
+  const context = getSearchContext(searchForm);
 
-  if (!searchInput || !submitButton || !resultsGrid || !resultsEmpty) {
+  if (!context) {
     console.error("Cineverse: search UI elements are missing.");
     return;
   }
 
-  hideValidationError(searchInput);
-  hideApiError();
-  searchResults = [];
-  removeDynamicResultCards(resultsGrid);
-
-  const query = searchInput.value.trim();
+  const query = context.searchInput.value.trim();
   if (query.length === 0) {
-    showValidationError(searchInput, EMPTY_SEARCH_MESSAGE);
-    renderResults([], resultsGrid, resultsEmpty, { hasSearched: false });
+    lastFailedSearchQuery = null;
+    hideSearchApiError();
+    showValidationError(context.searchInput, EMPTY_SEARCH_MESSAGE);
+    renderResults([], context.resultsGrid, context.resultsEmpty, { hasSearched: false });
     return;
   }
 
-  isSearchInProgress = true;
-  submitButton.disabled = true;
+  lastFailedSearchQuery = null;
+  await executeSearch(query, context);
+}
 
-  try {
-    const results = await searchShows(query);
-    searchResults = results;
-    renderResults(searchResults, resultsGrid, resultsEmpty, { hasSearched: true });
-  } catch (error) {
-    console.error("Cineverse search failed:", error);
-    showApiError(
-      "We could not load TV shows right now. Please check your connection and try again.",
-    );
-    renderResults([], resultsGrid, resultsEmpty, { hasSearched: false });
-  } finally {
-    submitButton.disabled = false;
-    isSearchInProgress = false;
+async function handleRetryClick() {
+  if (isSearchInProgress || typeof lastFailedSearchQuery !== "string") {
+    return;
   }
+
+  const trimmed = lastFailedSearchQuery.trim();
+  if (trimmed.length === 0) {
+    return;
+  }
+
+  const searchForm = document.getElementById("search-form");
+  const context = getSearchContext(searchForm);
+
+  if (!context) {
+    return;
+  }
+
+  await executeSearch(trimmed, context);
 }
 
 const WATCHLIST_CLOSE_MS = 300;
@@ -198,6 +358,7 @@ function initWatchlistPanel() {
 function init() {
   const searchForm = document.getElementById("search-form");
   const searchInput = document.getElementById("search-query");
+  const retryButton = document.getElementById("error-retry-button");
 
   if (!searchForm || !searchInput) {
     console.error("Cineverse: search form elements are missing.");
@@ -208,6 +369,10 @@ function init() {
   searchInput.addEventListener("input", () => {
     hideValidationError(searchInput);
   });
+
+  if (retryButton) {
+    retryButton.addEventListener("click", handleRetryClick);
+  }
 
   initWatchlistPanel();
 }
