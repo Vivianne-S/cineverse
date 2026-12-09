@@ -42,6 +42,44 @@ function mapShowSummary(show) {
   };
 }
 
+function mapShowDetail(show) {
+  if (!show || typeof show !== "object") {
+    throw new Error("TVMaze show response is invalid");
+  }
+
+  const summary = mapShowSummary(show);
+  if (!isPositiveInteger(summary.id)) {
+    throw new Error("TVMaze show response is missing a valid id");
+  }
+
+  const premiered = typeof show.premiered === "string" ? show.premiered : null;
+  const status = typeof show.status === "string" ? show.status : null;
+  const language = typeof show.language === "string" ? show.language : null;
+
+  return {
+    ...summary,
+    premiered,
+    status,
+    language,
+  };
+}
+
+export async function getShowById(id) {
+  if (typeof id !== "number" || !isPositiveInteger(id)) {
+    throw new Error("Show id must be a positive integer");
+  }
+
+  const url = `${TVMAZE_BASE_URL}/shows/${id}`;
+  const data = await fetchJson(url);
+  const detail = mapShowDetail(data);
+
+  if (detail.id !== id) {
+    throw new Error("TVMaze show response id does not match the requested id");
+  }
+
+  return detail;
+}
+
 export async function searchShows(query) {
   if (typeof query !== "string") {
     throw new Error("Search query must be a string");
