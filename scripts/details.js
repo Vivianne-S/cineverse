@@ -14,7 +14,7 @@ const ERROR_MESSAGES = {
     "No TV show was selected. Search on Discover and choose a show to view details.",
 };
 
-function setStatusMessage(element, message) {
+function setTextContent(element, message) {
   if (!element) {
     return;
   }
@@ -53,21 +53,34 @@ function initBackNavigation() {
 }
 
 function initDetailsPage() {
-  const status = document.getElementById("details-status");
+  const pageError = document.getElementById("details-page-error");
+  const pageErrorText = document.getElementById("details-page-error-text");
+  const showDetails = document.getElementById("show-details");
+
+  initBackNavigation();
+
   const resolved = resolveDetailsShowId();
 
   if (!resolved.ok) {
-    setStatusMessage(status, ERROR_MESSAGES[resolved.error] ?? ERROR_MESSAGES.missing);
-    initBackNavigation();
+    setTextContent(
+      pageErrorText,
+      ERROR_MESSAGES[resolved.error] ?? ERROR_MESSAGES.missing,
+    );
+    if (pageError) {
+      pageError.hidden = false;
+    }
+    if (showDetails) {
+      showDetails.hidden = true;
+    }
     return;
   }
 
-  const sourceLabel = resolved.source === "url" ? "URL" : "saved selection";
-  setStatusMessage(
-    status,
-    `Development preview: show details for ID ${resolved.id} (from ${sourceLabel}). Full TVMaze content will load in a later phase.`,
-  );
-  initBackNavigation();
+  if (pageError) {
+    pageError.hidden = true;
+  }
+  if (showDetails) {
+    showDetails.hidden = false;
+  }
 }
 
 initDetailsPage();

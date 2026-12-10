@@ -1,0 +1,255 @@
+/* Cineverse TV show details page — page-specific layout and components.
+   Relies on design tokens and shared patterns from styles/style.css. */
+
+.details-header {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max-width);
+  margin: var(--space-4) auto 0;
+  padding: var(--space-4) var(--space-6);
+}
+
+.details-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.details-header__brand {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.details-header__brand:focus-visible,
+.details-header__back:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+.details-header__back {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  text-decoration: none;
+  background-image: var(--gradient-brand);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-pink);
+}
+
+.details-page {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max-width);
+  margin: var(--space-6) auto var(--space-12);
+  padding: 0 var(--space-6) var(--space-8);
+}
+
+.details-page__heading {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--line-height-heading);
+}
+
+.details-page-error {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(255, 45, 170, 0.32);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.details-page-error__text {
+  margin: 0;
+}
+
+.show-details {
+  padding: var(--space-6);
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(217, 70, 239, 0.28);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.show-details__hero {
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+@media (min-width: 40rem) {
+  .show-details__hero {
+    grid-template-columns: minmax(10rem, 14rem) 1fr;
+    align-items: start;
+  }
+}
+
+.show-details__poster-wrap {
+  width: 100%;
+  max-width: 14rem;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: rgba(15, 10, 30, 0.5);
+  border: 1px solid rgba(217, 70, 239, 0.22);
+  border-radius: var(--radius-lg);
+}
+
+.show-details__poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.show-details__poster-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-lavender);
+  text-align: center;
+}
+
+.show-details__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.show-details__genres,
+.show-details__rating {
+  margin: 0;
+  line-height: var(--line-height-body);
+  color: var(--color-text-muted);
+}
+
+.show-details__watchlist {
+  align-self: flex-start;
+  padding: var(--space-3) var(--space-5);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(217, 70, 239, 0.2);
+  border-radius: var(--radius-pill);
+}
+
+.show-details__watchlist:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+.show-details__watchlist-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.show-details__loading,
+.show-details__error,
+.episodes__loading,
+.episodes__error {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  line-height: var(--line-height-body);
+  border-radius: var(--radius-lg);
+}
+
+.show-details__loading,
+.episodes__loading {
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+.show-details__error,
+.episodes__error {
+  color: var(--color-text);
+  background: var(--glass-bg-strong);
+  border: 1px solid rgba(255, 45, 170, 0.32);
+}
+
+.show-details__loading-text,
+.show-details__error-text,
+.episodes__loading-text,
+.episodes__error-text {
+  margin: 0;
+}
+
+.show-details__section-heading,
+.episodes__heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+}
+
+.show-details__summary {
+  margin: 0 0 var(--space-6);
+  line-height: var(--line-height-body);
+  color: var(--color-text-muted);
+}
+
+.show-details__meta {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-8);
+}
+
+@media (min-width: 40rem) {
+  .show-details__meta {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.show-details__meta-item {
+  margin: 0;
+}
+
+.show-details__meta-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.show-details__meta-value {
+  margin: 0;
+  line-height: var(--line-height-body);
+}
+
+.episodes {
+  padding-top: var(--space-6);
+  border-top: 1px solid rgba(217, 70, 239, 0.2);
+}
+
+.season-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.episode-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

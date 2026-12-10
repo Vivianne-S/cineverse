@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Cineverse — TV show details (development preview)."
+      content="Cineverse — TV show details."
     />
     <title>Cineverse — TV show details</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,6 +15,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles/style.css" />
+    <link rel="stylesheet" href="styles/details.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -24,28 +25,160 @@
       <div class="app-background__glow app-background__glow--secondary"></div>
     </div>
 
-    <header class="details-scaffold__header glass-panel">
-      <a class="details-scaffold__brand" href="index.html">Cineverse</a>
+    <header class="details-header glass-panel">
+      <div class="details-header__inner">
+        <a class="details-header__brand" href="index.html">Cineverse</a>
+        <a
+          id="details-back-link"
+          class="details-header__back"
+          href="index.html#discover"
+        >
+          Back to Discover
+        </a>
+      </div>
     </header>
 
-    <main id="main-content" class="details-scaffold">
-      <p class="details-scaffold__eyebrow">TV show details</p>
-      <h1 class="details-scaffold__heading">TV show details</h1>
+    <main id="main-content" class="details-page">
+      <h1 id="show-title" class="details-page__heading">TV show details</h1>
 
-      <p id="details-status" class="details-scaffold__status"></p>
-
-      <p class="details-scaffold__note">
-        This page is a temporary destination while details loading is implemented.
-        No TVMaze metadata is fetched in this phase.
-      </p>
-
-      <a
-        id="details-back-link"
-        class="details-scaffold__back"
-        href="index.html#discover"
+      <div
+        id="details-page-error"
+        class="details-page-error"
+        role="alert"
+        hidden
       >
-        Back to Discover
-      </a>
+        <p id="details-page-error-text" class="details-page-error__text"></p>
+      </div>
+
+      <article id="show-details" class="show-details" hidden>
+        <header class="show-details__hero">
+          <div class="show-details__poster-wrap">
+            <img
+              id="show-poster"
+              class="show-details__poster"
+              alt=""
+              width="300"
+              height="450"
+              hidden
+            />
+            <div
+              id="show-poster-fallback"
+              class="show-details__poster-fallback"
+              hidden
+            >
+              Ingen bild
+            </div>
+          </div>
+
+          <div class="show-details__intro">
+            <p id="show-genres" class="show-details__genres" hidden></p>
+            <p id="show-rating" class="show-details__rating" hidden></p>
+            <button
+              type="button"
+              id="show-watchlist-button"
+              class="show-details__watchlist"
+              disabled
+              aria-disabled="true"
+            >
+              Add to Watchlist
+            </button>
+            <p
+              id="show-watchlist-note"
+              class="show-details__watchlist-note"
+            >
+              Watchlist will be available in a later phase.
+            </p>
+          </div>
+        </header>
+
+        <div
+          id="show-details-loading"
+          class="show-details__loading"
+          aria-busy="false"
+          hidden
+        >
+          <p id="show-details-loading-text" class="show-details__loading-text"></p>
+        </div>
+
+        <div
+          id="show-details-error"
+          class="show-details__error"
+          role="alert"
+          hidden
+        >
+          <p id="show-details-error-text" class="show-details__error-text"></p>
+        </div>
+
+        <div id="show-details-content" class="show-details__content">
+          <section
+            class="show-details__summary-block"
+            aria-labelledby="show-summary-heading"
+          >
+            <h2 id="show-summary-heading" class="show-details__section-heading">
+              Summary
+            </h2>
+            <div id="show-summary" class="show-details__summary" hidden></div>
+          </section>
+
+          <dl class="show-details__meta">
+            <div class="show-details__meta-item">
+              <dt class="show-details__meta-label">Premiere</dt>
+              <dd
+                id="show-premiere"
+                class="show-details__meta-value"
+                hidden
+              ></dd>
+            </div>
+            <div class="show-details__meta-item">
+              <dt class="show-details__meta-label">Status</dt>
+              <dd id="show-status" class="show-details__meta-value" hidden></dd>
+            </div>
+            <div class="show-details__meta-item">
+              <dt class="show-details__meta-label">Language</dt>
+              <dd
+                id="show-language"
+                class="show-details__meta-value"
+                hidden
+              ></dd>
+            </div>
+          </dl>
+        </div>
+
+        <section
+          id="episodes-section"
+          class="episodes"
+          aria-labelledby="episodes-heading"
+        >
+          <h2 id="episodes-heading" class="episodes__heading">Episodes</h2>
+
+          <div
+            id="episodes-loading"
+            class="episodes__loading"
+            aria-busy="false"
+            hidden
+          >
+            <p id="episodes-loading-text" class="episodes__loading-text"></p>
+          </div>
+
+          <div
+            id="episodes-error"
+            class="episodes__error"
+            role="alert"
+            hidden
+          >
+            <p id="episodes-error-text" class="episodes__error-text"></p>
+          </div>
+
+          <nav
+            id="season-nav"
+            class="season-nav"
+            aria-label="Seasons"
+            hidden
+          ></nav>
+
+          <ol id="episode-list" class="episode-list"></ol>
+        </section>
+      </article>
     </main>
 
     <footer class="site-footer glass-panel">
@@ -76,6 +209,6 @@
       </div>
     </footer>
 
-    <script type="module" src="scripts/details-page.js"></script>
+    <script type="module" src="scripts/details.js"></script>
   </body>
 </html>
