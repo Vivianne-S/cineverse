@@ -1,6 +1,6 @@
-export const FALLBACK_IMAGE = "No image";
-export const FALLBACK_GENRE = "No genre";
-export const FALLBACK_RATING = "No rating";
+export const FALLBACK_IMAGE = "Ingen bild";
+export const FALLBACK_GENRE = "Ingen genre";
+export const FALLBACK_RATING = "Inget betyg";
 export const FALLBACK_TITLE = "Unknown title";
 
 export function hasValidImageUrl(image) {
