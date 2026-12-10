@@ -8,6 +8,13 @@ import {
   resolveDetailsShowId,
   saveDiscoverSearchQuery,
 } from "./storage.js";
+import {
+  FALLBACK_IMAGE,
+  hasValidImageUrl,
+  resolveGenresText,
+  resolveRatingText,
+  resolveTitle,
+} from "./showDisplay.js";
 
 const ERROR_MESSAGES = {
   "invalid-url":
@@ -21,10 +28,6 @@ const SHOW_API_ERROR_MESSAGE =
 
 const LOADING_STATUS_MESSAGE = "Loading TV show details…";
 
-const FALLBACK_IMAGE = "Ingen bild";
-const FALLBACK_GENRE = "Ingen genre";
-const FALLBACK_RATING = "Inget betyg";
-const FALLBACK_TITLE = "Unknown title";
 const FALLBACK_SUMMARY = "Ingen sammanfattning";
 const FALLBACK_PREMIERE = "Inget premieredatum";
 const FALLBACK_STATUS = "Ingen status";
@@ -37,31 +40,6 @@ function setTextContent(element, message) {
     return;
   }
   element.textContent = message;
-}
-
-function hasValidImageUrl(image) {
-  return typeof image === "string" && image.trim().length > 0;
-}
-
-function resolveTitle(name) {
-  if (typeof name === "string" && name.trim().length > 0) {
-    return name.trim();
-  }
-  return FALLBACK_TITLE;
-}
-
-function resolveGenresText(genres) {
-  if (!Array.isArray(genres) || genres.length === 0) {
-    return FALLBACK_GENRE;
-  }
-  return genres.join(", ");
-}
-
-function resolveRatingText(rating) {
-  if (Number.isFinite(rating)) {
-    return String(rating);
-  }
-  return FALLBACK_RATING;
 }
 
 function resolveMetaText(value, fallback) {

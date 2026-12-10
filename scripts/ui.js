@@ -4,11 +4,13 @@ import {
   markDiscoverRestorePending,
   saveSelectedShowId,
 } from "./storage.js";
-
-const FALLBACK_IMAGE = "Ingen bild";
-const FALLBACK_GENRE = "Ingen genre";
-const FALLBACK_RATING = "Inget betyg";
-const FALLBACK_TITLE = "Unknown title";
+import {
+  FALLBACK_IMAGE,
+  hasValidImageUrl,
+  resolveGenresText,
+  resolveRatingText,
+  resolveTitle,
+} from "./showDisplay.js";
 
 const EMPTY_INITIAL_HEADING = "Your next favorite awaits";
 const EMPTY_INITIAL_TEXT = "Search for a movie or TV show to start exploring.";
@@ -17,31 +19,6 @@ const EMPTY_NO_RESULTS_TEXT = "Try a different search term or check the spelling
 
 function isPositiveInteger(value) {
   return Number.isInteger(value) && value > 0;
-}
-
-function hasValidImageUrl(image) {
-  return typeof image === "string" && image.trim().length > 0;
-}
-
-function resolveTitle(name) {
-  if (typeof name === "string" && name.trim().length > 0) {
-    return name.trim();
-  }
-  return FALLBACK_TITLE;
-}
-
-function resolveGenresText(genres) {
-  if (!Array.isArray(genres) || genres.length === 0) {
-    return FALLBACK_GENRE;
-  }
-  return genres.join(", ");
-}
-
-function resolveRatingText(rating) {
-  if (Number.isFinite(rating)) {
-    return String(rating);
-  }
-  return FALLBACK_RATING;
 }
 
 const DEFAULT_SKELETON_COUNT = 6;
