@@ -1,4 +1,5 @@
 import { getShowById } from "./api/tvmaze.js";
+import { loadEpisodes } from "./episodes.js";
 import {
   clearDiscoverRestorePending,
   clearDiscoverSearchQuery,
@@ -243,6 +244,7 @@ async function loadShowDetails(showId, elements) {
   try {
     const show = await getShowById(showId);
     renderShowDetail(show, elements);
+    void loadEpisodes(showId);
   } catch (error) {
     console.error("Cineverse show details failed:", error);
     showShowApiError(elements, SHOW_API_ERROR_MESSAGE);

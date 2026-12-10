@@ -180,7 +180,8 @@
 }
 
 .show-details__loading,
-.episodes__loading {
+.episodes__loading,
+.episodes__empty {
   color: var(--color-text-muted);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(34, 211, 238, 0.2);
@@ -196,8 +197,16 @@
 .show-details__loading-text,
 .show-details__error-text,
 .episodes__loading-text,
-.episodes__error-text {
+.episodes__error-text,
+.episodes__empty {
   margin: 0;
+}
+
+.episodes__empty {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  line-height: var(--line-height-body);
+  border-radius: var(--radius-lg);
 }
 
 .show-details__section-heading,
@@ -247,11 +256,45 @@
   border-top: 1px solid rgba(217, 70, 239, 0.2);
 }
 
+.episodes__content {
+  display: block;
+}
+
 .season-nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   margin-bottom: var(--space-4);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.season-nav__button {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-4);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(217, 70, 239, 0.2);
+  border-radius: var(--radius-pill);
+}
+
+.season-nav__button:hover {
+  color: var(--color-text);
+}
+
+.season-nav__button:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+.season-nav__button--selected {
+  color: var(--color-text);
+  background: rgba(217, 70, 239, 0.18);
+  border-color: rgba(217, 70, 239, 0.45);
 }
 
 .episode-list {
@@ -261,4 +304,13 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.episode-list__item {
+  padding: var(--space-3) var(--space-4);
+  line-height: var(--line-height-body);
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(217, 70, 239, 0.12);
+  border-radius: var(--radius-lg);
 }

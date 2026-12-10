@@ -162,10 +162,12 @@
           <div
             id="episodes-loading"
             class="episodes__loading"
-            aria-busy="false"
+            aria-live="polite"
             hidden
           >
-            <p id="episodes-loading-text" class="episodes__loading-text"></p>
+            <p id="episodes-loading-text" class="episodes__loading-text">
+              Loading episodes…
+            </p>
           </div>
 
           <div
@@ -177,14 +179,27 @@
             <p id="episodes-error-text" class="episodes__error-text"></p>
           </div>
 
-          <nav
-            id="season-nav"
-            class="season-nav"
-            aria-label="Seasons"
+          <p
+            id="episodes-empty"
+            class="episodes__empty"
+            role="status"
             hidden
-          ></nav>
+          ></p>
 
-          <ol id="episode-list" class="episode-list"></ol>
+          <div
+            id="episodes-content"
+            class="episodes__content"
+            aria-busy="false"
+          >
+            <nav
+              id="season-nav"
+              class="season-nav"
+              aria-label="Seasons"
+              hidden
+            ></nav>
+
+            <ol id="episode-list" class="episode-list"></ol>
+          </div>
         </section>
       </article>
     </main>
