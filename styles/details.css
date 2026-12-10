@@ -1,48 +1,6 @@
 /* Cineverse TV show details page — cinematic neon liquid glass layout.
    Reuses design tokens and .glass-panel / .glass-surface from styles/style.css. */
 
-.details-header {
-  position: relative;
-  z-index: 1;
-  max-width: var(--content-max-width);
-  margin: var(--space-4) auto 0;
-  padding: var(--space-4) var(--space-6);
-}
-
-.details-header__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.details-header__brand {
-  font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.details-header__brand:focus-visible,
-.details-header__back:focus-visible {
-  outline: 2px solid var(--color-cyan);
-  outline-offset: 3px;
-}
-
-.details-header__back {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-3) var(--space-5);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
-  text-decoration: none;
-  background-image: var(--gradient-brand);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--glow-pink);
-}
-
 .details-page {
   position: relative;
   z-index: 1;
@@ -62,6 +20,17 @@
 
 .details-page:has(#show-details:not([hidden])) .details-page__heading {
   margin-bottom: var(--space-4);
+}
+
+@media (max-width: 47.99rem) {
+  .details-page {
+    margin-top: var(--space-4);
+    padding-inline: var(--page-gutter);
+  }
+
+  .details-page__heading {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
 }
 
 @media (min-width: 48rem) {
@@ -99,15 +68,63 @@
 
 .show-details__hero {
   display: grid;
-  gap: var(--space-6);
-  margin-bottom: var(--space-8);
+  grid-template-columns: minmax(6.75rem, 10.5rem) minmax(0, 1fr);
+  grid-template-areas:
+    "poster summary"
+    "intro summary";
+  gap: var(--space-4);
+  align-items: start;
+  margin-bottom: var(--space-6);
+}
+
+.show-details__hero-body {
+  display: contents;
+}
+
+.show-details__poster-wrap {
+  grid-area: poster;
+}
+
+.show-details__summary-block {
+  grid-area: summary;
+}
+
+.show-details__intro {
+  grid-area: intro;
+  padding-top: 0;
+  border-top: none;
 }
 
 @media (min-width: 40rem) {
   .show-details__hero {
     grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+    grid-template-areas: none;
     gap: var(--space-8);
-    align-items: start;
+    margin-bottom: var(--space-8);
+  }
+
+  .show-details__hero-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .show-details__poster-wrap {
+    grid-area: auto;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .show-details__summary-block {
+    grid-area: auto;
+  }
+
+  .show-details__intro {
+    grid-area: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid rgba(217, 70, 239, 0.22);
   }
 }
 
@@ -119,9 +136,9 @@
 
 .show-details__poster-wrap {
   width: 100%;
-  max-width: 16rem;
+  max-width: none;
   aspect-ratio: 2 / 3;
-  margin-inline: auto;
+  margin-inline: 0;
   overflow: hidden;
   background: rgba(15, 10, 30, 0.62);
   border: 1px solid rgba(217, 70, 239, 0.38);
@@ -134,7 +151,6 @@
 @media (min-width: 40rem) {
   .show-details__poster-wrap {
     max-width: 18rem;
-    margin-inline: 0;
   }
 }
 
@@ -161,7 +177,7 @@
 .show-details__intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -175,7 +191,7 @@
   .show-details__facts {
     flex-flow: row wrap;
     align-items: center;
-    gap: var(--space-3) var(--space-6);
+    gap: var(--space-2) var(--space-5);
   }
 }
 
@@ -213,28 +229,55 @@
 }
 
 .show-details__watchlist {
-  align-self: flex-start;
+  align-self: stretch;
+  width: 100%;
   padding: var(--space-3) var(--space-5);
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
+  text-align: center;
+  color: var(--color-text);
+  cursor: pointer;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glow-cyan);
+}
+
+.show-details__watchlist:disabled:not(.show-details__watchlist--saved) {
   color: var(--color-text-muted);
   cursor: not-allowed;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(217, 70, 239, 0.28);
-  border-radius: var(--radius-pill);
+  border-color: rgba(217, 70, 239, 0.28);
+  box-shadow: none;
+}
+
+.show-details__watchlist--saved {
+  color: #bbf7d0;
+  cursor: pointer;
+  background: rgba(34, 197, 94, 0.22);
+  border-color: rgba(74, 222, 128, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(34, 197, 94, 0.2),
+    0 0 20px rgba(34, 197, 94, 0.28);
+}
+
+.show-details__watchlist--saved:hover {
+  background: rgba(34, 197, 94, 0.3);
+  border-color: rgba(74, 222, 128, 0.9);
+}
+
+@media (min-width: 40rem) {
+  .show-details__watchlist {
+    align-self: flex-start;
+    width: auto;
+    text-align: inherit;
+  }
 }
 
 .show-details__watchlist:focus-visible {
   outline: 2px solid var(--color-cyan);
   outline-offset: 3px;
-}
-
-.show-details__watchlist-note {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--line-height-body);
-  color: var(--color-text-muted);
 }
 
 .show-details__loading,
@@ -299,16 +342,42 @@
 }
 
 .show-details__summary-block.glass-surface {
-  margin-bottom: var(--space-6);
-  padding: var(--space-5) var(--space-6);
+  margin-bottom: 0;
+  padding: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .show-details__summary-block.glass-surface {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+
+.show-details__section-heading {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 40rem) {
+  .show-details__section-heading {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-xl);
+  }
 }
 
 .show-details__summary {
   margin: 0;
-  max-width: 65ch;
+  max-width: none;
+  font-size: var(--text-sm);
   line-height: var(--line-height-relaxed);
   color: var(--color-text);
   white-space: pre-line;
+}
+
+@media (min-width: 40rem) {
+  .show-details__summary {
+    font-size: var(--text-base);
+    max-width: 65ch;
+  }
 }
 
 .show-details__meta {

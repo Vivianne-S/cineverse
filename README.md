@@ -36,7 +36,7 @@ cineverse/
 │   ├── main.js             # Discover entry — wires form, retry, watchlist, restore lifecycle
 │   ├── render.js           # Barrel: Discover search result cards, grid, skeletons
 │   ├── render/             # Shared Discover render helpers (showCard, resultsGrid, …)
-│   ├── discover/           # Search state, controller, errors, restore, render.js, …
+│   ├── search/           # Search, browse rails, TV/Movies mode, errors, restore, …
 │   ├── watchlistPanel.js   # Watchlist open/close shell (no persistence yet)
 │   ├── details.js          # Details page entry
 │   ├── details/            # Show metadata view, summary text, back navigation, load flow
@@ -61,22 +61,25 @@ cineverse/
 Three layers keep responsibilities separate (examination-friendly):
 
 ```text
-User submit or Try again → scripts/discover/searchController.js executeSearch()
+User submit or Try again → scripts/search/search.js executeSearch()
                         → scripts/api/tvmaze.js (fetch, normalize)
-                        → scripts/discover/searchState.js (discoverState.searchResults)
-                        → scripts/discover/render.js → renderResults() / skeleton / createShowCard()
+                        → scripts/search/searchState.js (searchState.searchResults)
+                        → scripts/render.js → renderResults() / skeleton / createShowCard()
                         → #results-grid DOM
 ```
 
 | Module | Responsibility |
 |--------|----------------|
-| **`scripts/main.js`** | Entry only — attaches listeners; calls `initWatchlistPanel`, `initResultsControls`, `initDiscoverPageLifecycle` |
-| **`scripts/discover/searchController.js`** | `executeSearch()`, submit/retry handlers, `setSearchLoading()`, result render orchestration |
-| **`scripts/discover/searchState.js`** | `discoverState`, client-side filter/sort (`buildDisplayedShows`) |
-| **`scripts/discover/searchErrors.js`** | Inline validation + API + card navigation error UI |
-| **`scripts/discover/discoverRestore.js`** | `pageshow` Discover restoration via `scripts/storage.js` |
-| **`scripts/render/`** + **`scripts/discover/render.js`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
-| **`scripts/details/render.js`** | `renderShowDetail()` — poster, metadata, summary text into `#show-details` |
+| **`scripts/main.js`** | Entry only — attaches listeners; watchlist, browse rails, media mode/back nav, restore lifecycle |
+| **`scripts/search/search.js`** | `executeSearch()`, submit/retry handlers, `setSearchLoading()`, result render orchestration |
+| **`scripts/search/searchState.js`** | `searchState`, client-side filter/sort (`buildDisplayedShows`) |
+| **`scripts/search/searchErrors.js`** | Inline validation + API + card navigation error UI |
+| **`scripts/search/restoreSearch.js`** | `pageshow` search restoration via `scripts/storage.js` |
+| **`scripts/search/browseShows.js`** | TV browse rails (Top rated / Latest) via `getShowsPage()` |
+| **`scripts/search/mediaMode.js`** | TV Shows vs Movies panels, copy, and nav state |
+| **`scripts/search/backToBrowse.js`** | Clear search, restore browse, header **Back to Discover** |
+| **`scripts/render/`** + **`scripts/render.js`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
+| **`scripts/details/renderShow.js`** | `renderShowDetail()` — poster, metadata, summary text into `#show-details` |
 | **`scripts/episodes/render.js`** | Season nav buttons + episode list DOM |
 | **`scripts/api/tvmaze.js`** | No DOM; `searchShows`, `getShowById`, `getEpisodes` with shared error handling |
 
@@ -95,7 +98,7 @@ Only one primary results-area presentation should dominate at a time (loading us
 
 ### Request progress: `isSearchInProgress` and `setSearchLoading()`
 
-- **`discoverState.isSearchInProgress`** is the in-memory flag for an active search request. It is set only inside **`setSearchLoading(loading, context)`** in `searchController.js`.
+- **`searchState.isSearchInProgress`** is the in-memory flag for an active search request. It is set only inside **`setSearchLoading(loading, context)`** in `search.js`.
 - **`setSearchLoading(true, …)`** disables the submit button, sets “Searching…”, sets `#results-grid` `aria-busy="true"`, writes the loading text to `#loading-message-text`, hides `#results-empty`, and calls **`renderSkeletonResults(resultsGrid, 6)`**.
 - **`setSearchLoading(false, …)`** (always from `finally`) restores the submit label, `aria-busy="false"`, clears status text, removes skeleton cards, and re-enables the retry button when present.
 - **Guards:** `handleSearchSubmit`, `executeSearch`, and `handleRetryClick` return early when `isSearchInProgress` is already true.
@@ -147,7 +150,7 @@ details.html → scripts/details.js
 
 - Section heading: **TV Shows** with a TV icon (`#tv-shows-heading`, `#results`).
 - **Genre:** `<select id="tv-genre-select">` — first option **All**; filters the last successful search in memory (Comedy, Drama, Crime, Action, Science-Fiction).
-- **Sort:** `<select id="sort-select">` — name A–Z (`localeCompare` with `"en"`) or rating (highest first); applied to a copy of the filtered array (original API order preserved in `discoverState.searchResults`).
+- **Sort:** `<select id="sort-select">` — name A–Z (`localeCompare` with `"en"`) or rating (highest first); applied to a copy of the filtered array (original API order preserved in `searchState.searchResults`).
 - Changing genre or sort does **not** call TVMaze again; `initResultsControls` re-runs `renderDisplayedResults`.
 - **Movies:** `#movies` section is `hidden` — scaffold for TMDB (own genre/sort selects); not shown to users.
 
@@ -165,7 +168,7 @@ File: `scripts/api/tvmaze.js`. Base URL: `https://api.tvmaze.com`. Uses `fetch` 
 ### `searchShows(query)`
 
 - **Returns:** `Promise<Array<ShowSummary>>`. Empty array when TVMaze has no matches (not an error).
-- Used from **`scripts/discover/searchController.js`** on Discover.
+- Used from **`scripts/search/search.js`** on the search page.
 
 ### `getShowById(id)` / `getEpisodes(showId)`
 
@@ -194,7 +197,7 @@ Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes
 | **G — Missing-data fallbacks** | **Implemented** (English copy) on TV cards and details / episode labels |
 | **G — Loading feedback during search** | **Implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
 | **G — API / network error feedback + recovery** | **Implemented** (Phase 04) — error panel and **Try again** |
-| **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`discover/searchState.js`) |
+| **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`search/searchState.js`) |
 | **VG — Watchlist** | **Partial** — collapsible shell only |
 | **VG — `localStorage` (watchlist)** | **Remaining** |
 | **VG — `details.html`** | **Implemented** — `details.html` with metadata and episodes (`feature/tv-show-details`) |

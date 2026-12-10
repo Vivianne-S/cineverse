@@ -42,16 +42,16 @@ export function renderResults(shows, resultsGrid, resultsEmpty, options) {
       ? options.onCardStorageFailure
       : null;
 
-  const discoverSearchQuery =
-    options && typeof options.discoverSearchQuery === "string"
-      ? options.discoverSearchQuery
+  const searchQuery =
+    options && typeof options.searchQuery === "string"
+      ? options.searchQuery
       : null;
 
   shows.forEach((show) => {
     resultsGrid.append(
       createShowCard(show, {
         onStorageFailure: onCardStorageFailure,
-        discoverSearchQuery,
+        searchQuery,
       }),
     );
   });

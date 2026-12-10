@@ -1,11 +1,15 @@
-import { initDiscoverPageLifecycle } from "./discover/discoverRestore.js";
-import { handleRetryClick, handleSearchSubmit } from "./discover/searchController.js";
+import { initSearchPageLifecycle } from "./search/restoreSearch.js";
+import { handleRetryClick, handleSearchSubmit } from "./search/search.js";
 import {
   hideCardNavigationError,
   hideValidationError,
-} from "./discover/searchErrors.js";
-import { initResultsControls } from "./discover/resultsControls.js";
+} from "./search/searchErrors.js";
+import { initBrowseCollections } from "./search/browseShows.js";
+import { initSearchBackNavigation } from "./search/backToBrowse.js";
+import { initMediaModeNavigation } from "./search/mediaMode.js";
+import { initResultsControls } from "./search/filterSort.js";
 import { initWatchlistPanel } from "./watchlistPanel.js";
+import { initWatchlistList } from "./watchlist.js";
 
 function init() {
   const searchForm = document.getElementById("search-form");
@@ -28,8 +32,12 @@ function init() {
   }
 
   initWatchlistPanel();
+  initWatchlistList();
+  initBrowseCollections();
+  initSearchBackNavigation();
+  initMediaModeNavigation();
   initResultsControls(searchForm);
-  initDiscoverPageLifecycle(searchForm);
+  initSearchPageLifecycle(searchForm);
 }
 
 init();

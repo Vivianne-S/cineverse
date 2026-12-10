@@ -31,13 +31,36 @@ function mapShowSummary(show) {
   const average = show.rating?.average;
   const rating = typeof average === "number" ? average : null;
 
+  const premiered = typeof show.premiered === "string" ? show.premiered : null;
+
   return {
     id: show.id,
     name: typeof show.name === "string" ? show.name : "",
     image: typeof imageUrl === "string" ? imageUrl : null,
     genres,
     rating,
+    premiered,
   };
+}
+
+export async function getShowsPage(page) {
+  if (!Number.isInteger(page) || page < 0) {
+    throw new Error("Shows page must be a non-negative integer");
+  }
+
+  const url = `${TVMAZE_BASE_URL}/shows?page=${page}`;
+  const data = await fetchJson(url);
+
+  if (!Array.isArray(data)) {
+    throw new Error("TVMaze shows page returned an unexpected response format");
+  }
+
+  return data
+    .filter(
+      (show) => show && typeof show === "object" && !Array.isArray(show),
+    )
+    .map((show) => mapShowSummary(show))
+    .filter((show) => isPositiveInteger(show.id));
 }
 
 function mapShowDetail(show) {

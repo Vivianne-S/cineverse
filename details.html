@@ -27,13 +27,16 @@
 
     <header class="details-header glass-panel">
       <div class="details-header__inner">
-        <a class="details-header__brand" href="index.html">Cineverse</a>
+        <div class="details-header__brand">
+          <span class="details-header__mark" aria-hidden="true">C</span>
+          <span class="details-header__name">Cineverse</span>
+        </div>
         <a
           id="details-back-link"
           class="details-header__back"
-          href="index.html#discover"
+          href="index.html#search"
         >
-          Back to Discover
+          Back to search
         </a>
       </div>
     </header>
@@ -95,40 +98,37 @@
               </div>
             </div>
 
-            <div class="show-details__intro">
-              <div class="show-details__facts">
-                <p id="show-genres" class="show-details__genres" hidden></p>
-                <p id="show-rating" class="show-details__rating" hidden></p>
+            <div id="show-details-hero-body" class="show-details__hero-body" hidden>
+              <section
+                class="show-details__summary-block glass-surface"
+                aria-labelledby="show-summary-heading"
+              >
+                <h2 id="show-summary-heading" class="show-details__section-heading">
+                  Summary
+                </h2>
+                <div id="show-summary" class="show-details__summary" hidden></div>
+              </section>
+
+              <div class="show-details__intro">
+                <div class="show-details__facts">
+                  <p id="show-genres" class="show-details__genres" hidden></p>
+                  <p id="show-rating" class="show-details__rating" hidden></p>
+                </div>
+                <button
+                  type="button"
+                  id="show-watchlist-button"
+                  class="show-details__watchlist"
+                  disabled
+                  aria-disabled="true"
+                  aria-label="Lägg till serien i min lista"
+                >
+                  Add to Watchlist
+                </button>
               </div>
-              <button
-                type="button"
-                id="show-watchlist-button"
-                class="show-details__watchlist"
-                disabled
-                aria-disabled="true"
-              >
-                Add to Watchlist
-              </button>
-              <p
-                id="show-watchlist-note"
-                class="show-details__watchlist-note"
-              >
-                Watchlist will be available in a later phase.
-              </p>
             </div>
           </header>
 
           <div id="show-details-content" class="show-details__content" hidden>
-          <section
-            class="show-details__summary-block glass-surface"
-            aria-labelledby="show-summary-heading"
-          >
-            <h2 id="show-summary-heading" class="show-details__section-heading">
-              Summary
-            </h2>
-            <div id="show-summary" class="show-details__summary" hidden></div>
-          </section>
-
           <dl class="show-details__meta">
             <div class="show-details__meta-item glass-surface">
               <dt class="show-details__meta-label">Premiere</dt>

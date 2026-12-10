@@ -1,7 +1,7 @@
 import { initBackNavigation } from "./details/backNavigation.js";
 import { ERROR_MESSAGES } from "./details/constants.js";
-import { loadShowDetails } from "./details/loadShowDetails.js";
-import { getShowDetailsElements } from "./details/showDetailsContext.js";
+import { loadShowDetails } from "./details/loadShow.js";
+import { getShowDetailsElements } from "./details/domElements.js";
 import { setTextContent } from "./dom.js";
 import { resolveDetailsShowId } from "./storage.js";
 

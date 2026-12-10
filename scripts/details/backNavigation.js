@@ -1,9 +1,9 @@
 import {
-  clearDiscoverRestorePending,
-  clearDiscoverSearchQuery,
-  markDiscoverRestorePending,
-  readDiscoverSearchQueryParam,
-  saveDiscoverSearchQuery,
+  clearSearchRestorePending,
+  clearSearchQuery,
+  markSearchRestorePending,
+  readSearchQueryParam,
+  saveSearchQuery,
 } from "../storage.js";
 
 export function initBackNavigation() {
@@ -16,23 +16,23 @@ export function initBackNavigation() {
     const params = new URLSearchParams(window.location.search);
 
     if (!params.has("query")) {
-      markDiscoverRestorePending();
+      markSearchRestorePending();
       return;
     }
 
-    const queryFromUrl = readDiscoverSearchQueryParam(params);
+    const queryFromUrl = readSearchQueryParam(params);
     if (queryFromUrl === null) {
-      clearDiscoverSearchQuery();
-      clearDiscoverRestorePending();
+      clearSearchQuery();
+      clearSearchRestorePending();
       return;
     }
 
-    const saved = saveDiscoverSearchQuery(queryFromUrl);
+    const saved = saveSearchQuery(queryFromUrl);
     if (!saved.ok) {
-      clearDiscoverRestorePending();
+      clearSearchRestorePending();
       return;
     }
 
-    markDiscoverRestorePending();
+    markSearchRestorePending();
   });
 }

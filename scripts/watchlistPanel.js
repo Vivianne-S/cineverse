@@ -9,6 +9,10 @@ function getWatchlistCloseDuration() {
   return WATCHLIST_CLOSE_MS;
 }
 
+export function closeWatchlistPanel() {
+  setWatchlistOpen(false);
+}
+
 function setWatchlistOpen(open) {
   const shell = document.querySelector(".app-shell");
   const toggle = document.getElementById("watchlist-toggle");

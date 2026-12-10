@@ -31,6 +31,15 @@ export function setShowLoading(loading, elements) {
     if (elements.content) {
       elements.content.hidden = true;
     }
+
+    if (elements.heroBody) {
+      elements.heroBody.hidden = true;
+    }
+
+    if (elements.watchlistButton) {
+      elements.watchlistButton.disabled = true;
+      elements.watchlistButton.setAttribute("aria-disabled", "true");
+    }
   }
 }
 
@@ -43,5 +52,8 @@ export function showShowApiError(elements, message) {
   }
   if (elements.content) {
     elements.content.hidden = true;
+  }
+  if (elements.heroBody) {
+    elements.heroBody.hidden = true;
   }
 }

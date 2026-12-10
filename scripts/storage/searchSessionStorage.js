@@ -4,7 +4,7 @@ import {
   getSessionStorage,
 } from "./storageKeys.js";
 
-export function parseDiscoverSearchQueryString(value) {
+export function parseSearchQueryString(value) {
   if (typeof value !== "string") {
     return null;
   }
@@ -17,7 +17,7 @@ export function parseDiscoverSearchQueryString(value) {
   return trimmed;
 }
 
-export function readDiscoverSearchQueryParam(searchParams) {
+export function readSearchQueryParam(searchParams) {
   if (!searchParams || typeof searchParams.has !== "function") {
     return null;
   }
@@ -26,39 +26,37 @@ export function readDiscoverSearchQueryParam(searchParams) {
     return null;
   }
 
-  return parseDiscoverSearchQueryString(searchParams.get("query") ?? "");
+  return parseSearchQueryString(searchParams.get("query") ?? "");
 }
 
-export function clearDiscoverSearchQuery() {
+export function clearSearchQuery() {
   const storage = getSessionStorage();
   if (!storage) {
     return;
   }
 
   try {
-    storage.removeItem(STORAGE_KEYS.DISCOVER_SEARCH_QUERY);
+    storage.removeItem(STORAGE_KEYS.SEARCH_QUERY);
   } catch {
     // Ignore cleanup failures.
   }
 }
 
-export function isDiscoverRestorePending() {
+export function isSearchRestorePending() {
   const storage = getSessionStorage();
   if (!storage) {
     return false;
   }
 
   try {
-    return storage.getItem(STORAGE_KEYS.DISCOVER_RESTORE_ON_LOAD) === RESTORE_FLAG_VALUE;
+    return storage.getItem(STORAGE_KEYS.SEARCH_RESTORE_ON_LOAD) === RESTORE_FLAG_VALUE;
   } catch {
     return false;
   }
 }
 
-export function saveDiscoverSearchQuery(query) {
-  const parsed = parseDiscoverSearchQueryString(
-    typeof query === "string" ? query : "",
-  );
+export function saveSearchQuery(query) {
+  const parsed = parseSearchQueryString(typeof query === "string" ? query : "");
   if (parsed === null) {
     return { ok: false };
   }
@@ -69,21 +67,21 @@ export function saveDiscoverSearchQuery(query) {
   }
 
   try {
-    storage.setItem(STORAGE_KEYS.DISCOVER_SEARCH_QUERY, parsed);
+    storage.setItem(STORAGE_KEYS.SEARCH_QUERY, parsed);
     return { ok: true };
   } catch {
     return { ok: false };
   }
 }
 
-export function readDiscoverSearchQuery() {
+export function readSearchQuery() {
   const storage = getSessionStorage();
   if (!storage) {
     return null;
   }
 
   try {
-    const value = storage.getItem(STORAGE_KEYS.DISCOVER_SEARCH_QUERY);
+    const value = storage.getItem(STORAGE_KEYS.SEARCH_QUERY);
     if (typeof value !== "string" || value.trim().length === 0) {
       return null;
     }
@@ -93,43 +91,43 @@ export function readDiscoverSearchQuery() {
   }
 }
 
-export function markDiscoverRestorePending() {
+export function markSearchRestorePending() {
   const storage = getSessionStorage();
   if (!storage) {
     return { ok: false };
   }
 
   try {
-    storage.setItem(STORAGE_KEYS.DISCOVER_RESTORE_ON_LOAD, RESTORE_FLAG_VALUE);
+    storage.setItem(STORAGE_KEYS.SEARCH_RESTORE_ON_LOAD, RESTORE_FLAG_VALUE);
     return { ok: true };
   } catch {
     return { ok: false };
   }
 }
 
-export function consumeDiscoverRestorePending() {
+export function consumeSearchRestorePending() {
   const storage = getSessionStorage();
   if (!storage) {
     return false;
   }
 
   try {
-    const value = storage.getItem(STORAGE_KEYS.DISCOVER_RESTORE_ON_LOAD);
-    storage.removeItem(STORAGE_KEYS.DISCOVER_RESTORE_ON_LOAD);
+    const value = storage.getItem(STORAGE_KEYS.SEARCH_RESTORE_ON_LOAD);
+    storage.removeItem(STORAGE_KEYS.SEARCH_RESTORE_ON_LOAD);
     return value === RESTORE_FLAG_VALUE;
   } catch {
     return false;
   }
 }
 
-export function clearDiscoverRestorePending() {
+export function clearSearchRestorePending() {
   const storage = getSessionStorage();
   if (!storage) {
     return;
   }
 
   try {
-    storage.removeItem(STORAGE_KEYS.DISCOVER_RESTORE_ON_LOAD);
+    storage.removeItem(STORAGE_KEYS.SEARCH_RESTORE_ON_LOAD);
   } catch {
     // Ignore cleanup failures.
   }

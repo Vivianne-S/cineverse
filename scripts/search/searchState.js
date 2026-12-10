@@ -1,6 +1,6 @@
 import { GENRE_FILTER_BY_VALUE } from "./searchConstants.js";
 
-export const discoverState = {
+export const searchState = {
   searchResults: [],
   hasCompletedSearch: false,
   isSearchInProgress: false,
@@ -63,7 +63,7 @@ function sortShowsCopy(shows, sortValue) {
   copy.sort((showA, showB) => {
     const nameA = typeof showA.name === "string" ? showA.name.trim() : "";
     const nameB = typeof showB.name === "string" ? showB.name.trim() : "";
-    return nameA.localeCompare(nameB, "sv");
+    return nameA.localeCompare(nameB, "en");
   });
 
   return copy;
@@ -71,14 +71,14 @@ function sortShowsCopy(shows, sortValue) {
 
 export function buildDisplayedShows() {
   const filtered = filterShowsByGenre(
-    discoverState.searchResults,
+    searchState.searchResults,
     getSelectedGenreValue(),
   );
   return sortShowsCopy(filtered, getSelectedSortValue());
 }
 
 export function resetSearchOutcome() {
-  discoverState.searchResults = [];
-  discoverState.hasCompletedSearch = false;
-  discoverState.lastSuccessfulSearchQuery = null;
+  searchState.searchResults = [];
+  searchState.hasCompletedSearch = false;
+  searchState.lastSuccessfulSearchQuery = null;
 }

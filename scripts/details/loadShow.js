@@ -1,12 +1,16 @@
 import { getShowById } from "../api/tvmaze.js";
 import { loadEpisodes } from "../episodes.js";
+import {
+  initDetailsWatchlistButton,
+  updateDetailsWatchlistButton,
+} from "../watchlist.js";
 import { SHOW_API_ERROR_MESSAGE } from "./constants.js";
-import { renderShowDetail } from "./render.js";
+import { renderShowDetail } from "./renderShow.js";
 import {
   setEpisodesSectionVisible,
   setShowLoading,
   showShowApiError,
-} from "./showDetailsView.js";
+} from "./loadingAndErrors.js";
 
 let isShowLoadInProgress = false;
 
@@ -21,6 +25,8 @@ export async function loadShowDetails(showId, elements) {
   try {
     const show = await getShowById(showId);
     renderShowDetail(show, elements);
+    initDetailsWatchlistButton(elements.watchlistButton);
+    updateDetailsWatchlistButton(show, elements.watchlistButton);
     setEpisodesSectionVisible(true, elements);
     void loadEpisodes(showId);
   } catch (error) {

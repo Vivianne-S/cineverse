@@ -1,8 +1,8 @@
 export const ERROR_MESSAGES = {
   "invalid-url":
-    "This TV show link is invalid. Use Discover to open a show from the search results.",
+    "This TV show link is invalid. Use search to open a show from the results.",
   missing:
-    "No TV show was selected. Search on Discover and choose a show to view details.",
+    "No TV show was selected. Search for a show and open it from the results.",
 };
 
 export const SHOW_API_ERROR_MESSAGE =

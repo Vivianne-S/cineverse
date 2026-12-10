@@ -1,6 +1,6 @@
 import { getSearchContext } from "./searchContext.js";
-import { renderDisplayedResults } from "./searchController.js";
-import { discoverState } from "./searchState.js";
+import { renderDisplayedResults } from "./search.js";
+import { searchState } from "./searchState.js";
 
 export function initResultsControls(searchForm) {
   const genreSelect = document.getElementById("tv-genre-select");
@@ -11,7 +11,7 @@ export function initResultsControls(searchForm) {
   }
 
   const handleControlChange = () => {
-    if (discoverState.isSearchInProgress || !discoverState.hasCompletedSearch) {
+    if (searchState.isSearchInProgress || !searchState.hasCompletedSearch) {
       return;
     }
 

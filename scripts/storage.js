@@ -1,14 +1,14 @@
 export {
-  clearDiscoverRestorePending,
-  clearDiscoverSearchQuery,
-  consumeDiscoverRestorePending,
-  isDiscoverRestorePending,
-  markDiscoverRestorePending,
-  parseDiscoverSearchQueryString,
-  readDiscoverSearchQuery,
-  readDiscoverSearchQueryParam,
-  saveDiscoverSearchQuery,
-} from "./storage/discoverSearchStorage.js";
+  clearSearchRestorePending,
+  clearSearchQuery,
+  consumeSearchRestorePending,
+  isSearchRestorePending,
+  markSearchRestorePending,
+  parseSearchQueryString,
+  readSearchQuery,
+  readSearchQueryParam,
+  saveSearchQuery,
+} from "./storage/searchSessionStorage.js";
 
 export { buildShowDetailsHref } from "./storage/detailsLinks.js";
 
@@ -19,3 +19,10 @@ export {
   resolveDetailsShowId,
   saveSelectedShowId,
 } from "./storage/showIdStorage.js";
+
+export {
+  addShowToWatchlist,
+  isShowInWatchlist,
+  readWatchlist,
+  removeShowFromWatchlist,
+} from "./storage/watchlistStorage.js";

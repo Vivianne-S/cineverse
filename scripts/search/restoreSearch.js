@@ -1,20 +1,21 @@
 import {
-  clearDiscoverRestorePending,
-  consumeDiscoverRestorePending,
-  isDiscoverRestorePending,
-  readDiscoverSearchQuery,
+  clearSearchRestorePending,
+  consumeSearchRestorePending,
+  isSearchRestorePending,
+  readSearchQuery,
 } from "../storage.js";
 import { getSearchContext } from "./searchContext.js";
 import { isSearchApiErrorVisible } from "./searchErrors.js";
-import { executeSearch, renderDisplayedResults } from "./searchController.js";
-import { buildDisplayedShows, discoverState } from "./searchState.js";
+import { syncTvBrowseVisibility } from "./browseVisibility.js";
+import { executeSearch, renderDisplayedResults } from "./search.js";
+import { buildDisplayedShows, searchState } from "./searchState.js";
 
 function memoryMatchesCompletedSearch(context, query) {
-  if (discoverState.isSearchInProgress) {
+  if (searchState.isSearchInProgress) {
     return false;
   }
 
-  if (discoverState.lastSuccessfulSearchQuery !== query) {
+  if (searchState.lastSuccessfulSearchQuery !== query) {
     return false;
   }
 
@@ -29,7 +30,7 @@ function memoryMatchesCompletedSearch(context, query) {
   return true;
 }
 
-function discoverUiMatchesCompletedSearch(context, query) {
+function searchUiMatchesCompletedSearch(context, query) {
   if (!memoryMatchesCompletedSearch(context, query)) {
     return false;
   }
@@ -39,7 +40,7 @@ function discoverUiMatchesCompletedSearch(context, query) {
     return false;
   }
 
-  if (discoverState.searchResults.length > 0) {
+  if (searchState.searchResults.length > 0) {
     if (!context.resultsEmpty.hidden) {
       return false;
     }
@@ -51,7 +52,7 @@ function discoverUiMatchesCompletedSearch(context, query) {
     return cards.length === displayedCount;
   }
 
-  if (discoverState.searchResults.length === 0) {
+  if (searchState.searchResults.length === 0) {
     if (context.resultsEmpty.hidden) {
       return false;
     }
@@ -62,14 +63,14 @@ function discoverUiMatchesCompletedSearch(context, query) {
   return false;
 }
 
-async function handleDiscoverPageShow(searchForm) {
-  if (!isDiscoverRestorePending()) {
+async function handleSearchPageShow(searchForm) {
+  if (!isSearchRestorePending()) {
     return;
   }
 
-  const savedQuery = readDiscoverSearchQuery();
+  const savedQuery = readSearchQuery();
   if (!savedQuery || savedQuery.trim().length === 0) {
-    clearDiscoverRestorePending();
+    clearSearchRestorePending();
     return;
   }
 
@@ -80,27 +81,29 @@ async function handleDiscoverPageShow(searchForm) {
 
   const query = savedQuery.trim();
 
-  if (discoverUiMatchesCompletedSearch(context, query)) {
-    clearDiscoverRestorePending();
+  if (searchUiMatchesCompletedSearch(context, query)) {
+    syncTvBrowseVisibility();
+    clearSearchRestorePending();
     return;
   }
 
   if (memoryMatchesCompletedSearch(context, query)) {
-    discoverState.hasCompletedSearch = true;
+    searchState.hasCompletedSearch = true;
     renderDisplayedResults(context);
-    clearDiscoverRestorePending();
+    syncTvBrowseVisibility();
+    clearSearchRestorePending();
     return;
   }
 
-  if (!consumeDiscoverRestorePending()) {
+  if (!consumeSearchRestorePending()) {
     return;
   }
 
   await executeSearch(query, context);
 }
 
-export function initDiscoverPageLifecycle(searchForm) {
+export function initSearchPageLifecycle(searchForm) {
   window.addEventListener("pageshow", () => {
-    void handleDiscoverPageShow(searchForm);
+    void handleSearchPageShow(searchForm);
   });
 }

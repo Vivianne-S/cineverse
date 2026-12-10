@@ -69,6 +69,10 @@ export function renderShowDetail(show, elements) {
     resolveMetaText(show.language, FALLBACK_LANGUAGE),
   );
 
+  if (elements.heroBody) {
+    elements.heroBody.hidden = false;
+  }
+
   if (elements.content) {
     elements.content.hidden = false;
   }

@@ -1,7 +1,7 @@
 import {
   buildShowDetailsHref,
   isValidShowId,
-  markDiscoverRestorePending,
+  markSearchRestorePending,
   saveSelectedShowId,
 } from "../storage.js";
 import { isPositiveInteger } from "../validation.js";
@@ -85,7 +85,7 @@ export function createShowCard(show, options = {}) {
 
   const link = document.createElement("a");
   link.classList.add("show-card", "show-card--link");
-  link.href = buildShowDetailsHref(show.id, options.discoverSearchQuery ?? "");
+  link.href = buildShowDetailsHref(show.id, options.searchQuery ?? "");
   link.dataset.showId = String(show.id);
 
   const titleText = resolveTitle(show.name);
@@ -110,7 +110,7 @@ export function createShowCard(show, options = {}) {
       return;
     }
 
-    markDiscoverRestorePending();
+    markSearchRestorePending();
   });
 
   return link;

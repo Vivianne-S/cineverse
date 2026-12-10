@@ -1,13 +1,14 @@
 import { searchShows } from "../api/tvmaze.js";
-import { saveDiscoverSearchQuery } from "../storage.js";
+import { saveSearchQuery } from "../storage.js";
 import {
   clearResultsGrid,
   renderResults,
   renderSkeletonResults,
   removeSkeletonCards,
-} from "./render.js";
+} from "../render.js";
 import {
   EMPTY_SEARCH_MESSAGE,
+  MOVIE_SEARCH_UNAVAILABLE_MESSAGE,
   LOADING_STATUS_MESSAGE,
   SEARCH_BUTTON_LABEL,
   SEARCH_SKELETON_COUNT,
@@ -22,19 +23,22 @@ import {
   showSearchApiError,
   showValidationError,
 } from "./searchErrors.js";
-import { buildDisplayedShows, discoverState, resetSearchOutcome } from "./searchState.js";
+import { syncTvBrowseVisibility } from "./browseVisibility.js";
+import { getMediaMode } from "./mediaMode.js";
+import { buildDisplayedShows, searchState, resetSearchOutcome } from "./searchState.js";
 
 export function renderDisplayedResults(context) {
   const query =
-    typeof discoverState.lastSuccessfulSearchQuery === "string"
-      ? discoverState.lastSuccessfulSearchQuery
+    typeof searchState.lastSuccessfulSearchQuery === "string"
+      ? searchState.lastSuccessfulSearchQuery
       : "";
 
   renderResults(buildDisplayedShows(), context.resultsGrid, context.resultsEmpty, {
-    hasSearched: discoverState.hasCompletedSearch,
-    discoverSearchQuery: query,
+    hasSearched: searchState.hasCompletedSearch,
+    searchQuery: query,
     onCardStorageFailure: showCardNavigationError,
   });
+  syncTvBrowseVisibility();
 }
 
 function setSearchLoading(loading, context) {
@@ -57,9 +61,10 @@ function setSearchLoading(loading, context) {
     return;
   }
 
-  discoverState.isSearchInProgress = loading;
+  searchState.isSearchInProgress = loading;
 
   if (loading) {
+    syncTvBrowseVisibility();
     submitButton.disabled = true;
     submitButton.textContent = SEARCHING_BUTTON_LABEL;
     resultsGrid.setAttribute("aria-busy", "true");
@@ -83,7 +88,7 @@ function setSearchLoading(loading, context) {
 }
 
 export async function executeSearch(query, context) {
-  if (discoverState.isSearchInProgress) {
+  if (searchState.isSearchInProgress) {
     return;
   }
 
@@ -104,26 +109,27 @@ export async function executeSearch(query, context) {
 
   try {
     const results = await searchShows(trimmedQuery);
-    discoverState.searchResults = results;
-    discoverState.lastFailedSearchQuery = null;
-    discoverState.lastSuccessfulSearchQuery = trimmedQuery;
-    discoverState.hasCompletedSearch = true;
+    searchState.searchResults = results;
+    searchState.lastFailedSearchQuery = null;
+    searchState.lastSuccessfulSearchQuery = trimmedQuery;
+    searchState.hasCompletedSearch = true;
     renderDisplayedResults(context);
-    saveDiscoverSearchQuery(trimmedQuery);
+    saveSearchQuery(trimmedQuery);
   } catch (error) {
     console.error("Cineverse search failed:", error);
-    discoverState.lastFailedSearchQuery = trimmedQuery;
+    searchState.lastFailedSearchQuery = trimmedQuery;
     showSearchApiError(trimmedQuery, context.resultsEmpty);
     clearResultsGrid(context.resultsGrid);
   } finally {
     setSearchLoading(false, context);
+    syncTvBrowseVisibility();
   }
 }
 
 export async function handleSearchSubmit(event) {
   event.preventDefault();
 
-  if (discoverState.isSearchInProgress) {
+  if (searchState.isSearchInProgress) {
     return;
   }
 
@@ -135,30 +141,43 @@ export async function handleSearchSubmit(event) {
     return;
   }
 
+  if (getMediaMode() === "movies") {
+    hideSearchApiError();
+    hideCardNavigationError();
+    const query = context.searchInput.value.trim();
+    if (query.length === 0) {
+      showValidationError(context.searchInput, EMPTY_SEARCH_MESSAGE);
+    } else {
+      showValidationError(context.searchInput, MOVIE_SEARCH_UNAVAILABLE_MESSAGE);
+    }
+    return;
+  }
+
   const query = context.searchInput.value.trim();
   if (query.length === 0) {
-    discoverState.lastFailedSearchQuery = null;
+    searchState.lastFailedSearchQuery = null;
     hideSearchApiError();
     hideCardNavigationError();
     resetSearchOutcome();
     showValidationError(context.searchInput, EMPTY_SEARCH_MESSAGE);
     renderResults([], context.resultsGrid, context.resultsEmpty, { hasSearched: false });
+    syncTvBrowseVisibility();
     return;
   }
 
-  discoverState.lastFailedSearchQuery = null;
+  searchState.lastFailedSearchQuery = null;
   await executeSearch(query, context);
 }
 
 export async function handleRetryClick() {
   if (
-    discoverState.isSearchInProgress ||
-    typeof discoverState.lastFailedSearchQuery !== "string"
+    searchState.isSearchInProgress ||
+    typeof searchState.lastFailedSearchQuery !== "string"
   ) {
     return;
   }
 
-  const trimmed = discoverState.lastFailedSearchQuery.trim();
+  const trimmed = searchState.lastFailedSearchQuery.trim();
   if (trimmed.length === 0) {
     return;
   }

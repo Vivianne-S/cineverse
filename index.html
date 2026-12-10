@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Cineverse — Explore beyond the screen. Discover movies and TV shows."
+      content="Cineverse — Explore beyond the screen. Search movies and TV shows."
     />
-    <title>Cineverse — Explore beyond the screen.</title>
+    <title>Cineverse — Search for movies and TV shows.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -25,184 +25,96 @@
     <div class="app-background__glow app-background__glow--secondary"></div>
   </div>
 
-  <div class="app-shell">
-    <!-- Navigation -->
-    <aside class="app-rail" aria-label="Application sidebar">
-      <a class="app-rail__brand" href="#main-content" aria-label="Cineverse">
-        <span class="app-rail__logo" aria-hidden="true"></span>
-        <span class="app-rail__name">Cineverse</span>
-      </a>
+  <header class="details-header app-top-header glass-panel">
+    <div class="details-header__inner app-top-header__inner">
+      <div class="details-header__brand">
+        <span class="details-header__mark" aria-hidden="true">C</span>
+        <span class="details-header__name">Cineverse</span>
+      </div>
 
-      <nav class="app-rail__nav" aria-label="Primary">
-        <ul class="nav-list">
-          <li class="nav-list__item">
-            <a
-              class="nav-link nav-link--active"
-              href="#discover"
-              aria-current="page"
-              aria-label="Discover"
-            >
-              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M12 3l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17.8l-6.2 4.5 2.4-7.4L2 10.4h7.6L12 3z"
-                />
-              </svg>
-              <span class="nav-link__text">Discover</span>
-            </a>
-          </li>
-          <li class="nav-list__item">
-            <span class="nav-link nav-link--unavailable" aria-disabled="true" aria-label="Movies, coming soon">
-              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M4 4h16v2H4V4zm0 5h10v2H4V9zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"
-                />
-              </svg>
-              <span class="nav-link__text">Movies</span>
-              <span class="nav-link__badge">Soon</span>
-            </span>
-          </li>
-          <li class="nav-list__item">
-            <span
-              class="nav-link nav-link--unavailable"
-              aria-disabled="true"
-              aria-label="TV Shows, coming soon"
-            >
-              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zM8 15l2.5-3.21L13 15h5l-4-5-3 4H8z"
-                />
-              </svg>
-              <span class="nav-link__text">TV Shows</span>
-              <span class="nav-link__badge">Soon</span>
-            </span>
-          </li>
-          <li class="nav-list__item">
-            <button
-              type="button"
-              class="nav-link"
-              id="watchlist-toggle"
-              aria-expanded="false"
-              aria-controls="watchlist-panel"
-              aria-label="My Watchlist"
-            >
-              <svg class="nav-link__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"
-                />
-              </svg>
-              <span class="nav-link__text">My Watchlist</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </aside>
+      <div class="app-top-header__end">
+        <nav class="app-top-header__nav" aria-label="Primary">
+          <ul class="nav-list nav-list--header">
+            <li class="nav-list__item">
+              <button
+                type="button"
+                class="nav-link nav-link--header nav-link--active"
+                id="nav-mode-tv"
+                data-media-mode="tv"
+                aria-current="page"
+                aria-label="TV Shows"
+              >
+                <svg class="nav-link__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zM8 15l2.5-3.21L13 15h5l-4-5-3 4H8z"
+                  />
+                </svg>
+                <span class="nav-link__text">TV Shows</span>
+              </button>
+            </li>
+            <li class="nav-list__item">
+              <button
+                type="button"
+                class="nav-link nav-link--header"
+                id="nav-mode-movies"
+                data-media-mode="movies"
+                aria-label="Movies"
+              >
+                <svg class="nav-link__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M4 4h16v2H4V4zm0 5h10v2H4V9zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"
+                  />
+                </svg>
+                <span class="nav-link__text">Movies</span>
+              </button>
+            </li>
+            <li class="nav-list__item">
+              <button
+                type="button"
+                class="nav-link nav-link--header"
+                id="watchlist-toggle"
+                aria-expanded="false"
+                aria-controls="watchlist-panel"
+                aria-label="My Watchlist"
+              >
+                <svg class="nav-link__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"
+                  />
+                </svg>
+                <span class="nav-link__text">My Watchlist</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
 
-    <main id="main-content" class="glass-panel" tabindex="-1">
-      <header class="panel-header">
-        <div class="panel-header__branding">
-          <h1 class="panel-header__title">Cineverse</h1>
-          <p class="panel-header__tagline">Explore beyond the screen.</p>
-        </div>
-        <p class="panel-header__intro">
-          A cinematic discovery guide for movies and TV shows — browse, search and save titles
-          to your watchlist. This is not a streaming service.
-        </p>
-      </header>
-
-      <!-- Featured movies -->
-      <section
-        id="featured-carousel"
-        class="featured-carousel"
-        aria-label="Featured top-rated movies"
-      >
-        <div class="featured-carousel__viewport">
-          <article
-            class="featured-carousel__slide featured-carousel__slide--placeholder"
-            aria-label="Placeholder slide"
+        <div class="app-top-header__actions">
+          <button
+            type="button"
+            id="search-back-button"
+            class="details-header__back"
+            hidden
           >
-            <div class="featured-carousel__backdrop" aria-hidden="true"></div>
-            <div class="featured-carousel__overlay" aria-hidden="true"></div>
-            <div class="featured-carousel__decor" aria-hidden="true"></div>
-            <div class="featured-carousel__frame">
-              <div class="featured-carousel__content">
-                <p class="featured-carousel__eyebrow">Featured / Top rated</p>
-                <h2 class="featured-carousel__heading">Featured movies</h2>
-                <p class="featured-carousel__description">
-                  Movie information will appear here when TMDB is connected.
-                </p>
-                <div class="featured-carousel__actions">
-                  <button
-                    type="button"
-                    class="featured-carousel__btn featured-carousel__btn--primary"
-                    disabled
-                  >
-                    View Details
-                  </button>
-                  <button
-                    type="button"
-                    class="featured-carousel__btn featured-carousel__btn--secondary"
-                    disabled
-                  >
-                    + My Watchlist
-                  </button>
-                </div>
-              </div>
-              <span class="featured-carousel__index" aria-hidden="true">01</span>
-            </div>
-          </article>
-
-          <div class="featured-carousel__arrows">
-            <button
-              type="button"
-              class="featured-carousel__arrow featured-carousel__arrow--prev"
-              disabled
-              aria-label="Previous slide"
-            >
-              <span aria-hidden="true">&#8592;</span>
-            </button>
-            <button
-              type="button"
-              class="featured-carousel__arrow featured-carousel__arrow--next"
-              disabled
-              aria-label="Next slide"
-            >
-              <span aria-hidden="true">&#8594;</span>
-            </button>
-          </div>
+            Back to search
+          </button>
         </div>
+      </div>
+    </div>
+  </header>
 
-        <div class="featured-carousel__toolbar">
-          <div class="featured-carousel__indicators" role="group" aria-label="Slide indicators">
-            <button
-              type="button"
-              class="featured-carousel__indicator featured-carousel__indicator--current"
-              disabled
-              aria-current="true"
-              aria-label="Slide 1"
-            >
-              01
-            </button>
-            <button type="button" class="featured-carousel__indicator" disabled aria-label="Slide 2">
-              02
-            </button>
-            <button type="button" class="featured-carousel__indicator" disabled aria-label="Slide 3">
-              03
-            </button>
-          </div>
-        </div>
-      </section>
-
+  <div class="app-shell">
+    <main id="main-content" class="glass-panel" tabindex="-1">
       <!-- Search -->
-      <section id="discover" class="search-section" aria-labelledby="search-heading">
-        <h2 id="search-heading" class="search-section__heading">Discover your next favorite</h2>
-        <p class="search-section__tagline">Explore movies and TV shows.</p>
+      <section id="search" class="search-section" aria-labelledby="search-heading">
+        <h1 id="search-heading" class="search-section__heading">
+          Search your next favorite TV show
+        </h1>
         <form id="search-form" class="search-form" role="search">
-          <label class="search-form__label" for="search-query">
-            Search for TV shows and movies
+          <label class="visually-hidden" for="search-query">
+            Search for TV shows
           </label>
           <div class="search-form__bar">
             <span class="search-form__icon" aria-hidden="true">
@@ -229,9 +141,33 @@
               id="search-query"
               name="query"
               autocomplete="off"
-              placeholder="Search movies and TV shows…"
+              placeholder="Search TV shows…"
             />
             <button class="search-form__submit" type="submit">Search</button>
+          </div>
+          <div class="search-form__filters">
+            <div class="search-form__filter">
+              <label class="visually-hidden" for="tv-genre-select">Genre</label>
+              <select
+                class="media-section__select"
+                id="tv-genre-select"
+                name="genre"
+              >
+                <option value="all">All</option>
+                <option value="comedy">Comedy</option>
+                <option value="drama">Drama</option>
+                <option value="crime">Crime</option>
+                <option value="action">Action</option>
+                <option value="science-fiction">Science-Fiction</option>
+              </select>
+            </div>
+            <div class="search-form__filter">
+              <label class="visually-hidden" for="sort-select">Sort by</label>
+              <select class="media-section__select" id="sort-select" name="sort">
+                <option value="name-asc">Name (A–Z)</option>
+                <option value="rating-desc">Rating (highest first)</option>
+              </select>
+            </div>
           </div>
           <p
             id="search-validation-error"
@@ -257,6 +193,7 @@
         </form>
       </section>
 
+      <div id="search-panel-tv">
       <!-- TV Shows (TVMaze) -->
       <section id="results" class="media-section media-section--tv" aria-labelledby="tv-shows-heading">
         <header class="media-section__header">
@@ -291,30 +228,6 @@
               TV Shows
             </span>
           </h2>
-          <div class="media-section__controls">
-            <div class="media-section__control">
-              <label class="visually-hidden" for="tv-genre-select">Genre</label>
-              <select
-                class="media-section__select"
-                id="tv-genre-select"
-                name="genre"
-              >
-                <option value="all">Alla</option>
-                <option value="comedy">Comedy</option>
-                <option value="drama">Drama</option>
-                <option value="crime">Crime</option>
-                <option value="action">Action</option>
-                <option value="science-fiction">Science-Fiction</option>
-              </select>
-            </div>
-            <div class="media-section__control">
-              <label class="visually-hidden" for="sort-select">Sort by</label>
-              <select class="media-section__select" id="sort-select" name="sort">
-                <option value="name-asc">Name (A–Ö)</option>
-                <option value="rating-desc">Rating (highest first)</option>
-              </select>
-            </div>
-          </div>
         </header>
 
         <div
@@ -449,12 +362,67 @@
         </div>
       </section>
 
-      <!-- Movies (TMDB) — hidden scaffold until movie search is implemented -->
+      <section id="browse-tv-shows" class="browse-collections" aria-labelledby="browse-collections-heading">
+        <h2 id="browse-collections-heading" class="browse-collections__heading">Browse TV shows</h2>
+
+        <article class="browse-row" aria-labelledby="browse-top-rated-heading">
+          <h3 id="browse-top-rated-heading" class="browse-row__title">Top rated</h3>
+          <div
+            id="browse-top-rated"
+            class="browse-row__track"
+            role="list"
+            aria-live="polite"
+          ></div>
+          <button
+            type="button"
+            id="browse-top-rated-load-more"
+            class="browse-row__load-more"
+            aria-controls="browse-top-rated"
+            hidden
+          >
+            Load more
+          </button>
+          <p
+            class="browse-row__load-more-status"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+        </article>
+
+        <article class="browse-row" aria-labelledby="browse-latest-heading">
+          <h3 id="browse-latest-heading" class="browse-row__title">Latest</h3>
+          <div
+            id="browse-latest"
+            class="browse-row__track"
+            role="list"
+            aria-live="polite"
+          ></div>
+          <button
+            type="button"
+            id="browse-latest-load-more"
+            class="browse-row__load-more"
+            aria-controls="browse-latest"
+            hidden
+          >
+            Load more
+          </button>
+          <p
+            class="browse-row__load-more-status"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+        </article>
+      </section>
+      </div>
+
+      <div id="search-panel-movies" hidden>
+      <!-- Movies (TMDB) — visible placeholder until movie search is implemented -->
       <section
         id="movies"
         class="media-section media-section--movies"
         aria-labelledby="movies-heading"
-        hidden
       >
         <header class="media-section__header">
           <h2 id="movies-heading" class="media-section__heading">
@@ -488,33 +456,34 @@
               Movies
             </span>
           </h2>
-          <div class="media-section__controls">
-            <div class="media-section__control">
-              <label class="visually-hidden" for="movies-genre-select">Genre</label>
-              <select
-                class="media-section__select"
-                id="movies-genre-select"
-                name="movies-genre"
-                disabled
-              >
-                <option value="all">All genres</option>
-              </select>
-            </div>
-            <div class="media-section__control">
-              <label class="visually-hidden" for="movies-sort-select">Sort by</label>
-              <select
-                class="media-section__select"
-                id="movies-sort-select"
-                name="movies-sort"
-                disabled
-              >
-                <option value="name-asc">Name (A–Z)</option>
-                <option value="rating-desc">Rating (highest first)</option>
-              </select>
-            </div>
-          </div>
         </header>
+
+        <div class="browse-collections browse-collections--movies" aria-labelledby="browse-movies-heading">
+          <h3 id="browse-movies-heading" class="browse-collections__heading">Browse movies</h3>
+
+          <article class="browse-row" aria-labelledby="movies-browse-top-rated-heading">
+            <h4 id="movies-browse-top-rated-heading" class="browse-row__title">Top rated</h4>
+            <div class="browse-row__track browse-row__track--placeholder" role="status">
+              <p class="browse-row__soon">Coming with TMDB</p>
+            </div>
+          </article>
+
+          <article class="browse-row" aria-labelledby="movies-browse-latest-heading">
+            <h4 id="movies-browse-latest-heading" class="browse-row__title">Latest</h4>
+            <div class="browse-row__track browse-row__track--placeholder" role="status">
+              <p class="browse-row__soon">Coming with TMDB</p>
+            </div>
+          </article>
+
+          <article class="browse-row" aria-labelledby="movies-browse-popular-heading">
+            <h4 id="movies-browse-popular-heading" class="browse-row__title">Popular</h4>
+            <div class="browse-row__track browse-row__track--placeholder" role="status">
+              <p class="browse-row__soon">Coming with TMDB</p>
+            </div>
+          </article>
+        </div>
       </section>
+      </div>
     </main>
 
     <!-- Watchlist -->

@@ -1,7 +1,8 @@
 export const STORAGE_KEYS = {
   SELECTED_SHOW_ID: "cineverse.selectedShowId",
-  DISCOVER_SEARCH_QUERY: "cineverse.discoverSearchQuery",
-  DISCOVER_RESTORE_ON_LOAD: "cineverse.discoverRestoreOnLoad",
+  SEARCH_QUERY: "cineverse.searchQuery",
+  SEARCH_RESTORE_ON_LOAD: "cineverse.searchRestoreOnLoad",
+  WATCHLIST: "cineverse.watchlist",
 };
 
 export const RESTORE_FLAG_VALUE = "1";

@@ -9,6 +9,7 @@ export function getShowDetailsElements() {
     showError: document.getElementById("show-details-error"),
     showErrorText: document.getElementById("show-details-error-text"),
     panel: document.getElementById("show-details-panel"),
+    heroBody: document.getElementById("show-details-hero-body"),
     content: document.getElementById("show-details-content"),
     poster: document.getElementById("show-poster"),
     posterFallback: document.getElementById("show-poster-fallback"),
@@ -18,6 +19,7 @@ export function getShowDetailsElements() {
     premiere: document.getElementById("show-premiere"),
     status: document.getElementById("show-status"),
     language: document.getElementById("show-language"),
+    watchlistButton: document.getElementById("show-watchlist-button"),
     episodesSection: document.getElementById("episodes-section"),
   };
 }

@@ -1,11 +1,11 @@
-import { parseDiscoverSearchQueryString } from "./discoverSearchStorage.js";
+import { parseSearchQueryString } from "./searchSessionStorage.js";
 
-export function buildShowDetailsHref(showId, discoverSearchQuery) {
+export function buildShowDetailsHref(showId, searchQuery) {
   const params = new URLSearchParams();
   params.set("id", String(showId));
 
-  const parsedQuery = parseDiscoverSearchQueryString(
-    typeof discoverSearchQuery === "string" ? discoverSearchQuery : "",
+  const parsedQuery = parseSearchQueryString(
+    typeof searchQuery === "string" ? searchQuery : "",
   );
   if (parsedQuery !== null) {
     params.set("query", parsedQuery);
