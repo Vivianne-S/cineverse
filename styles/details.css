@@ -130,11 +130,19 @@
   gap: var(--space-3);
 }
 
+.show-details__panel {
+  display: block;
+}
+
 .show-details__genres,
 .show-details__rating {
   margin: 0;
   line-height: var(--line-height-body);
   color: var(--color-text-muted);
+}
+
+.show-details__rating--has-value {
+  color: var(--color-text);
 }
 
 .show-details__watchlist {
@@ -203,6 +211,7 @@
   margin: 0 0 var(--space-6);
   line-height: var(--line-height-body);
   color: var(--color-text-muted);
+  white-space: pre-line;
 }
 
 .show-details__meta {

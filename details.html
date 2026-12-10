@@ -51,53 +51,15 @@
       </div>
 
       <article id="show-details" class="show-details" hidden>
-        <header class="show-details__hero">
-          <div class="show-details__poster-wrap">
-            <img
-              id="show-poster"
-              class="show-details__poster"
-              alt=""
-              width="300"
-              height="450"
-              hidden
-            />
-            <div
-              id="show-poster-fallback"
-              class="show-details__poster-fallback"
-              hidden
-            >
-              Ingen bild
-            </div>
-          </div>
-
-          <div class="show-details__intro">
-            <p id="show-genres" class="show-details__genres" hidden></p>
-            <p id="show-rating" class="show-details__rating" hidden></p>
-            <button
-              type="button"
-              id="show-watchlist-button"
-              class="show-details__watchlist"
-              disabled
-              aria-disabled="true"
-            >
-              Add to Watchlist
-            </button>
-            <p
-              id="show-watchlist-note"
-              class="show-details__watchlist-note"
-            >
-              Watchlist will be available in a later phase.
-            </p>
-          </div>
-        </header>
-
         <div
           id="show-details-loading"
           class="show-details__loading"
-          aria-busy="false"
+          aria-live="polite"
           hidden
         >
-          <p id="show-details-loading-text" class="show-details__loading-text"></p>
+          <p id="show-details-loading-text" class="show-details__loading-text">
+            Loading TV show details…
+          </p>
         </div>
 
         <div
@@ -109,7 +71,52 @@
           <p id="show-details-error-text" class="show-details__error-text"></p>
         </div>
 
-        <div id="show-details-content" class="show-details__content">
+        <div
+          id="show-details-panel"
+          class="show-details__panel"
+          aria-busy="false"
+        >
+          <header class="show-details__hero">
+            <div class="show-details__poster-wrap">
+              <img
+                id="show-poster"
+                class="show-details__poster"
+                alt=""
+                width="300"
+                height="450"
+                hidden
+              />
+              <div
+                id="show-poster-fallback"
+                class="show-details__poster-fallback"
+                hidden
+              >
+                Ingen bild
+              </div>
+            </div>
+
+            <div class="show-details__intro">
+              <p id="show-genres" class="show-details__genres" hidden></p>
+              <p id="show-rating" class="show-details__rating" hidden></p>
+              <button
+                type="button"
+                id="show-watchlist-button"
+                class="show-details__watchlist"
+                disabled
+                aria-disabled="true"
+              >
+                Add to Watchlist
+              </button>
+              <p
+                id="show-watchlist-note"
+                class="show-details__watchlist-note"
+              >
+                Watchlist will be available in a later phase.
+              </p>
+            </div>
+          </header>
+
+          <div id="show-details-content" class="show-details__content" hidden>
           <section
             class="show-details__summary-block"
             aria-labelledby="show-summary-heading"
@@ -142,6 +149,7 @@
               ></dd>
             </div>
           </dl>
+          </div>
         </div>
 
         <section

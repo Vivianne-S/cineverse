@@ -56,11 +56,17 @@ function mapShowDetail(show) {
   const status = typeof show.status === "string" ? show.status : null;
   const language = typeof show.language === "string" ? show.language : null;
 
+  const summaryHtml =
+    typeof show.summary === "string" && show.summary.trim().length > 0
+      ? show.summary
+      : null;
+
   return {
     ...summary,
     premiered,
     status,
     language,
+    summary: summaryHtml,
   };
 }
 
