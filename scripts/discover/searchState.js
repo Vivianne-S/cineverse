@@ -63,7 +63,7 @@ function sortShowsCopy(shows, sortValue) {
   copy.sort((showA, showB) => {
     const nameA = typeof showA.name === "string" ? showA.name.trim() : "";
     const nameB = typeof showB.name === "string" ? showB.name.trim() : "";
-    return nameA.localeCompare(nameB, "sv");
+    return nameA.localeCompare(nameB, "en");
   });
 
   return copy;

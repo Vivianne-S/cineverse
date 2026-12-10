@@ -10,7 +10,7 @@ export const SHOW_API_ERROR_MESSAGE =
 
 export const LOADING_STATUS_MESSAGE = "Loading TV show details…";
 
-export const FALLBACK_SUMMARY = "Ingen sammanfattning";
-export const FALLBACK_PREMIERE = "Inget premieredatum";
-export const FALLBACK_STATUS = "Ingen status";
-export const FALLBACK_LANGUAGE = "Inget språk";
+export const FALLBACK_SUMMARY = "No summary";
+export const FALLBACK_PREMIERE = "No premiere date";
+export const FALLBACK_STATUS = "No status";
+export const FALLBACK_LANGUAGE = "No language";

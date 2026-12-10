@@ -120,7 +120,7 @@ Only one primary results-area presentation should dominate at a time (loading us
 - **`role="alert"`** on **`.search-error__alert`**; retry button **outside** the alert region.
 - While the error is visible, **`#results-empty` is hidden**.
 
-**Swedish examination fallbacks on cards:** **Ingen bild**, **Ingen genre**, **Inget betyg**. Rating `0` is shown as a numeric rating with gold styling, not as “Inget betyg”.
+**English missing-data fallbacks on cards:** **No image**, **No genre**, **No rating**. Rating `0` is shown as a numeric rating with gold styling, not as “No rating”.
 
 ## TV show details architecture (Phase 05)
 
@@ -141,13 +141,13 @@ details.html → scripts/details.js
 | **Summary** | API returns HTML string; UI uses `DOMParser` + **`textContent`** on `#show-summary` (no `innerHTML` for user-facing summary) |
 | **Seasons** | Native `<button>` controls with `aria-pressed` and `aria-controls="episode-list"`; switching seasons uses in-memory cache (no extra episode API calls) |
 
-**Swedish fallbacks on details:** **Ingen bild**, **Ingen genre**, **Inget betyg**, **Ingen sammanfattning**, **Inget premieredatum**, **Ingen status**, **Inget språk**. Episode labels use **Ingen säsong**, **Inget avsnittsnummer**, **Inget episodnamn** when data is missing. Rating `0` uses the same `Number.isFinite` rule as Discover cards.
+**English fallbacks on details:** **No image**, **No genre**, **No rating**, **No summary**, **No premiere date**, **No status**, **No language**. Episode labels use **No season**, **No episode number**, **No episode title** when data is missing. Rating `0` uses the same `Number.isFinite` rule as Discover cards.
 
 ## TV Shows section and filters
 
 - Section heading: **TV Shows** with a TV icon (`#tv-shows-heading`, `#results`).
-- **Genre:** `<select id="tv-genre-select">` — first option **Alla**; filters the last successful search in memory (Comedy, Drama, Crime, Action, Science-Fiction).
-- **Sort:** `<select id="sort-select">` — name A–Ö (Swedish `localeCompare`) or rating (highest first); applied to a copy of the filtered array (original API order preserved in `discoverState.searchResults`).
+- **Genre:** `<select id="tv-genre-select">` — first option **All**; filters the last successful search in memory (Comedy, Drama, Crime, Action, Science-Fiction).
+- **Sort:** `<select id="sort-select">` — name A–Z (`localeCompare` with `"en"`) or rating (highest first); applied to a copy of the filtered array (original API order preserved in `discoverState.searchResults`).
 - Changing genre or sort does **not** call TVMaze again; `initResultsControls` re-runs `renderDisplayedResults`.
 - **Movies:** `#movies` section is `hidden` — scaffold for TMDB (own genre/sort selects); not shown to users.
 
@@ -190,8 +190,8 @@ Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes
 | **G — TVMaze search in UI** | **Implemented** — form search → cards in `#results-grid` (Phase 03–04, `main`) |
 | **G — Show details** | **Implemented** — `details.html` + `getShowById` in UI (`feature/tv-show-details`) |
 | **G — Episodes** | **Implemented** — season navigation + `getEpisodes` in UI (same branch) |
-| **G — Attribution** | **Implemented** in footer (**Data från TVmaze**) |
-| **G — Swedish missing-data fallbacks** | **Implemented** on TV cards and details / episode labels |
+| **G — Attribution** | **Implemented** in footer (**Data from TVmaze**) |
+| **G — Missing-data fallbacks** | **Implemented** (English copy) on TV cards and details / episode labels |
 | **G — Loading feedback during search** | **Implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
 | **G — API / network error feedback + recovery** | **Implemented** (Phase 04) — error panel and **Try again** |
 | **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`discover/searchState.js`) |
@@ -216,7 +216,7 @@ Overall **VG** completion is **still not closed**: watchlist persistence and oth
 | **04** | Loading UX, skeleton cards, error panel, retry, regression review | **Complete** (merged to `main` via PR #4) |
 | **05** | TV show cards → details page, metadata, episodes, glass styling, 05.7 docs | **Complete** on `feature/tv-show-details` (six implementation commits + **05.7** verification documented in [TESTING.md](TESTING.md)) |
 | **06+** | Watchlist data + `localStorage`, TMDB extension, carousel / Top 10 data | Planned (sort/filter done on branch) |
-| **09** (future) | Optional client-side filter to hide titles without poster images (off by default; **Ingen bild** fallback preserved for visible titles) | Planned — not implemented |
+| **09** (future) | Optional client-side filter to hide titles without poster images (off by default; **No image** fallback preserved for visible titles) | Planned — not implemented |
 
 ### Phase 05 commits (`feature/tv-show-details`)
 
@@ -275,7 +275,7 @@ import("./scripts/api/tvmaze.js").then((api) => api.searchShows("girls"));
 
 ## API attribution
 
-- TV: **Data från TVmaze** linked to https://www.tvmaze.com (footer).
+- TV: **Data from TVmaze** linked to https://www.tvmaze.com (footer).
 - Movies: TMDB attribution and terms apply when movie features are implemented.
 
 ## License

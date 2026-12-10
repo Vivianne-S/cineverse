@@ -77,7 +77,7 @@ The project owner confirmed **responsive layout and composition** at these width
 | Search | Label + `#search-query` | Confirmed at listed widths |
 | Discovery / results area | Hooks for grid and empty state | Confirmed at listed widths |
 | Watchlist | Panel markup and empty state | Confirmed at listed widths |
-| Footer | **Data från TVmaze** link | Confirmed at listed widths |
+| Footer | **Data from TVmaze** link | Confirmed at listed widths |
 
 ### Integration hooks (updated for Phase 03)
 
@@ -89,8 +89,8 @@ The project owner confirmed **responsive layout and composition** at these width
 | `#search-validation-error` | Inline validation (`aria-describedby` when invalid) |
 | `#results` | TV Shows section (`media-section--tv`) |
 | `#tv-shows-heading` | Section title; `aria-labelledby` for `#results-grid` |
-| `#tv-genre-select` | Genre filter (client-side; default **Alla**) |
-| `#sort-select` | Sort (name A–Ö or rating desc; no re-fetch) |
+| `#tv-genre-select` | Genre filter (client-side; default **All**) |
+| `#sort-select` | Sort (name A–Z or rating desc; no re-fetch) |
 | `#loading-message` | Visually hidden `role="status"` live region (`#loading-message-text`); always in DOM (Phase 04) |
 | `#error-message` | Glass API error panel; `role="alert"` on `.search-error__alert`; **Try again** outside alert |
 | `#error-retry-button` | Explicit retry → `executeSearch(lastFailedSearchQuery)` |
@@ -176,7 +176,7 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 | API / network errors (Phase 03 baseline) | **Superseded by Phase 04** — see §4.3 (glass panel, retry; empty hidden while error visible) |
 | `createShowCard` / DOM factory | **Verified** — BEM, no `innerHTML`, lazy posters |
 | Neon Liquid Glass card CSS | **Verified** in implementation testing (2:3, grid, hover) |
-| Swedish fallbacks | **Verified** — **Ingen bild**, **Ingen genre**, **Inget betyg** |
+| Missing-data fallbacks | **Verified** — **No image**, **No genre**, **No rating** |
 | Rating `0` | **Verified** — `Number.isFinite`; `show-card__rating--has-value`; not fallback text |
 | Repeated searches | **Verified** — `removeDynamicResultCards` + `renderResults` clear `.show-card` |
 | No-results copy | **Verified** — `hasSearched: true` → “No matching shows” |
@@ -308,11 +308,11 @@ Visual and interaction sign-off completed by the project owner before Phase 04.3
 
 This checklist confirms **UX/visual** acceptance; it does **not** certify WCAG or screen reader compliance.
 
-### 4.4 Swedish fallbacks and rating `0` — **Verified**
+### 4.4 Missing-data fallbacks and rating `0` — **Verified**
 
 | Check | Method | Result |
 |-------|--------|--------|
-| **Ingen bild** / **Ingen genre** / **Inget betyg** | **Simulated** `createShowCard` import | **Verified** — fallbacks in `showDisplay.js`, used from `render/showCard.js` |
+| **No image** / **No genre** / **No rating** | **Simulated** `createShowCard` import | **Verified** — fallbacks in `showDisplay.js`, used from `render/showCard.js` |
 | Rating `0` with `show-card__rating--has-value` | **Simulated** `createShowCard` | **Verified** — displays `0`, not fallback text |
 
 ### 4.5 Responsive verification (Phase 04) — **Partially verified**
@@ -424,8 +424,8 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Summary measure (`max-width` ~65ch) | **Simulated** | **Verified** — computed `max-width` **656px** on `#show-summary` |
 | Invalid show id `99999999` | **Live API** + **Simulated** | **Verified** — show error visible; `#episodes-section` **hidden**; **1** TVMaze request (show only) |
 | Show slow / in-flight | **Mocked** delay on `shows/6` | **Verified** — `#episodes-section` **hidden** while show loading; visible after success |
-| Swedish fallbacks on show fields | **Mocked** show `id=88` | **Verified** — **Ingen bild**, **Ingen genre**, **Inget betyg**, **Ingen sammanfattning**, **Ingen status**, **Inget språk** |
-| Rating **0** on details | **Mocked** show `id=77` | **Verified** — displays **0** with `--has-value`, not **Inget betyg** |
+| Missing-data fallbacks on show fields | **Mocked** show `id=88` | **Verified** — **No image**, **No genre**, **No rating**, **No summary**, **No status**, **No language** |
+| Rating **0** on details | **Mocked** show `id=77` | **Verified** — displays **0** with `--has-value`, not **No rating** |
 | Rating **0** on Discover cards | **Static review** (+ Phase 03 simulated) | **Verified** — `Number.isFinite` in `showDisplay.js` / `render/showCard.js` |
 
 ### 5.5 — Episodes (independent loading, error, empty)
@@ -438,7 +438,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Season switch — extra API calls | **Simulated** + **Live API** | **Verified** — **0** additional TVMaze requests after switching to Season 2 (count **2** before and after click) |
 | Empty episode array `[]` | **Mocked** | **Verified** — empty message; show title still **The 100** |
 | Episode HTTP 500 | **Mocked** | **Verified** — episode error visible; loading hidden; show summary remains |
-| Episode label fallbacks | **Mocked** | **Verified** — **Ingen säsong Inget avsnittsnummer Inget episodnamn** |
+| Episode label fallbacks | **Mocked** | **Verified** — **No season No episode number No episode title** |
 | `aria-pressed` / `aria-controls="episode-list"` | **Static review** | **Verified** — `scripts/episodes.js`, `details.html` (05.6) |
 
 ### 5.6 — Layout, keyboard, accessibility (details)
@@ -483,7 +483,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | **04** | Loading, skeleton, error + retry, regression review | **Implemented** — §4; merged to `main` |
 | **05** | Details page, episodes, glass, 05.7 regression docs | **Implemented** on `feature/tv-show-details` — §5 |
 | **06+** | Watchlist `localStorage`, TMDB, Featured / Top 10 data | **Not started** (client sort/filter **implemented** on branch) |
-| **09** (future) | Optional filter to hide titles without posters (client-side, off by default; keep **Ingen bild**) | **Not implemented** |
+| **09** (future) | Optional filter to hide titles without posters (client-side, off by default; keep **No image**) | **Not implemented** |
 
 **Future Discover (documented only):** Featured → Top 10 TV + Top 10 Movies with real data; TV first; ranking criteria before build; improved numbered carousel controls — see [README.md](README.md).
 
@@ -497,9 +497,9 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | TVMaze search **in the running UI** | **Implemented** (Phase 03–04, `main`) |
 | Show **details** in UI (`details.html`, metadata, summary) | **Implemented** (Phase 05 on `feature/tv-show-details`) |
 | **Episodes** in UI (season navigation, list states) | **Implemented** (Phase 05, same branch) |
-| Footer **Data från TVmaze** | **Implemented** |
-| Swedish fallbacks on TV cards | **Implemented** |
-| Swedish fallbacks on details / episodes | **Implemented** |
+| Footer **Data from TVmaze** | **Implemented** |
+| English missing-data fallbacks on TV cards | **Implemented** |
+| English missing-data fallbacks on details / episodes | **Implemented** |
 | Semantic `<form>` + `preventDefault` | **Implemented** |
 | Loading UI wired to search | **Implemented** (Phase 04) |
 | API error surfaced in UI + explicit retry | **Implemented** (Phase 04) |
@@ -522,7 +522,7 @@ TMDB / movies, unified search, and Featured / Top 10 browsing are **approved ext
 - Carousel remains placeholder — **Top 10 TV / Movies** browsing is roadmap only (see README).
 - `#movies` section exists in DOM but is **hidden**.
 - Phase 05 details are on **`feature/tv-show-details`** — not merged to `main` at Phase 05.7 documentation time.
-- Phase 09 optional “hide titles without poster” filter is **not** implemented (must stay off by default when added; **Ingen bild** remains for visible rows).
+- Phase 09 optional “hide titles without poster” filter is **not** implemented (must stay off by default when added; **No image** remains for visible rows).
 
 ---
 
