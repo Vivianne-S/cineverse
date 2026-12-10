@@ -89,8 +89,8 @@ The project owner confirmed **responsive layout and composition** at these width
 | `#search-validation-error` | Inline validation (`aria-describedby` when invalid) |
 | `#results` | TV Shows section (`media-section--tv`) |
 | `#tv-shows-heading` | Section title; `aria-labelledby` for `#results-grid` |
-| `#tv-genre-select` | Genre filter (**disabled**; logic later) |
-| `#sort-select` | Sort (**disabled**; logic later) |
+| `#tv-genre-select` | Genre filter (client-side; default **Alla**) |
+| `#sort-select` | Sort (name A–Ö or rating desc; no re-fetch) |
 | `#loading-message` | Visually hidden `role="status"` live region (`#loading-message-text`); always in DOM (Phase 04) |
 | `#error-message` | Glass API error panel; `role="alert"` on `.search-error__alert`; **Try again** outside alert |
 | `#error-retry-button` | Explicit retry → `executeSearch(lastFailedSearchQuery)` |
@@ -167,7 +167,7 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 
 | Area | Review result |
 |------|----------------|
-| Semantic search `<form>` + `preventDefault` | **Verified** — `scripts/main.js` `handleSearchSubmit` |
+| Semantic search `<form>` + `preventDefault` | **Verified** — `scripts/discover/searchController.js` `handleSearchSubmit` |
 | TVMaze integration | **Verified** — `import { searchShows }` from `./api/tvmaze.js` |
 | `searchResults` state | **Verified** — updated on successful search |
 | Overlapping requests | **Verified** — `isSearchInProgress` + `submit` disabled in `try/finally` |
@@ -184,9 +184,9 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 | `#results-empty` preserved | **Verified** — toggled with `hidden`, not removed |
 | Responsive card grid | **Simulated** — viewport widths 320, 390, 1024 in browser emulation |
 | Collapsible watchlist | **Partially verified** — toggle markup and CSS; full keyboard/owner pass **pending** |
-| TV Shows section + disabled dropdowns | **Verified** — `#tv-genre-select`, `#sort-select` |
+| TV Shows section + genre/sort controls | **Verified** — `#tv-genre-select`, `#sort-select` enabled; logic in `scripts/discover/` |
 | Hidden Movies scaffold | **Verified** — `#movies` `hidden`, `display: none` |
-| Syntax / whitespace | **Verified** — `node --check` on `main.js`, `ui.js`, `tvmaze.js`; `git diff --check` clean at HEAD |
+| Syntax / whitespace | **Verified** — `node --check` on all `scripts/**/*.js` barrels and submodules; `git diff --check` clean at HEAD |
 | Credentials / debug noise | **Verified** — no secrets tracked; no `console.log` debug in `scripts/` |
 
 ### 3.2 Empty-state bug fix (documented)
@@ -312,7 +312,7 @@ This checklist confirms **UX/visual** acceptance; it does **not** certify WCAG o
 
 | Check | Method | Result |
 |-------|--------|--------|
-| **Ingen bild** / **Ingen genre** / **Inget betyg** | **Simulated** `createShowCard` import | **Verified** — constants unchanged in `ui.js` |
+| **Ingen bild** / **Ingen genre** / **Inget betyg** | **Simulated** `createShowCard` import | **Verified** — fallbacks in `showDisplay.js`, used from `ui/showCard.js` |
 | Rating `0` with `show-card__rating--has-value` | **Simulated** `createShowCard` | **Verified** — displays `0`, not fallback text |
 
 ### 4.5 Responsive verification (Phase 04) — **Partially verified**
@@ -426,7 +426,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Show slow / in-flight | **Mocked** delay on `shows/6` | **Verified** — `#episodes-section` **hidden** while show loading; visible after success |
 | Swedish fallbacks on show fields | **Mocked** show `id=88` | **Verified** — **Ingen bild**, **Ingen genre**, **Inget betyg**, **Ingen sammanfattning**, **Ingen status**, **Inget språk** |
 | Rating **0** on details | **Mocked** show `id=77` | **Verified** — displays **0** with `--has-value`, not **Inget betyg** |
-| Rating **0** on Discover cards | **Static review** (+ Phase 03 simulated) | **Verified** — `Number.isFinite` in `scripts/ui.js` (unchanged) |
+| Rating **0** on Discover cards | **Static review** (+ Phase 03 simulated) | **Verified** — `Number.isFinite` in `showDisplay.js` / `ui/showCard.js` |
 
 ### 5.5 — Episodes (independent loading, error, empty)
 
@@ -482,7 +482,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | **03** | Search UI, cards, rendering, media layout | **Implemented** — §3; partial owner pass **pending** |
 | **04** | Loading, skeleton, error + retry, regression review | **Implemented** — §4; merged to `main` |
 | **05** | Details page, episodes, glass, 05.7 regression docs | **Implemented** on `feature/tv-show-details` — §5 |
-| **06+** | Sort/filter logic, watchlist `localStorage`, TMDB, Featured / Top 10 data | **Not started** |
+| **06+** | Watchlist `localStorage`, TMDB, Featured / Top 10 data | **Not started** (client sort/filter **implemented** on branch) |
 | **09** (future) | Optional filter to hide titles without posters (client-side, off by default; keep **Ingen bild**) | **Not implemented** |
 
 **Future Discover (documented only):** Featured → Top 10 TV + Top 10 Movies with real data; TV first; ranking criteria before build; improved numbered carousel controls — see [README.md](README.md).
@@ -503,21 +503,21 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Semantic `<form>` + `preventDefault` | **Implemented** |
 | Loading UI wired to search | **Implemented** (Phase 04) |
 | API error surfaced in UI + explicit retry | **Implemented** (Phase 04) |
-| VG: sort and genre filter | **Partial** — dropdown markup only (**disabled**) |
+| VG: sort and genre filter | **Implemented** — `scripts/discover/searchState.js` (client-side, no extra API) |
 | VG: watchlist persistence | **Remaining** |
 | VG: `localStorage` (watchlist) | **Remaining** |
 | VG: `details.html` | **Implemented** — metadata and episodes on `feature/tv-show-details` |
-| Genre UX: examination expects dropdown | **Partial** — markup only; logic **remaining** |
+| Genre UX: examination expects dropdown | **Implemented** — `<select>` + filter on cached results |
 
 TMDB / movies, unified search, and Featured / Top 10 browsing are **approved extension or roadmap scope** — they are **not** listed as missing G or VG examination requirements in this table. See Part 6 and [README.md](README.md).
 
-**G** and **VG** overall completion remain **open** (watchlist, sort/filter, and related VG items). This table must not be read as an examination sign-off.
+**G** and **VG** overall completion remain **open** (watchlist and related VG items). This table must not be read as an examination sign-off.
 
 ---
 
 ## Known limitations (current)
 
-- Sort and genre **dropdowns are disabled**; results follow TVMaze search order only.
+- Genre and sort apply to the **last successful search in memory** only; changing them does not call TVMaze again. A new search resets filter/sort display from fresh API order.
 - Watchlist has **no** saved titles, add/remove, or watchlist-specific `localStorage`.
 - Carousel remains placeholder — **Top 10 TV / Movies** browsing is roadmap only (see README).
 - `#movies` section exists in DOM but is **hidden**.
@@ -548,7 +548,7 @@ At Phase 05.7 documentation revision:
 
 | Check | Result |
 |-------|--------|
-| `node --check` on `main.js`, `ui.js`, `details.js`, `episodes.js`, `tvmaze.js` | Pass |
+| `node --check` on all `scripts/**/*.js` (entry barrels + submodules) | Pass |
 | `git diff --check` | Pass at documentation edit time |
 | `scripts/config.js` | Gitignored; not tracked |
 | Credentials in tracked files | Only `YOUR_TMDB_API_KEY_HERE` in `config.example.js` |

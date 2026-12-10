@@ -1,3 +1,5 @@
+import { isPositiveInteger } from "../validation.js";
+
 const TVMAZE_BASE_URL = "https://api.tvmaze.com";
 
 async function fetchJson(url) {
@@ -16,10 +18,6 @@ async function fetchJson(url) {
   }
 
   return response.json();
-}
-
-function isPositiveInteger(value) {
-  return Number.isInteger(value) && value > 0;
 }
 
 function mapShowSummary(show) {
