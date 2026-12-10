@@ -5,10 +5,7 @@ import {
   hideSearchApiError,
   hideValidationError,
 } from "./searchErrors.js";
-import {
-  clearResultsGrid,
-  renderResults,
-} from "../render.js";
+import { clearResultsGrid, renderResults } from "../render/resultsGrid.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { scrollToSearchSection, updateSearchHash } from "./scroll.js";
 import { searchState, resetSearchOutcome } from "./searchState.js";

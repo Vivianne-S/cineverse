@@ -11,7 +11,7 @@ export function initResultsControls(searchForm) {
     return;
   }
 
-  const handleGenreChange = () => {
+  const handleControlsChange = () => {
     if (searchState.isSearchInProgress) {
       return;
     }
@@ -26,21 +26,6 @@ export function initResultsControls(searchForm) {
     refreshBrowseFromActiveFilters();
   };
 
-  const handleSortChange = () => {
-    if (searchState.isSearchInProgress) {
-      return;
-    }
-
-    if (searchState.hasCompletedSearch) {
-      const context = getActiveSearchContext(searchForm);
-      if (context) {
-        renderDisplayedResults(context);
-      }
-    }
-
-    refreshBrowseFromActiveFilters();
-  };
-
-  genreSelect.addEventListener("change", handleGenreChange);
-  sortSelect.addEventListener("change", handleSortChange);
+  genreSelect.addEventListener("change", handleControlsChange);
+  sortSelect.addEventListener("change", handleControlsChange);
 }

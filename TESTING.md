@@ -90,7 +90,7 @@ The project owner confirmed **responsive layout and composition** at these width
 | `#results` | TV Shows section (`media-section--tv`) |
 | `#tv-shows-heading` | Section title; `aria-labelledby` for `#results-grid` |
 | `#tv-genre-select` | Genre filter (client-side; default **All**) |
-| `#sort-select` | Sort (name A–Z or Z–A; no re-fetch) |
+| `#sort-select` | Sort (name A–Ö or rating desc; no re-fetch) |
 | `#loading-message` | Visually hidden `role="status"` live region (`#loading-message-text`); always in DOM (Phase 04) |
 | `#error-message` | Glass API error panel; `role="alert"` on `.search-error__alert`; **Try again** outside alert |
 | `#error-retry-button` | Explicit retry → `executeSearch(lastFailedSearchQuery)` |
@@ -353,7 +353,7 @@ Genre/sort controls and media-mode panel visibility — **Verified** (**Static**
 | Check | Result |
 |-------|--------|
 | `node --check scripts/main.js` | Pass |
-| `node --check scripts/render.js` | Pass |
+| `node --check scripts/render/resultsGrid.js` | Pass |
 | `git diff --check` (documentation edit) | Pass at edit time |
 | Credentials in tracked application files | Only `YOUR_TMDB_API_KEY_HERE` in `config.example.js` |
 
@@ -439,7 +439,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Empty episode array `[]` | **Mocked** | **Verified** — empty message; show title still **The 100** |
 | Episode HTTP 500 | **Mocked** | **Verified** — episode error visible; loading hidden; show summary remains |
 | Episode label fallbacks | **Mocked** | **Verified** — **No season No episode number No episode title** |
-| `aria-pressed` / `aria-controls="episode-list"` | **Static review** | **Verified** — `scripts/episodes.js`, `details.html` (05.6) |
+| `aria-pressed` / `aria-controls="episode-list"` | **Static review** | **Verified** — `scripts/episodes/render.js`, `details.html` (05.6) |
 
 ### 5.6 — Layout, keyboard, accessibility (details)
 
@@ -463,7 +463,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Check | Result |
 |-------|--------|
 | `node --check scripts/main.js` | Pass |
-| `node --check scripts/render.js` | Pass |
+| `node --check scripts/render/resultsGrid.js` | Pass |
 | `node --check scripts/details.js` | Pass |
 | `node --check scripts/episodes.js` | Pass |
 | `node --check scripts/api/tvmaze.js` | Pass |

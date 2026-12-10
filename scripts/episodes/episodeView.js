@@ -73,7 +73,7 @@ export function showEpisodeEmpty(elements) {
   }
 }
 
-export function showEpisodeSuccess(elements, seasonKeys) {
+export function showEpisodeSuccess(elements, groupedEpisodes) {
   if (elements.error) {
     elements.error.hidden = true;
   }
@@ -84,5 +84,5 @@ export function showEpisodeSuccess(elements, seasonKeys) {
     elements.content.hidden = false;
   }
 
-  renderEpisodesForSelectedSeason(elements, seasonKeys);
+  renderEpisodesForSelectedSeason(elements, groupedEpisodes);
 }

@@ -1,12 +1,8 @@
 import { searchMovies } from "../api/tmdb.js";
 import { searchShows } from "../api/tvmaze.js";
 import { saveSearchMediaMode, saveSearchQuery } from "../storage.js";
-import {
-  clearResultsGrid,
-  renderResults,
-  renderSkeletonResults,
-  removeSkeletonCards,
-} from "../render.js";
+import { clearResultsGrid, renderResults } from "../render/resultsGrid.js";
+import { removeSkeletonCards, renderSkeletonResults } from "../render/skeletonCards.js";
 import {
   EMPTY_SEARCH_MESSAGE,
   LOADING_STATUS_MESSAGE,

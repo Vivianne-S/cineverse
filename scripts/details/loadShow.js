@@ -1,6 +1,6 @@
 import { getMovieById } from "../api/tmdb.js";
 import { getShowById } from "../api/tvmaze.js";
-import { loadEpisodes } from "../episodes.js";
+import { loadEpisodes } from "../episodes/loadEpisodes.js";
 import {
   initDetailsWatchlistButton,
   updateDetailsWatchlistButton,

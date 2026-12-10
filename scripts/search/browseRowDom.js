@@ -1,4 +1,5 @@
-import { createShowCard, createSkeletonCard } from "../render.js";
+import { createShowCard } from "../render/showCard.js";
+import { createSkeletonCard } from "../render/skeletonCards.js";
 
 export const BROWSE_BATCH_SIZE = 12;
 export const BROWSE_SKELETON_COUNT = 6;

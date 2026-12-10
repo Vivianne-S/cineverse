@@ -40,22 +40,25 @@ function filterShowsByGenre(shows, genreValue) {
   return shows.filter((show) => showMatchesGenreFilter(show, genreValue.trim()));
 }
 
-function compareShowsByName(showA, showB, direction) {
+function compareShowsByName(showA, showB) {
   const nameA = typeof showA.name === "string" ? showA.name.trim() : "";
   const nameB = typeof showB.name === "string" ? showB.name.trim() : "";
-  const byLocale = nameA.localeCompare(nameB, "en");
-  return direction === "desc" ? -byLocale : byLocale;
+  return nameA.localeCompare(nameB, "sv");
 }
 
 function sortShowsCopy(shows, sortValue) {
   const copy = [...shows];
 
-  if (sortValue === "name-desc") {
-    copy.sort((showA, showB) => compareShowsByName(showA, showB, "desc"));
+  if (sortValue === "rating-desc") {
+    copy.sort((showA, showB) => {
+      const ratingA = Number.isFinite(showA.rating) ? showA.rating : -Infinity;
+      const ratingB = Number.isFinite(showB.rating) ? showB.rating : -Infinity;
+      return ratingA === ratingB ? 0 : ratingB - ratingA;
+    });
     return copy;
   }
 
-  copy.sort((showA, showB) => compareShowsByName(showA, showB, "asc"));
+  copy.sort(compareShowsByName);
   return copy;
 }
 
