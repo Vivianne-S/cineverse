@@ -11,13 +11,14 @@ Cineverse is a movie and TV show discovery application built for a Backend Web D
 | Design foundation (HTML/CSS) | **Complete** (merged to `main` via PR #1) |
 | TVMaze API module (`scripts/api/tvmaze.js`) | **Complete** (merged to `main` via PR #2) |
 | TV show search UI and result rendering (Phase 03) | **Complete** (merged to `main` via PR #3) |
-| Search loading, skeleton cards, error + retry (Phase 04) | **Complete** on `feature/search-states` (three commits; not merged to `main` at documentation time) |
+| Search loading, skeleton cards, error + retry (Phase 04) | **Complete** (merged to `main` via PR #4) |
+| TV show details page and episodes (Phase 05) | **Complete** on `feature/tv-show-details` (six implementation commits + Phase **05.7** documentation review at HEAD `69fd801`) — **not merged to `main` at documentation time** |
 | Sorting and genre filtering (client-side) | **Not implemented** — dropdowns present, disabled |
-| Watchlist data and `localStorage` | **Not implemented** — collapsible panel UI only |
-| `details.html` / episode UI | **Not implemented** |
+| Watchlist data and `localStorage` for watchlist | **Not implemented** — collapsible panel UI only; show selection uses `localStorage` for detail navigation fallback |
 | TMDB movies (**approved extension**, not an original examination requirement) | **Not implemented** — hidden Movies scaffold in markup only |
+| Featured carousel data / Top 10 browsing | **Planned** — see [Future Discover browsing](#future-discover-browsing-top-10) |
 
-The UI includes a featured carousel shell, semantic search form, **TV Shows** results section with Neon Liquid Glass cards, loading skeleton placeholders, a glass error panel with **Try again**, a collapsible watchlist panel, and footer. There is no fake movie data and no TMDB-backed results.
+The UI includes a featured carousel shell, semantic search form, **TV Shows** results section with Neon Liquid Glass cards, loading skeleton placeholders, a glass error panel with **Try again**, a collapsible watchlist panel, footer attribution, and a **TV show details** page with season-based episode lists. There is no fake movie data and no TMDB-backed results.
 
 See [TESTING.md](TESTING.md) for verification logs, regression notes, and known limitations.
 
@@ -25,14 +26,20 @@ See [TESTING.md](TESTING.md) for verification logs, regression notes, and known 
 
 ```
 cineverse/
-├── index.html              # Dashboard; imports scripts/main.js
-├── styles/style.css        # Tokens, layout, cards, media sections
+├── index.html              # Discover dashboard; imports scripts/main.js
+├── details.html            # TV show details + episodes; imports scripts/details.js
+├── styles/
+│   ├── style.css           # Tokens, layout, cards, media sections, shared glass
+│   └── details.css         # Details page layout and cinematic glass
 ├── assets/images/bg.png    # Fixed background artwork
 ├── scripts/
-│   ├── main.js             # Init, search/retry flow, loading + error state, watchlist toggle
-│   ├── ui.js               # createShowCard(), renderResults(), skeleton card factories
+│   ├── main.js             # Init, search/retry, watchlist toggle, Discover restoration
+│   ├── ui.js               # createShowCard(), renderResults(), skeleton factories
+│   ├── details.js          # Show fetch/render, back navigation, episode section gate
+│   ├── episodes.js         # getEpisodes UI, season nav, episode list states
+│   ├── storage.js          # Show ID + Discover search session keys and helpers
 │   ├── api/
-│   │   └── tvmaze.js       # TVMaze fetch layer (ES module)
+│   │   └── tvmaze.js       # TVMaze fetch layer (ES module, no DOM)
 │   └── config.example.js   # TMDB key template (copy to config.js locally)
 ├── TESTING.md              # Manual and automated verification log
 └── README.md
@@ -54,9 +61,9 @@ User submit or Try again → scripts/main.js executeSearch()
 
 | Module | Responsibility |
 |--------|----------------|
-| **`scripts/main.js`** | `executeSearch()` shared by form submit and retry; `isSearchInProgress` + `setSearchLoading()`; inline validation; glass `#error-message` + `lastFailedSearchQuery`; overlapping request guards; watchlist open/close + `Escape` |
-| **`scripts/ui.js`** | `createShowCard(show)`; `renderResults(...)`; `createSkeletonCard()`, `renderSkeletonResults()`, `removeSkeletonCards()` — DOM factories only, no fetch |
-| **`scripts/api/tvmaze.js`** | No DOM; `searchShows` returns normalized show summaries |
+| **`scripts/main.js`** | `executeSearch()` shared by form submit and retry; `isSearchInProgress` + `setSearchLoading()`; inline validation; glass `#error-message` + `lastFailedSearchQuery`; overlapping request guards; watchlist open/close + `Escape`; `pageshow` Discover restoration via `scripts/storage.js` |
+| **`scripts/ui.js`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM factories only, no fetch |
+| **`scripts/api/tvmaze.js`** | No DOM; `searchShows`, `getShowById`, `getEpisodes` with shared error handling |
 
 ### Six search lifecycle states
 
@@ -80,47 +87,52 @@ Only one primary results-area presentation should dominate at a time (loading us
 
 ### Skeleton card architecture (`scripts/ui.js`)
 
-- **`createSkeletonCard()`** — decorative `article.show-card.show-card--skeleton` with `aria-hidden="true"`: poster placeholder (`aspect-ratio` 2:3 via shared `show-card__media`), and three line placeholders (title / genre / rating). No text, images, IDs, or focusable children.
+- **`createSkeletonCard()`** — decorative `article.show-card.show-card--skeleton` with `aria-hidden="true"`.
 - **`renderSkeletonResults(grid, count)`** — idempotent: removes existing skeletons, appends six cards by default.
 - **`removeSkeletonCards(grid)`** — removes `.show-card--skeleton` nodes only.
 - **`renderResults()`** calls `removeSkeletonCards()` before rendering real cards or empty states.
-- **CSS:** translucent pink/violet glass surfaces; continuous low-opacity **shimmer** on placeholders; **hover elevation disabled** on skeletons. **`prefers-reduced-motion: reduce`** removes skeleton shimmer (`::after` content disabled) in addition to global motion reductions.
+- **CSS:** translucent pink/violet glass surfaces; continuous low-opacity **shimmer** on placeholders; **`prefers-reduced-motion: reduce`** removes skeleton shimmer.
 
 ### Shared search and retry: `executeSearch()`
 
 - **`handleSearchSubmit`** — validates trim; empty/whitespace shows inline validation and restores initial empty (**no API**); valid queries clear `lastFailedSearchQuery` then call **`executeSearch(query, context)`**.
-- **`handleRetryClick`** — repeats **`lastFailedSearchQuery`** (not the current input value if the user edited the field); updates `#search-query` to match; calls the same **`executeSearch()`** (no duplicated fetch logic).
+- **`handleRetryClick`** — repeats **`lastFailedSearchQuery`** then calls the same **`executeSearch()`**.
 - **`executeSearch()`** clears prior API/validation UI, removes result/skeleton cards, runs **`setSearchLoading(true)` → `searchShows()` → success or error path → `setSearchLoading(false)`** in `finally`.
-
-### `lastFailedSearchQuery` and stale retry prevention
-
-- Set to the trimmed query on API **failure**; cleared on **success** and on any new **manual** form submission (including **empty or whitespace-only** submits, which also hide the error panel).
-- Retry is ignored when the stored query is missing or whitespace-only.
-- There are **no automatic retries**; each **Try again** click triggers at most one guarded request.
 
 ### Error panel and **Try again**
 
-- **`#error-message`** — Neon Liquid Glass panel (not a solid red alert): connection icon, heading **“Unable to load TV shows”**, friendly description, **“Last search:”** with query set via **`textContent`** only.
-- **`role="alert"`** + `aria-atomic="true"` on **`.search-error__alert`**; the **Try again** button sits **outside** the alert region for clearer screen reader separation.
-- While the error is visible, **`#results-empty` is hidden** so initial empty copy does not compete with the error state.
-- On retry/start, **`hideSearchApiError()`** clears stale errors; focus moves from the retry button to the search input before the panel hides so focus is not lost to a hidden control.
-
-### Accessibility decisions (Phase 04)
-
-- Persistent **`#loading-message`** — visually hidden, `role="status"`, `aria-live="polite"`, never toggled with the `hidden` attribute; status text empty when idle.
-- **`#results-grid`** — `aria-busy` reflects loading; result updates remain `aria-live="polite"` (loading is announced via the status region, not skeleton cards).
-- Skeleton cards — `aria-hidden="true"`, non-interactive (`pointer-events: none`).
-- Decorative SVG icons — `aria-hidden="true"`, `focusable="false"`.
-- Retry and search controls — visible `:focus-visible` outlines; reduced motion respected for shimmer and hover.
+- **`#error-message`** — Neon Liquid Glass panel with **Try again**; query rendered via **`textContent`** only.
+- **`role="alert"`** on **`.search-error__alert`**; retry button **outside** the alert region.
+- While the error is visible, **`#results-empty` is hidden**.
 
 **Swedish examination fallbacks on cards:** **Ingen bild**, **Ingen genre**, **Inget betyg**. Rating `0` is shown as a numeric rating with gold styling, not as “Inget betyg”.
+
+## TV show details architecture (Phase 05)
+
+```text
+details.html → scripts/details.js
+            → resolveDetailsShowId() (scripts/storage.js)
+            → getShowById() → renderShowDetail() (textContent + HTML→plain summary)
+            → on success: #episodes-section visible → scripts/episodes.js loadEpisodes()
+            → getEpisodes() → season buttons + episode list (cached per session)
+```
+
+| Topic | Behavior |
+|--------|----------|
+| **Navigation from Discover** | Valid result cards are `<a class="show-card" href="details.html?id=…&query=…">`; normal activation saves `cineverse.selectedShowId` in `localStorage` |
+| **Show ID resolution** | If URL has `id`, it **must** parse; invalid → page error, **no** `localStorage` fallback. If `id` is absent, `readSelectedShowId()` from `localStorage`; else page error |
+| **Back to Discover** | Click handler writes optional `query` to `sessionStorage` and sets restore flag; Discover `pageshow` restores grid or re-runs search when needed |
+| **Show vs episodes** | Independent loading, error, and empty states; `#episodes-section` stays **hidden** until show load succeeds |
+| **Summary** | API returns HTML string; UI uses `DOMParser` + **`textContent`** on `#show-summary` (no `innerHTML` for user-facing summary) |
+| **Seasons** | Native `<button>` controls with `aria-pressed` and `aria-controls="episode-list"`; switching seasons uses in-memory cache (no extra episode API calls) |
+
+**Swedish fallbacks on details:** **Ingen bild**, **Ingen genre**, **Inget betyg**, **Ingen sammanfattning**, **Inget premieredatum**, **Ingen status**, **Inget språk**. Episode labels use **Ingen säsong**, **Inget avsnittsnummer**, **Inget episodnamn** when data is missing. Rating `0` uses the same `Number.isFinite` rule as Discover cards.
 
 ## TV Shows section and filters (markup)
 
 - Section heading: **TV Shows** with a TV icon (`#tv-shows-heading`, `#results`).
-- **Genre:** native `<select id="tv-genre-select">` — default **All genres**, options Comedy, Drama, Crime, Action, Science-Fiction (**disabled** until filtering phase).
+- **Genre:** native `<select id="tv-genre-select">` — default **All genres** (**disabled** until filtering phase).
 - **Sort:** `<select id="sort-select">` — Name (A–Ö), Rating (highest first) (**disabled** until sorting phase).
-- Accessible labels: visually hidden `<label>` elements linked to each select.
 - **Movies:** `#movies` section is `hidden` — scaffold for TMDB (own genre/sort selects); not shown to users.
 
 ## Watchlist panel
@@ -128,60 +140,52 @@ Only one primary results-area presentation should dominate at a time (loading us
 - Toggle: `#watchlist-toggle` (`aria-expanded`, `aria-controls="watchlist-panel"`).
 - Panel: `#watchlist-panel` — desktop: third column when open (`≥75rem`); smaller viewports: slide-in drawer.
 - Close: panel close button; **Escape** closes when open.
-- **No** `localStorage`, dynamic list items, or add/remove logic yet.
+- **No** watchlist `localStorage`, dynamic list items, or add/remove logic yet.
 
 ## TVMaze API module
 
-File: `scripts/api/tvmaze.js`. Base URL: `https://api.tvmaze.com`. Uses `fetch` with shared `fetchJson()` error handling. No DOM access. Episode labels such as `S1E1 Pilot` are **not** formatted in this layer (UI responsibility in a later phase).
+File: `scripts/api/tvmaze.js`. Base URL: `https://api.tvmaze.com`. Uses `fetch` with shared `fetchJson()` error handling. No DOM access.
 
 ### `searchShows(query)`
 
-- **Parameter:** `query` — must be a string. Leading and trailing whitespace is trimmed before the request.
-- **Throws:** non-string query; empty or whitespace-only query after trim; network failure; non-OK HTTP status; response body that is not a JSON array.
 - **Returns:** `Promise<Array<ShowSummary>>`. Empty array when TVMaze has no matches (not an error).
-
-**ShowSummary contract**
-
-| Field | Type |
-|-------|------|
-| `id` | positive integer |
-| `name` | string (may be empty if API data is invalid) |
-| `image` | string URL or `null` |
-| `genres` | `string[]` |
-| `rating` | number or `null` |
+- Used from **`scripts/main.js`** on Discover.
 
 ### `getShowById(id)` / `getEpisodes(showId)`
 
-Documented in previous revisions; verified in [TESTING.md](TESTING.md). **Not called from the running dashboard UI yet.**
+- **Returns:** normalized show detail (including optional `summary` HTML string) and episode rows (`season`, `number`, `name`, etc.).
+- Used from **`scripts/details.js`** and **`scripts/episodes.js`** on the details page.
+
+Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes.js`** (UI responsibility).
 
 ## Technology stack
 
 - HTML5, CSS3, vanilla JavaScript (ES modules)
 - [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)
 - [TVMaze API](https://www.tvmaze.com/api) — TV shows (no API key)
-- [TMDB API](https://developer.themoviedb.org/docs/getting-started) — movies (planned)
-- `localStorage` — watchlist persistence (planned)
+- [TMDB API](https://developer.themoviedb.org/docs/getting-started) — movies (**approved extension**, planned)
+- `localStorage` / `sessionStorage` — show selection and Discover restoration (watchlist persistence planned)
 - Local development via HTTP (e.g. Live Server)
 
 ## Examination objectives (honest summary)
 
 | Requirement | Status |
 |-------------|--------|
-| **G — TVMaze search in UI** | **Implemented** — form search → cards in `#results-grid` |
-| **G — Show details** | **Partial** — `getShowById` in API only; no `details.html` |
-| **G — Episodes** | **Partial** — `getEpisodes` in API only; no episode UI |
+| **G — TVMaze search in UI** | **Implemented** — form search → cards in `#results-grid` (Phase 03–04, `main`) |
+| **G — Show details** | **Implemented** — `details.html` + `getShowById` in UI (`feature/tv-show-details`) |
+| **G — Episodes** | **Implemented** — season navigation + `getEpisodes` in UI (same branch) |
 | **G — Attribution** | **Implemented** in footer (**Data från TVmaze**) |
-| **G — Swedish missing-data fallbacks** | **Implemented** on TV cards |
-| **G — Loading feedback during search** | **Functionally implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
-| **G — API / network error feedback + recovery** | **Functionally implemented** (Phase 04) — error panel and explicit **Try again** |
+| **G — Swedish missing-data fallbacks** | **Implemented** on TV cards and details / episode labels |
+| **G — Loading feedback during search** | **Implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
+| **G — API / network error feedback + recovery** | **Implemented** (Phase 04) — error panel and **Try again** |
 | **VG — Sort / genre filter** | **Partial** — UI dropdowns only (disabled, no logic) |
 | **VG — Watchlist** | **Partial** — collapsible shell only |
-| **VG — `localStorage`** | **Not implemented** |
-| **VG — `details.html`** | **Not implemented** |
-| **Approved extension — TMDB / movies** | **Not implemented** (not required for base examination) |
-| **Approved extension — unified search** | **Not implemented** |
+| **VG — `localStorage` (watchlist)** | **Remaining** |
+| **VG — `details.html`** | **Implemented** — `details.html` with metadata and episodes (`feature/tv-show-details`) |
 
-Overall **G** and **VG** completion is **still incomplete** (details page, filters, watchlist data, and other VG items remain). Passing grade (**G**) or **VG** is **not** claimed by this documentation.
+**Approved extensions (not original G or VG examination requirements):** TMDB / movies and unified search are documented in the roadmap only; they do not belong in the G/VG requirement checklist above.
+
+Overall **G** and **VG** completion is **still not closed**: watchlist persistence, sort/filter logic, and other VG items defined in the original assignment remain. Phase 05 is **not merged to `main` yet** (Git/delivery status — see project status table). Passing grade (**G**) or **VG** is **not** claimed by this documentation.
 
 ## Development roadmap
 
@@ -193,43 +197,53 @@ Overall **G** and **VG** completion is **still incomplete** (details page, filte
 | 02 | TVMaze API module | Complete (merged to `main`) |
 | 02.5 | API documentation | Complete |
 | **03** | **TV show search, cards, rendering, media section layout** | **Complete** (merged to `main` via PR #3) |
-| **04** | Loading UX, skeleton cards, error panel, retry, regression review | **Complete** on `feature/search-states` (three implementation commits + Phase 04.4 review; documentation in Phase 04.5) |
-| **05+** | Active sort/filter, watchlist data + `localStorage`, `details.html`, TMDB extension, carousel data | Planned |
+| **04** | Loading UX, skeleton cards, error panel, retry, regression review | **Complete** (merged to `main` via PR #4) |
+| **05** | TV show cards → details page, metadata, episodes, glass styling, 05.7 docs | **Complete** on `feature/tv-show-details` (six implementation commits + **05.7** verification documented in [TESTING.md](TESTING.md)) |
+| **06+** | Active sort/filter, watchlist data + `localStorage`, TMDB extension, carousel / Top 10 data | Planned |
 | **09** (future) | Optional client-side filter to hide titles without poster images (off by default; **Ingen bild** fallback preserved for visible titles) | Planned — not implemented |
 
-### Phase 04 commits (`feature/search-states`)
+### Phase 05 commits (`feature/tv-show-details`)
+
+1. `2c41166` — `feat(ui): add TV show detail navigation and search restoration`
+2. `4c91e46` — `feat(ui): add semantic TV show details page foundation`
+3. `80f7e80` — `feat(details): fetch and render TV show metadata from TVMaze`
+4. `eeae577` — `feat(details): add episode list with season navigation`
+5. `05c6be9` — `feat(ui): refine cinematic glass styling on TV show details page`
+6. `69fd801` — `fix(details): improve episode visibility and season focus`
+
+Phase **05.7** is a **documentation and regression review step** (updates `README.md` and `TESTING.md` only). Proposed commit message when approved: `docs: record Phase 05 TV show details verification and status`.
+
+### Phase 04 commits (on `main`)
 
 1. `bfbd033` — `feat(ui): add search loading lifecycle and submit feedback`
 2. `4947893` — `feat(ui): add neon glass skeleton loading cards`
 3. `1f4430c` — `feat(ui): improve search error feedback with retry`
+4. `fe4d36b` — `docs: document search loading and error handling verification`
 
-Phase **04.4** was a documentation-only regression and accessibility **review step** (no additional application commit). See [TESTING.md](TESTING.md).
+## Future Discover browsing (Top 10)
 
-### Phase 03 commits (`feature/tv-show-search`)
+Planned for a later phase (no implementation on the current branch):
 
-1. `f257f05` — `feat(ui): initialize semantic search form`
-2. `049f964` — `feat(search): handle TV show searches and state`
-3. `7edc661` — `feat(ui): improve inline search validation feedback`
-4. `3fc57fc` — `feat(ui): add collapsible watchlist panel`
-5. `bdb74fe` — `feat(ui): add TV show card DOM factory`
-6. `81bf653` — `feat(ui): style TV show result cards with neon glass layout`
-7. `74fb67f` — `feat(search): render TV show results in discovery grid`
-8. `8ccde3f` — `feat(ui): refine media sections and filter layout`
+- Replace placeholder **Featured** carousel with browse **Top 10 TV** and **Top 10 Movies** on arrival; search behavior unchanged.
+- **TV first** (TVMaze); movies when TMDB is integrated — no fake or empty movie slides.
+- Define ranking criteria before implementation so “Top 10” reflects real data.
+- Improve numbered carousel controls (`01` / `02` / `03`): dark glass, readable numbers, selected state, keyboard focus, narrow widths.
+- Reuse card rendering and design tokens; keep Featured-specific CSS/JS separate.
 
 ## Design direction
 
 - Deep surfaces, neon pink / magenta / violet accents, liquid glass panels
 - Typography: **Outfit** (headings), **Inter** (body)
 - Responsive breakpoints: primary at `48rem` and `75rem`
-- `prefers-reduced-motion` respected in CSS (including reduced card hover movement)
+- `prefers-reduced-motion` respected in CSS
 - Background art: `assets/images/bg.png` (do not replace without approval)
 
 ## Local development
 
-1. Clone the repository and check out `feature/search-states` (or `main` after Phase 04 merge).
+1. Clone the repository and check out `feature/tv-show-details` (or `main` for Discover-only through Phase 04).
 2. Serve the project root over HTTP (required for ES modules).
    - **Recommended:** [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer).
-3. Open the served URL. Use the search form on the dashboard — results appear under **TV Shows**; loading shows skeleton cards; failures show the error panel with **Try again**.
+3. Open the served URL. Search on Discover, then open a show card to view **`details.html`**.
 
 API-only console check (optional):
 

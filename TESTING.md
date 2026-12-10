@@ -2,7 +2,19 @@
 
 This document records manual and simulated verification for Cineverse. It does not certify WCAG compliance or full cross-browser parity.
 
-**Documentation baseline (Phase 04.5):** branch `feature/search-states`, application HEAD `1f4430c` (`feat(ui): improve search error feedback with retry`). Phase 04 adds three implementation commits on top of Phase 03 (merged to `main` via PR #3). TVMaze API as merged on `main` (Phase 02). Phase **04.4** was a regression and accessibility review step with **no application code changes**.
+**Documentation baseline (Phase 05.7):** branch `feature/tv-show-details`, application HEAD `69fd801` (`fix(details): improve episode visibility and season focus`). Six Phase 05 implementation commits on top of `main` (Phases 03–04 merged). Phase **05.7** is a regression review and documentation revision — **application code unchanged** in this step unless a functional defect is found (none found at documentation time). Phase **04.4** and **05.7** are review steps without feature commits.
+
+### Verification method labels (Phase 05+)
+
+| Label | Meaning |
+|-------|---------|
+| **Owner-confirmed** | Manual check signed off by the project owner (typically Safari / keyboard / VoiceOver) |
+| **Live API** | Real TVMaze requests over HTTP |
+| **Simulated** | Playwright / browser automation (not a full manual UX pass) |
+| **Mocked** | `fetch` route interception or scripted JSON (not live Safari offline) |
+| **Static review** | Source inspection without executing the scenario in a browser |
+| **Pending** | Documented expectation not executed or not completed |
+| **Not performed** | Out of scope for this documentation revision |
 
 ### Verification legend
 
@@ -211,7 +223,7 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 
 ### 3.5 Safari `SyntaxError` (unresolved)
 
-During early Phase 03 testing, a **Safari `SyntaxError` on reload** was reported while search still appeared to work. **Root cause has not been confirmed** (no reproducible stack tied to application source; external tooling such as Live Server reload timing or console paste was discussed but **not proven**). This document does **not** attribute the error to a specific external cause. **Pending:** reproduce with exact line/file from Safari console if it recurs. **Still open** after Phase 04.
+During early Phase 03 testing, a **Safari `SyntaxError` on reload** was reported while search still appeared to work. **Root cause has not been confirmed** (no reproducible stack tied to application source). This document does **not** attribute the error to a specific external cause. **Pending:** reproduce with exact line/file from Safari console if it recurs. **Still open** after Phase 04 and Phase 05.
 
 ---
 
@@ -347,50 +359,169 @@ Disabled `#tv-genre-select` / `#sort-select` and hidden `#movies` — **Verified
 
 ---
 
-## Part 5 — Roadmap and regression context
+## Part 5 — TV show details and episodes (Phase 05)
+
+Six implementation commits on `feature/tv-show-details` from `2c41166` through `69fd801`. See [README.md](README.md) for navigation and details architecture.
+
+### Test environment (Phase 05)
+
+| Item | Detail |
+|------|--------|
+| Branch | `feature/tv-show-details` |
+| HEAD | `69fd801` |
+| Server | Local HTTP (`python3 -m http.server` on `127.0.0.1:8766` and/or Live Server) |
+| Phase 05.7 automation | Playwright (`/tmp/cineverse-057-regression.mjs`) where noted below |
+
+### 5.1 — Project owner manual checks (recorded separately)
+
+These were **not** re-run as part of Phase 05.7 automation. They remain the authoritative Safari / keyboard / VoiceOver evidence.
+
+#### Phase 05.1 — Discover navigation and restoration (**Owner-confirmed**, Safari, 15/15)
+
+Includes same-tab and cross-tab search restoration, **native browser Back** (separate from the **Back to Discover** link), and back-forward cache behavior where applicable. See Phase 05.1 commit review in project history.
+
+#### Phase 05.4 — Details VoiceOver smoke (**Owner-confirmed**)
+
+VoiceOver pass on the details page after episodes were wired (headings and episode region).
+
+#### Phase 05.5 — Layout and assistive tech (**Owner-confirmed**, Safari)
+
+Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinematic glass styling.
+
+#### Phase 05.6 — Season focus, VoiceOver, Back (**Owner-confirmed**, Safari)
+
+- Narrow Safari: season navigation and **visible keyboard focus** on season buttons.
+- VoiceOver: **Episodes** heading and **selected season** state.
+- **Back to Discover** restores Discover search field and results (same-tab flow).
+
+**Formal WCAG contrast measurement on details glass surfaces:** **Pending** (not performed).
+
+### 5.2 — Show ID and URL precedence (Phase 05.7 regression)
+
+| Scenario | Method | Result |
+|----------|--------|--------|
+| Invalid URL `?id=bad` with valid `localStorage` show id `6` | **Simulated** | **Verified** — page error; `#show-details` hidden; **0** TVMaze requests |
+| Absent URL `id`, valid stored id `6` | **Simulated** + **Live API** | **Verified** — loads **The 100**; **2** TVMaze requests measured (show + episodes) |
+| Absent URL `id`, no stored id | **Simulated** | **Verified** — page error; **0** TVMaze requests |
+| URL `id=42264` with stored id `6` | **Simulated** + **Live API** | **Verified** — explicit URL wins (title **36 dagar på gatan**, not The 100) |
+| `resolveDetailsShowId()` contract (`id` param blocks storage fallback when invalid) | **Static review** | **Verified** — `scripts/storage.js` |
+
+### 5.3 — Back to Discover, restoration, and native Back
+
+| Scenario | Method | Result |
+|----------|--------|--------|
+| **Back to Discover** same tab with `query=The%20100` | **Simulated** | **Verified** — `sessionStorage` query **The 100** before `pageshow` consumes restore flag; Discover shows **6** cards after return (live API count for that query) |
+| **Back to Discover** from details opened in a **new tab** (modified click from Discover) | **Simulated** | **Verified** — new tab session receives query **The 100** in `sessionStorage` after Back (per-tab `sessionStorage`) |
+| **Native browser Back** (Safari) | **Owner-confirmed** (05.1) | **Verified** by owner — not duplicated in 05.7 automation |
+| Cached UI vs new search on Discover return | **Simulated** + **Static review** | **Partially verified** — `handleDiscoverPageShow` skips `executeSearch` when in-memory/UI already match; **Simulated** return after `girls` search → details → Back measured **2** search API calls total (**1** on initial search, **1** additional after return — restoration issued a new search when grid state did not match). Request counts **only where measured** |
+| bfcache / `pageshow` without new search when grid matches | **Owner-confirmed** (05.1) + **Static review** | **Verified** by owner and by `discoverUiMatchesCompletedSearch` / `memoryMatchesCompletedSearch` logic |
+
+### 5.4 — Show metadata (independent state)
+
+| Scenario | Method | Result |
+|----------|--------|--------|
+| The 100 (`id=6`) live metadata | **Live API** + **Simulated** | **Verified** — title, poster, genres, summary text; rating **7.7** with `show-details__rating--has-value` at test time (**live API data — may change**) |
+| Summary measure (`max-width` ~65ch) | **Simulated** | **Verified** — computed `max-width` **656px** on `#show-summary` |
+| Invalid show id `99999999` | **Live API** + **Simulated** | **Verified** — show error visible; `#episodes-section` **hidden**; **1** TVMaze request (show only) |
+| Show slow / in-flight | **Mocked** delay on `shows/6` | **Verified** — `#episodes-section` **hidden** while show loading; visible after success |
+| Swedish fallbacks on show fields | **Mocked** show `id=88` | **Verified** — **Ingen bild**, **Ingen genre**, **Inget betyg**, **Ingen sammanfattning**, **Ingen status**, **Inget språk** |
+| Rating **0** on details | **Mocked** show `id=77` | **Verified** — displays **0** with `--has-value`, not **Inget betyg** |
+| Rating **0** on Discover cards | **Static review** (+ Phase 03 simulated) | **Verified** — `Number.isFinite` in `scripts/ui.js` (unchanged) |
+
+### 5.5 — Episodes (independent loading, error, empty)
+
+| Scenario | Method | Result |
+|----------|--------|--------|
+| Episode list hidden until show succeeds | **Simulated** | **Verified** (05.6 behavior) |
+| The 100 — season buttons | **Live API** + **Simulated** | **Verified** — **7** season buttons |
+| First episode label Season 1 (default selection) | **Static review** + **Live API** | **Verified** — default selected season is first key; live label **S1E1 Pilot** expected when Season 1 is pressed (automation read list **after** Season 2 click in one run — not used as default-season evidence) |
+| Season switch — extra API calls | **Simulated** + **Live API** | **Verified** — **0** additional TVMaze requests after switching to Season 2 (count **2** before and after click) |
+| Empty episode array `[]` | **Mocked** | **Verified** — empty message; show title still **The 100** |
+| Episode HTTP 500 | **Mocked** | **Verified** — episode error visible; loading hidden; show summary remains |
+| Episode label fallbacks | **Mocked** | **Verified** — **Ingen säsong Inget avsnittsnummer Inget episodnamn** |
+| `aria-pressed` / `aria-controls="episode-list"` | **Static review** | **Verified** — `scripts/episodes.js`, `details.html` (05.6) |
+
+### 5.6 — Layout, keyboard, accessibility (details)
+
+| Check | Method | Result |
+|-------|--------|--------|
+| Narrow / wide details layout (The 100) | **Owner-confirmed** (05.5) | **Verified** by owner |
+| Season button keyboard focus (narrow) | **Owner-confirmed** (05.6) | **Verified** by owner |
+| VoiceOver: Episodes heading + selected season | **Owner-confirmed** (05.6) | **Verified** by owner |
+| Details glass text contrast | **Pending** | Formal measurement **not performed** |
+| 200% zoom on details page | **Not performed** in 05.7 | **Pending** |
+
+### 5.7 — Discover regression spot-check (Phase 05.7)
+
+| Check | Method | Result |
+|-------|--------|--------|
+| Result cards remain semantic `<a class="show-card">` with `details.html?…` href | **Simulated** | **Verified** |
+| Full six-state search lifecycle re-run | **Static review** | Phase 04 behavior unchanged in source; **not** re-executed end-to-end in 05.7 |
+
+### 5.8 — Static checks (Phase 05.7 documentation revision)
+
+| Check | Result |
+|-------|--------|
+| `node --check scripts/main.js` | Pass |
+| `node --check scripts/ui.js` | Pass |
+| `node --check scripts/details.js` | Pass |
+| `node --check scripts/episodes.js` | Pass |
+| `node --check scripts/api/tvmaze.js` | Pass |
+| `git diff --check` (after doc edit) | Pass at edit time |
+| Credentials in tracked application files | Only `YOUR_TMDB_API_KEY_HERE` in `scripts/config.example.js` |
+| Phase 05.7 scope | Only `README.md` and `TESTING.md` modified |
+
+---
+
+## Part 6 — Roadmap and regression context
 
 | Phase | Scope | Testing status |
 |-------|--------|----------------|
 | **01** | Design foundation | Owner responsive sign-off (Safari) |
 | **02** | TVMaze API | Verified (Node, mocks, Safari import) |
 | **03** | Search UI, cards, rendering, media layout | **Implemented** — §3; partial owner pass **pending** |
-| **04** | Loading, skeleton, error + retry, regression review | **Implemented** — §4; Phase 04.4 review complete |
-| **05+** | Sort/filter logic, watchlist data, `localStorage`, `details.html`, TMDB extension | **Not started** |
+| **04** | Loading, skeleton, error + retry, regression review | **Implemented** — §4; merged to `main` |
+| **05** | Details page, episodes, glass, 05.7 regression docs | **Implemented** on `feature/tv-show-details` — §5 |
+| **06+** | Sort/filter logic, watchlist `localStorage`, TMDB, Featured / Top 10 data | **Not started** |
 | **09** (future) | Optional filter to hide titles without posters (client-side, off by default; keep **Ingen bild**) | **Not implemented** |
+
+**Future Discover (documented only):** Featured → Top 10 TV + Top 10 Movies with real data; TV first; ranking criteria before build; improved numbered carousel controls — see [README.md](README.md).
 
 ---
 
-## Part 6 — Examination coverage (honest status)
+## Part 7 — Examination coverage (honest status)
 
 | Requirement | Status |
 |-------------|--------|
-| TVMaze `searchShows` / `getShowById` / `getEpisodes` (API) | **Implemented and verified** (Phase 02) |
-| TVMaze search **in the running UI** | **Implemented** (Phase 03) |
+| TVMaze `searchShows` / `getShowById` / `getEpisodes` (API) | **Implemented** and verified (Phase 02) |
+| TVMaze search **in the running UI** | **Implemented** (Phase 03–04, `main`) |
+| Show **details** in UI (`details.html`, metadata, summary) | **Implemented** (Phase 05 on `feature/tv-show-details`) |
+| **Episodes** in UI (season navigation, list states) | **Implemented** (Phase 05, same branch) |
 | Footer **Data från TVmaze** | **Implemented** |
 | Swedish fallbacks on TV cards | **Implemented** |
-| Show **details** page / episodes in UI | **Not implemented** |
+| Swedish fallbacks on details / episodes | **Implemented** |
 | Semantic `<form>` + `preventDefault` | **Implemented** |
-| Loading UI wired to search | **Functionally implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
-| API error surfaced in UI + explicit retry | **Functionally implemented** (Phase 04) — glass error panel, **Try again** |
-| VG: sort and genre filter | **Partially implemented** — dropdown markup only (**disabled**) |
-| VG: watchlist persistence | **Not implemented** |
-| VG: `localStorage` | **Not implemented** |
-| VG: `details.html` | **Not implemented** |
-| TMDB / movies (**approved extension**) | **Not implemented** |
-| Genre UX: examination expects dropdown | **Addressed in markup** (`#tv-genre-select`); logic **not implemented** |
+| Loading UI wired to search | **Implemented** (Phase 04) |
+| API error surfaced in UI + explicit retry | **Implemented** (Phase 04) |
+| VG: sort and genre filter | **Partial** — dropdown markup only (**disabled**) |
+| VG: watchlist persistence | **Remaining** |
+| VG: `localStorage` (watchlist) | **Remaining** |
+| VG: `details.html` | **Implemented** — metadata and episodes on `feature/tv-show-details` |
+| Genre UX: examination expects dropdown | **Partial** — markup only; logic **remaining** |
 
-**G** and **VG** requirements are **not** all complete. This table must not be read as an examination sign-off.
+TMDB / movies, unified search, and Featured / Top 10 browsing are **approved extension or roadmap scope** — they are **not** listed as missing G or VG examination requirements in this table. See Part 6 and [README.md](README.md).
+
+**G** and **VG** overall completion remain **open** (watchlist, sort/filter, and related VG items). This table must not be read as an examination sign-off.
 
 ---
 
 ## Known limitations (current)
 
 - Sort and genre **dropdowns are disabled**; results follow TVMaze search order only.
-- Watchlist has **no** saved titles, `localStorage`, or add/remove from cards.
-- Carousel remains placeholder (no TMDB).
-- `details.html` and episode lists are not linked from cards.
+- Watchlist has **no** saved titles, add/remove, or watchlist-specific `localStorage`.
+- Carousel remains placeholder — **Top 10 TV / Movies** browsing is roadmap only (see README).
 - `#movies` section exists in DOM but is **hidden**.
-- `getShowById` / `getEpisodes` are not used by `index.html` UI.
+- Phase 05 details are on **`feature/tv-show-details`** — not merged to `main` at Phase 05.7 documentation time.
 - Phase 09 optional “hide titles without poster” filter is **not** implemented (must stay off by default when added; **Ingen bild** remains for visible rows).
 
 ---
@@ -398,12 +529,12 @@ Disabled `#tv-genre-select` / `#sort-select` and hidden `#movies` — **Verified
 ## Tests not yet performed
 
 - Full owner manual regression on Safari with **Phase 04** build (extends §3.4).
-- **Screen reader** walkthrough — loading status, errors, retry, results, empty states (Phase 04).
-- **Keyboard** — tab order to **Try again**, Enter retry, focus during loading (Phase 04).
-- **200% zoom** reflow without horizontal scroll (Phase 04 error/skeleton/result layouts).
-- **Text contrast** — error panel and skeleton text on neon glass background.
+- **Screen reader** walkthrough on Discover — loading, errors, retry (Phase 04 **pending**).
+- **Keyboard** — Discover **Try again**, loading focus (Phase 04 **pending**).
+- **200% zoom** reflow (Discover and details).
+- **Text contrast** — search error, skeleton, and **details** glass panels (**pending** formal measurement).
 - Safari offline pass for UI search in browser (API layer offline mock is verified in Node / simulated CDP).
-- Cross-browser manual testing.
+- Cross-browser manual testing (Chrome / Firefox smoke **not performed** in 05.7).
 - Mobile device testing (iOS/Android).
 - Automated Lighthouse / HTML validator.
 - Full WCAG 2.2 AA audit.
@@ -413,17 +544,15 @@ Disabled `#tv-genre-select` / `#sort-select` and hidden `#movies` — **Verified
 
 ## Static verification (repository)
 
-At Phase 04.5 documentation revision (documentation files only in this step):
+At Phase 05.7 documentation revision:
 
 | Check | Result |
 |-------|--------|
-| `node --check scripts/main.js` | Pass |
-| `node --check scripts/ui.js` | Pass |
-| `node --check scripts/api/tvmaze.js` | Pass |
+| `node --check` on `main.js`, `ui.js`, `details.js`, `episodes.js`, `tvmaze.js` | Pass |
 | `git diff --check` | Pass at documentation edit time |
 | `scripts/config.js` | Gitignored; not tracked |
 | Credentials in tracked files | Only `YOUR_TMDB_API_KEY_HERE` in `config.example.js` |
-| `index.html` | Loads `scripts/main.js`; no inline secrets |
+| `index.html` / `details.html` | Load module scripts; no inline secrets |
 
 ---
 
@@ -436,5 +565,7 @@ At Phase 04.5 documentation revision (documentation files only in this step):
 | Phase 03 search UI (code + simulated tests) | Implemented; owner Safari pass partially **pending** |
 | Phase 04 loading, skeleton, error, retry | **Implemented** — Part 4; 04.3 visual checklist **9/9 owner-confirmed**; SR/contrast/zoom **pending** |
 | Phase 04.4 regression review | **Complete** (no code commit) |
+| Phase 05 TV details + episodes | **Implemented** — Part 5; 05.1 / 05.4–05.6 **owner-confirmed** items recorded; 05.7 **simulated** regression **Verified** where listed |
+| Phase 05.7 regression review | **Complete** (documentation only in this step) |
 | Full examination (**G** / **VG** overall) | **Not complete** |
 | Accessibility compliance | **Not fully verified** |
