@@ -129,7 +129,14 @@ function getShowDetailsElements() {
     premiere: document.getElementById("show-premiere"),
     status: document.getElementById("show-status"),
     language: document.getElementById("show-language"),
+    episodesSection: document.getElementById("episodes-section"),
   };
+}
+
+function setEpisodesSectionVisible(visible, elements) {
+  if (elements.episodesSection) {
+    elements.episodesSection.hidden = !visible;
+  }
 }
 
 function setShowLoading(loading, elements) {
@@ -244,6 +251,7 @@ async function loadShowDetails(showId, elements) {
   try {
     const show = await getShowById(showId);
     renderShowDetail(show, elements);
+    setEpisodesSectionVisible(true, elements);
     void loadEpisodes(showId);
   } catch (error) {
     console.error("Cineverse show details failed:", error);

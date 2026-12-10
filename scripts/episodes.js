@@ -236,6 +236,7 @@ function renderSeasonNav(elements, seasonKeys) {
     button.className = "season-nav__button";
     button.dataset.seasonKey = seasonKey;
     button.textContent = seasonKeyToButtonLabel(seasonKey);
+    button.setAttribute("aria-controls", "episode-list");
 
     const isSelected = seasonKey === selectedSeasonKey;
     button.setAttribute("aria-pressed", isSelected ? "true" : "false");
