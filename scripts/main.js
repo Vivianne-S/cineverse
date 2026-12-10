@@ -23,10 +23,96 @@ const SEARCH_SKELETON_COUNT = 6;
 const API_ERROR_DESCRIPTION =
   "We could not load TV shows right now. Please check your connection and try again.";
 
+const GENRE_FILTER_BY_VALUE = {
+  comedy: "Comedy",
+  drama: "Drama",
+  crime: "Crime",
+  action: "Action",
+  "science-fiction": "Science-Fiction",
+};
+
 let searchResults = [];
+let hasCompletedSearch = false;
 let isSearchInProgress = false;
 let lastFailedSearchQuery = null;
 let lastSuccessfulSearchQuery = null;
+
+function getSelectedGenreValue() {
+  const genreSelect = document.getElementById("tv-genre-select");
+  return genreSelect?.value ?? "all";
+}
+
+function getSelectedSortValue() {
+  const sortSelect = document.getElementById("sort-select");
+  return sortSelect?.value ?? "name-asc";
+}
+
+function filterShowsByGenre(shows, genreValue) {
+  if (genreValue === "all") {
+    return shows;
+  }
+
+  const genreLabel = GENRE_FILTER_BY_VALUE[genreValue];
+  if (!genreLabel) {
+    return shows;
+  }
+
+  return shows.filter(
+    (show) => Array.isArray(show.genres) && show.genres.includes(genreLabel),
+  );
+}
+
+function compareShowsByRatingDescending(showA, showB) {
+  const aHasRating = Number.isFinite(showA.rating);
+  const bHasRating = Number.isFinite(showB.rating);
+
+  if (aHasRating && bHasRating) {
+    return showB.rating - showA.rating;
+  }
+
+  if (aHasRating) {
+    return -1;
+  }
+
+  if (bHasRating) {
+    return 1;
+  }
+
+  return 0;
+}
+
+function sortShowsCopy(shows, sortValue) {
+  const copy = [...shows];
+
+  if (sortValue === "rating-desc") {
+    copy.sort(compareShowsByRatingDescending);
+    return copy;
+  }
+
+  copy.sort((showA, showB) => {
+    const nameA = typeof showA.name === "string" ? showA.name.trim() : "";
+    const nameB = typeof showB.name === "string" ? showB.name.trim() : "";
+    return nameA.localeCompare(nameB, "sv");
+  });
+
+  return copy;
+}
+
+function buildDisplayedShows() {
+  const filtered = filterShowsByGenre(searchResults, getSelectedGenreValue());
+  return sortShowsCopy(filtered, getSelectedSortValue());
+}
+
+function renderDisplayedResults(context) {
+  const query =
+    typeof lastSuccessfulSearchQuery === "string" ? lastSuccessfulSearchQuery : "";
+
+  renderResults(buildDisplayedShows(), context.resultsGrid, context.resultsEmpty, {
+    hasSearched: hasCompletedSearch,
+    discoverSearchQuery: query,
+    onCardStorageFailure: showCardNavigationError,
+  });
+}
 
 function showValidationError(searchInput, message) {
   const validationBox = document.getElementById(VALIDATION_ERROR_ID);
@@ -223,6 +309,7 @@ async function executeSearch(query, context) {
   hideSearchApiError();
   hideCardNavigationError();
   searchResults = [];
+  hasCompletedSearch = false;
   lastSuccessfulSearchQuery = null;
   clearResultsGrid(context.resultsGrid);
   context.searchInput.value = trimmedQuery;
@@ -234,11 +321,8 @@ async function executeSearch(query, context) {
     searchResults = results;
     lastFailedSearchQuery = null;
     lastSuccessfulSearchQuery = trimmedQuery;
-    renderResults(searchResults, context.resultsGrid, context.resultsEmpty, {
-      hasSearched: true,
-      discoverSearchQuery: trimmedQuery,
-      onCardStorageFailure: showCardNavigationError,
-    });
+    hasCompletedSearch = true;
+    renderDisplayedResults(context);
     saveDiscoverSearchQuery(trimmedQuery);
   } catch (error) {
     console.error("Cineverse search failed:", error);
@@ -271,6 +355,8 @@ async function handleSearchSubmit(event) {
     hideSearchApiError();
     hideCardNavigationError();
     lastSuccessfulSearchQuery = null;
+    hasCompletedSearch = false;
+    searchResults = [];
     showValidationError(context.searchInput, EMPTY_SEARCH_MESSAGE);
     renderResults([], context.resultsGrid, context.resultsEmpty, { hasSearched: false });
     return;
@@ -423,14 +509,19 @@ function discoverUiMatchesCompletedSearch(context, query) {
     const cards = context.resultsGrid.querySelectorAll(
       ".show-card:not(.show-card--skeleton)",
     );
-    return cards.length === searchResults.length;
+    const displayedCount = buildDisplayedShows().length;
+    return cards.length === displayedCount;
   }
 
-  if (context.resultsEmpty.hidden) {
-    return false;
+  if (searchResults.length === 0) {
+    if (context.resultsEmpty.hidden) {
+      return false;
+    }
+
+    return context.resultsEmpty.classList.contains("results-empty--no-results");
   }
 
-  return context.resultsEmpty.classList.contains("results-empty--no-results");
+  return false;
 }
 
 async function handleDiscoverPageShow(searchForm) {
@@ -457,11 +548,8 @@ async function handleDiscoverPageShow(searchForm) {
   }
 
   if (memoryMatchesCompletedSearch(context, query)) {
-    renderResults(searchResults, context.resultsGrid, context.resultsEmpty, {
-      hasSearched: true,
-      discoverSearchQuery: query,
-      onCardStorageFailure: showCardNavigationError,
-    });
+    hasCompletedSearch = true;
+    renderDisplayedResults(context);
     clearDiscoverRestorePending();
     return;
   }
@@ -477,6 +565,31 @@ function initDiscoverPageLifecycle(searchForm) {
   window.addEventListener("pageshow", () => {
     void handleDiscoverPageShow(searchForm);
   });
+}
+
+function initResultsControls(searchForm) {
+  const genreSelect = document.getElementById("tv-genre-select");
+  const sortSelect = document.getElementById("sort-select");
+
+  if (!genreSelect || !sortSelect) {
+    return;
+  }
+
+  const handleControlChange = () => {
+    if (isSearchInProgress || !hasCompletedSearch) {
+      return;
+    }
+
+    const context = getSearchContext(searchForm);
+    if (!context) {
+      return;
+    }
+
+    renderDisplayedResults(context);
+  };
+
+  genreSelect.addEventListener("change", handleControlChange);
+  sortSelect.addEventListener("change", handleControlChange);
 }
 
 function init() {
@@ -500,6 +613,7 @@ function init() {
   }
 
   initWatchlistPanel();
+  initResultsControls(searchForm);
   initDiscoverPageLifecycle(searchForm);
 }
 
