@@ -53,6 +53,15 @@ function removeResultCards(resultsGrid) {
   });
 }
 
+export function clearResultsGrid(resultsGrid) {
+  if (!resultsGrid) {
+    return;
+  }
+
+  removeSkeletonCards(resultsGrid);
+  removeResultCards(resultsGrid);
+}
+
 export function removeSkeletonCards(resultsGrid) {
   if (!resultsGrid) {
     return;

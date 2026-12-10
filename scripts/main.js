@@ -7,6 +7,7 @@ import {
   saveDiscoverSearchQuery,
 } from "./storage.js";
 import {
+  clearResultsGrid,
   renderResults,
   renderSkeletonResults,
   removeSkeletonCards,
@@ -119,15 +120,7 @@ function hideSearchApiError() {
   errorBox.hidden = true;
 }
 
-function removeDynamicResultCards(resultsGrid) {
-  removeSkeletonCards(resultsGrid);
-  const cards = resultsGrid.querySelectorAll(".show-card:not(.show-card--skeleton)");
-  cards.forEach((card) => {
-    card.remove();
-  });
-}
-
-function setSearchLoading(loading, elements) {
+function setSearchLoading(loading, context) {
   const {
     submitButton,
     resultsGrid,
@@ -135,7 +128,7 @@ function setSearchLoading(loading, elements) {
     loadingMessageText,
     resultsEmpty,
     retryButton,
-  } = elements;
+  } = context;
 
   if (
     !submitButton ||
@@ -225,25 +218,16 @@ async function executeSearch(query, context) {
     return;
   }
 
-  const searchUi = {
-    submitButton: context.submitButton,
-    resultsGrid: context.resultsGrid,
-    loadingMessage: context.loadingMessage,
-    loadingMessageText: context.loadingMessageText,
-    resultsEmpty: context.resultsEmpty,
-    retryButton: context.retryButton,
-  };
-
   moveFocusFromRetry(context.retryButton, context.searchInput);
   hideValidationError(context.searchInput);
   hideSearchApiError();
   hideCardNavigationError();
   searchResults = [];
   lastSuccessfulSearchQuery = null;
-  removeDynamicResultCards(context.resultsGrid);
+  clearResultsGrid(context.resultsGrid);
   context.searchInput.value = trimmedQuery;
 
-  setSearchLoading(true, searchUi);
+  setSearchLoading(true, context);
 
   try {
     const results = await searchShows(trimmedQuery);
@@ -260,9 +244,9 @@ async function executeSearch(query, context) {
     console.error("Cineverse search failed:", error);
     lastFailedSearchQuery = trimmedQuery;
     showSearchApiError(trimmedQuery, context.resultsEmpty);
-    removeDynamicResultCards(context.resultsGrid);
+    clearResultsGrid(context.resultsGrid);
   } finally {
-    setSearchLoading(false, searchUi);
+    setSearchLoading(false, context);
   }
 }
 
