@@ -5,13 +5,14 @@ import {
   readSearchMediaMode,
   readSearchQuery,
 } from "../storage.js";
-import { getActiveSearchContext } from "./searchContext.js";
+import { getSearchContext } from "./searchContext.js";
 import { isSearchApiErrorVisible } from "./searchErrors.js";
-import { loadGenreFilterOptionsAndRefreshBrowse } from "./browseFilters.js";
+import { loadGenreFilterOptionsAndRefreshBrowse } from "./genreFilterOptions.js";
 import { mediaModeState, syncMediaModeUi, getMediaMode } from "./mediaMode.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { executeSearch, renderDisplayedResults } from "./search.js";
-import { buildDisplayedShows, searchState } from "./searchState.js";
+import { buildDisplayedShows } from "./resultControls.js";
+import { searchState } from "./searchState.js";
 
 function memoryMatchesCompletedSearch(context, query) {
   if (searchState.isSearchInProgress) {
@@ -92,7 +93,7 @@ async function handleSearchPageShow(searchForm) {
     preserveSelection: false,
   });
 
-  const context = getActiveSearchContext(searchForm);
+  const context = getSearchContext(searchForm);
   if (!context) {
     return;
   }

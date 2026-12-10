@@ -34,14 +34,12 @@ cineverse/
 ├── assets/images/bg.png    # Fixed background artwork
 ├── scripts/
 │   ├── main.js             # Discover entry — wires form, retry, watchlist, restore lifecycle
-│   ├── render.js           # Barrel: Discover search result cards, grid, skeletons
 │   ├── render/             # Shared Discover render helpers (showCard, resultsGrid, …)
 │   ├── search/           # Search, browse rails, TV/Movies mode, errors, restore, …
 │   ├── watchlist.js        # Watchlist list + details-page add/remove
 │   ├── watchlistPanel.js   # Watchlist drawer open/close
 │   ├── details.js          # Details page entry
 │   ├── details/            # Show metadata view, summary text, back navigation, load flow
-│   ├── episodes.js         # Barrel: exports loadEpisodes()
 │   ├── episodes/           # Grouping, season nav, episode list states
 │   ├── storage.js          # Barrel: show ID + Discover session storage + detail links
 │   ├── storage/            # localStorage vs sessionStorage helpers
@@ -66,7 +64,7 @@ Three layers keep responsibilities separate (examination-friendly):
 User submit or Try again → scripts/search/search.js executeSearch()
                         → scripts/api/tvmaze.js (fetch, normalize)
                         → scripts/search/searchState.js (searchState.searchResults)
-                        → scripts/render.js → renderResults() / skeleton / createShowCard()
+                        → scripts/render/ → renderResults() / skeleton / createShowCard()
                         → #results-grid DOM
 ```
 
@@ -74,15 +72,15 @@ User submit or Try again → scripts/search/search.js executeSearch()
 |--------|----------------|
 | **`scripts/main.js`** | Entry only — attaches listeners; watchlist, browse rails, media mode/back nav, restore lifecycle |
 | **`scripts/search/search.js`** | `executeSearch()`, submit/retry handlers, `setSearchLoading()`, result render orchestration |
-| **`scripts/search/searchState.js`** | `searchState`, client-side filter/sort (`buildDisplayedShows`) |
+| **`scripts/search/searchState.js`** | `searchState` and result state reset |
+| **`scripts/search/resultControls.js`** | Client-side filter/sort and dropdown listeners |
 | **`scripts/search/searchErrors.js`** | Inline validation + API + card navigation error UI |
 | **`scripts/search/restoreSearch.js`** | `pageshow` search restoration via `scripts/storage.js` |
-| **`scripts/search/browseShows.js`** | TV browse rows (All / Top rated / Latest) via `getShowsPage()` |
-| **`scripts/search/browseMovies.js`** | Movie browse rows (TMDB; extension) |
+| **`scripts/search/browse.js`** | TV and movie browse rows, shared row setup and Load more |
 | **`scripts/search/mediaMode.js`** | TV Shows vs Movies panels, copy, and nav state |
 | **`scripts/search/browseVisibility.js`** | `syncBrowseVisibility()` — browse vs search results, TV vs Movies sections |
 | **`scripts/search/backToBrowse.js`** | Clear search, restore browse, header **Back to Discover** |
-| **`scripts/render/`** + **`scripts/render.js`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
+| **`scripts/render/`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
 | **`scripts/details/renderShow.js`** | `renderShowDetail()` — poster, metadata, summary text into `#show-details` |
 | **`scripts/episodes/render.js`** | Season nav buttons + episode list DOM |
 | **`scripts/api/tvmaze.js`** | No DOM; `searchShows`, `getShowById`, `getEpisodes` with shared error handling |
@@ -135,7 +133,7 @@ Only one primary results-area presentation should dominate at a time (loading us
 details.html → scripts/details.js
             → resolveDetailsShowId() (scripts/storage.js)
             → getShowById() → renderShowDetail() (textContent + HTML→plain summary)
-            → on success: #episodes-section visible → scripts/episodes.js loadEpisodes()
+            → on success: #episodes-section visible → scripts/episodes/loadEpisodes.js
             → getEpisodes() → season buttons + episode list (cached per session)
 ```
 
@@ -154,7 +152,7 @@ details.html → scripts/details.js
 
 - Section heading: **TV Shows** with a TV icon (`#tv-shows-heading`, `#results`).
 - **Genre:** `<select id="tv-genre-select">` — shared control for the active tab; options are built from sampled browse titles (TV via TVMaze pages, movies via TMDB browse). Filters search results and browse rows (with extra TMDB pages loaded when a genre needs more matches).
-- **Sort:** `<select id="sort-select">` — **Name (A–Z)** or **Name (Z–A)** (`localeCompare`, `"en"`); applied to search results and the **All TV shows** / **All movies** browse rows. **Top rated** / **Latest** keep their own ordering.
+- **Sort:** `<select id="sort-select">` — **Name (A–Ö)** (`localeCompare`, `"sv"`) or **Högsta betyg först**; applied to search results and the **All TV shows** / **All movies** browse rows. **Top rated** / **Latest** keep their own ordering.
 - Changing genre or sort does **not** re-run search API calls; `initResultsControls` re-renders cached search results and refreshes browse from filters.
 
 ## Watchlist panel
@@ -176,9 +174,9 @@ File: `scripts/api/tvmaze.js`. Base URL: `https://api.tvmaze.com`. Uses `fetch` 
 ### `getShowById(id)` / `getEpisodes(showId)`
 
 - **Returns:** normalized show detail (including optional `summary` HTML string) and episode rows (`season`, `number`, `name`, etc.).
-- Used from **`scripts/details.js`** and **`scripts/episodes.js`** on the details page.
+- Used from **`scripts/details/loadShow.js`** and **`scripts/episodes/loadEpisodes.js`** on the details page.
 
-Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes.js`** (UI responsibility).
+Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes/episodeGrouping.js`** (UI responsibility).
 
 ## Technology stack
 
@@ -200,7 +198,7 @@ Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes
 | **G — Missing-data fallbacks** | **Implemented** (English copy) on TV cards and details / episode labels |
 | **G — Loading feedback during search** | **Implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
 | **G — API / network error feedback + recovery** | **Implemented** (Phase 04) — error panel and **Try again** |
-| **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`search/searchState.js`) |
+| **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`search/resultControls.js`) |
 | **VG — Watchlist** | **Implemented** — panel + add/remove + list rendering |
 | **VG — `localStorage` (watchlist)** | **Implemented** — `watchlistStorage.js` |
 | **VG — `details.html`** | **Implemented** — `details.html` with metadata and episodes (`feature/tv-show-details`) |

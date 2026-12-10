@@ -4,12 +4,11 @@ import {
   hideCardNavigationError,
   hideValidationError,
 } from "./search/searchErrors.js";
-import { initBrowseCollections } from "./search/browseShows.js";
-import { initBrowseMovies } from "./search/browseMovies.js";
+import { initBrowseCollections, initBrowseMovies } from "./search/browse.js";
 import { initSearchBackNavigation } from "./search/backToBrowse.js";
 import { getMediaMode, initMediaModeNavigation } from "./search/mediaMode.js";
-import { initResultsControls } from "./search/filterSort.js";
-import { loadGenreFilterOptionsAndRefreshBrowse } from "./search/browseFilters.js";
+import { initResultsControls } from "./search/resultControls.js";
+import { loadGenreFilterOptionsAndRefreshBrowse } from "./search/genreFilterOptions.js";
 import { initWatchlistPanel } from "./watchlistPanel.js";
 import { initWatchlistList } from "./watchlist.js";
 

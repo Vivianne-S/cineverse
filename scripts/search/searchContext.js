@@ -1,13 +1,14 @@
 import { getMediaMode } from "./mediaMode.js";
 
-export function getSearchContext(searchForm) {
+export function getSearchContext(searchForm, mode = getMediaMode()) {
+  const prefix = mode === "movies" ? "movies-" : "";
   const searchInput = document.getElementById("search-query");
   const submitButton = searchForm?.querySelector(".search-form__submit");
-  const resultsGrid = document.getElementById("results-grid");
-  const resultsEmpty = document.getElementById("results-empty");
-  const loadingMessage = document.getElementById("loading-message");
-  const loadingMessageText = document.getElementById("loading-message-text");
-  const retryButton = document.getElementById("error-retry-button");
+  const resultsGrid = document.getElementById(`${prefix}results-grid`);
+  const resultsEmpty = document.getElementById(`${prefix}results-empty`);
+  const loadingMessage = document.getElementById(`${prefix}loading-message`);
+  const loadingMessageText = document.getElementById(`${prefix}loading-message-text`);
+  const retryButton = document.getElementById(`${prefix}error-retry-button`);
 
   if (
     !searchForm ||
@@ -30,10 +31,16 @@ export function getSearchContext(searchForm) {
     loadingMessage,
     loadingMessageText,
     retryButton,
+    ...(prefix && {
+      errorBoxId: "movies-error-message",
+      errorTextId: "movies-error-message-text",
+      errorQueryId: "movies-error-message-query",
+      errorHeadingId: "movies-error-message-heading",
+    }),
   };
 }
 
-function moveFocusFromRetry(retryButton, searchInput) {
+export function moveFocusFromRetry(retryButton, searchInput) {
   if (!retryButton || !searchInput) {
     return;
   }
@@ -42,48 +49,3 @@ function moveFocusFromRetry(retryButton, searchInput) {
     searchInput.focus();
   }
 }
-
-export function getMovieSearchContext(searchForm) {
-  const searchInput = document.getElementById("search-query");
-  const submitButton = searchForm?.querySelector(".search-form__submit");
-  const resultsGrid = document.getElementById("movies-results-grid");
-  const resultsEmpty = document.getElementById("movies-results-empty");
-  const loadingMessage = document.getElementById("movies-loading-message");
-  const loadingMessageText = document.getElementById("movies-loading-message-text");
-  const retryButton = document.getElementById("movies-error-retry-button");
-
-  if (
-    !searchForm ||
-    !searchInput ||
-    !submitButton ||
-    !resultsGrid ||
-    !resultsEmpty ||
-    !loadingMessage ||
-    !loadingMessageText
-  ) {
-    return null;
-  }
-
-  return {
-    searchForm,
-    searchInput,
-    submitButton,
-    resultsGrid,
-    resultsEmpty,
-    loadingMessage,
-    loadingMessageText,
-    retryButton,
-    errorBoxId: "movies-error-message",
-    errorTextId: "movies-error-message-text",
-    errorQueryId: "movies-error-message-query",
-    errorHeadingId: "movies-error-message-heading",
-  };
-}
-
-export function getActiveSearchContext(searchForm) {
-  return getMediaMode() === "movies"
-    ? getMovieSearchContext(searchForm)
-    : getSearchContext(searchForm);
-}
-
-export { moveFocusFromRetry };

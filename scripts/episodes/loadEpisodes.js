@@ -1,7 +1,5 @@
 import { getEpisodes } from "../api/tvmaze.js";
-import { getEpisodeElements } from "./episodeContext.js";
 import { groupEpisodesBySeason } from "./episodeGrouping.js";
-import { episodeState } from "./episodeState.js";
 import {
   setEpisodeLoading,
   showEpisodeEmpty,
@@ -9,36 +7,46 @@ import {
   showEpisodeSuccess,
 } from "./episodeView.js";
 
+let isEpisodeLoadInProgress = false;
+
+function getEpisodeElements() {
+  return {
+    section: document.getElementById("episodes-section"),
+    loading: document.getElementById("episodes-loading"),
+    loadingText: document.getElementById("episodes-loading-text"),
+    error: document.getElementById("episodes-error"),
+    errorText: document.getElementById("episodes-error-text"),
+    empty: document.getElementById("episodes-empty"),
+    content: document.getElementById("episodes-content"),
+    seasonNav: document.getElementById("season-nav"),
+    episodeList: document.getElementById("episode-list"),
+  };
+}
+
 export async function loadEpisodes(showId) {
-  if (episodeState.isEpisodeLoadInProgress) {
+  if (isEpisodeLoadInProgress) {
     return;
   }
 
   const elements = getEpisodeElements();
 
-  episodeState.isEpisodeLoadInProgress = true;
+  isEpisodeLoadInProgress = true;
   setEpisodeLoading(true, elements);
 
   try {
     const episodes = await getEpisodes(showId);
 
     if (episodes.length === 0) {
-      episodeState.groupedEpisodes = null;
-      episodeState.selectedSeasonKey = null;
       showEpisodeEmpty(elements);
       return;
     }
 
-    episodeState.groupedEpisodes = groupEpisodesBySeason(episodes);
-    episodeState.selectedSeasonKey = episodeState.groupedEpisodes.seasonKeys[0] ?? null;
-    showEpisodeSuccess(elements, episodeState.groupedEpisodes.seasonKeys);
+    showEpisodeSuccess(elements, groupEpisodesBySeason(episodes));
   } catch (error) {
     console.error("Cineverse episodes failed:", error);
-    episodeState.groupedEpisodes = null;
-    episodeState.selectedSeasonKey = null;
     showEpisodeError(elements);
   } finally {
     setEpisodeLoading(false, elements);
-    episodeState.isEpisodeLoadInProgress = false;
+    isEpisodeLoadInProgress = false;
   }
 }

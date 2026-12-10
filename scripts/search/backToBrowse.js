@@ -1,14 +1,11 @@
 import { clearSearchQuery } from "../storage.js";
-import { getActiveSearchContext } from "./searchContext.js";
+import { getSearchContext } from "./searchContext.js";
 import {
   hideCardNavigationError,
   hideSearchApiError,
   hideValidationError,
 } from "./searchErrors.js";
-import {
-  clearResultsGrid,
-  renderResults,
-} from "../render.js";
+import { clearResultsGrid, renderResults } from "../render/resultsGrid.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { scrollToSearchSection, updateSearchHash } from "./scroll.js";
 import { searchState, resetSearchOutcome } from "./searchState.js";
@@ -62,7 +59,7 @@ export function returnToBrowse(context) {
 
 export function exitSearchResultsView(options = {}) {
   const searchForm = document.getElementById("search-form");
-  const context = searchForm ? getActiveSearchContext(searchForm) : null;
+  const context = searchForm ? getSearchContext(searchForm) : null;
 
   if (context) {
     returnToBrowse(context);

@@ -1,15 +1,13 @@
-import { episodeState } from "./episodeState.js";
 import {
   formatEpisodeLabel,
   seasonKeyToButtonLabel,
 } from "./episodeGrouping.js";
 
-export function renderEpisodeListForSeason(elements, seasonKey) {
-  if (!elements.episodeList || !episodeState.groupedEpisodes) {
+function renderEpisodeListForSeason(elements, episodes) {
+  if (!elements.episodeList) {
     return;
   }
 
-  const episodes = episodeState.groupedEpisodes.groups.get(seasonKey) ?? [];
   const fragment = document.createDocumentFragment();
 
   episodes.forEach((episode) => {
@@ -22,7 +20,7 @@ export function renderEpisodeListForSeason(elements, seasonKey) {
   elements.episodeList.replaceChildren(fragment);
 }
 
-export function updateSeasonNavSelection(elements, seasonKey) {
+function updateSeasonNavSelection(elements, seasonKey) {
   if (!elements.seasonNav) {
     return;
   }
@@ -36,7 +34,7 @@ export function updateSeasonNavSelection(elements, seasonKey) {
   });
 }
 
-export function renderSeasonNav(elements, seasonKeys, onSeasonSelect) {
+function renderSeasonNav(elements, seasonKeys, selectedSeasonKey, onSeasonSelect) {
   if (!elements.seasonNav) {
     return;
   }
@@ -60,13 +58,11 @@ export function renderSeasonNav(elements, seasonKeys, onSeasonSelect) {
     button.textContent = seasonKeyToButtonLabel(seasonKey);
     button.setAttribute("aria-controls", "episode-list");
 
-    const isSelected = seasonKey === episodeState.selectedSeasonKey;
+    const isSelected = seasonKey === selectedSeasonKey;
     button.setAttribute("aria-pressed", isSelected ? "true" : "false");
     button.classList.toggle("season-nav__button--selected", isSelected);
 
-    button.addEventListener("click", (event) => {
-      onSeasonSelect(event, elements);
-    });
+    button.addEventListener("click", () => onSeasonSelect(seasonKey));
 
     fragment.appendChild(button);
   });
@@ -74,27 +70,20 @@ export function renderSeasonNav(elements, seasonKeys, onSeasonSelect) {
   elements.seasonNav.appendChild(fragment);
 }
 
-export function renderEpisodesForSelectedSeason(elements, seasonKeys) {
-  renderSeasonNav(elements, seasonKeys, handleSeasonButtonClick);
+export function renderEpisodesForSelectedSeason(elements, { groups, seasonKeys }) {
+  let selectedSeasonKey = seasonKeys[0];
 
-  if (episodeState.selectedSeasonKey !== null) {
-    renderEpisodeListForSeason(elements, episodeState.selectedSeasonKey);
+  renderSeasonNav(elements, seasonKeys, selectedSeasonKey, (seasonKey) => {
+    if (seasonKey === selectedSeasonKey) {
+      return;
+    }
+
+    selectedSeasonKey = seasonKey;
+    updateSeasonNavSelection(elements, seasonKey);
+    renderEpisodeListForSeason(elements, groups.get(seasonKey));
+  });
+
+  if (selectedSeasonKey !== undefined) {
+    renderEpisodeListForSeason(elements, groups.get(selectedSeasonKey));
   }
-}
-
-function handleSeasonButtonClick(event, elements) {
-  const button = event.currentTarget;
-  const seasonKey = button.dataset.seasonKey;
-
-  if (typeof seasonKey !== "string" || seasonKey.length === 0) {
-    return;
-  }
-
-  if (seasonKey === episodeState.selectedSeasonKey) {
-    return;
-  }
-
-  episodeState.selectedSeasonKey = seasonKey;
-  updateSeasonNavSelection(elements, seasonKey);
-  renderEpisodeListForSeason(elements, seasonKey);
 }

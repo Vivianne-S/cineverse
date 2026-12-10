@@ -1,9 +1,9 @@
 import { returnToBrowse } from "./backToBrowse.js";
-import { getMovieSearchContext, getSearchContext } from "./searchContext.js";
+import { getSearchContext } from "./searchContext.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { scrollToSearchSection } from "./scroll.js";
 import { readSearchMediaMode, saveSearchMediaMode } from "../storage.js";
-import { loadGenreFilterOptionsAndRefreshBrowse } from "./browseFilters.js";
+import { loadGenreFilterOptionsAndRefreshBrowse } from "./genreFilterOptions.js";
 
 const MODES = ["tv", "movies"];
 
@@ -90,10 +90,7 @@ export function setMediaMode(mode, options = {}) {
 
   const searchForm = document.getElementById("search-form");
   if (searchForm) {
-    const context =
-      mediaModeState.mode === "movies"
-        ? getMovieSearchContext(searchForm)
-        : getSearchContext(searchForm);
+    const context = getSearchContext(searchForm, mediaModeState.mode);
 
     if (context) {
       returnToBrowse(context);

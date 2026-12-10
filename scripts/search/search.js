@@ -1,12 +1,8 @@
 import { searchMovies } from "../api/tmdb.js";
 import { searchShows } from "../api/tvmaze.js";
 import { saveSearchMediaMode, saveSearchQuery } from "../storage.js";
-import {
-  clearResultsGrid,
-  renderResults,
-  renderSkeletonResults,
-  removeSkeletonCards,
-} from "../render.js";
+import { clearResultsGrid, renderResults } from "../render/resultsGrid.js";
+import { removeSkeletonCards, renderSkeletonResults } from "../render/skeletonCards.js";
 import {
   EMPTY_SEARCH_MESSAGE,
   LOADING_STATUS_MESSAGE,
@@ -15,7 +11,7 @@ import {
   SEARCH_SKELETON_COUNT,
   SEARCHING_BUTTON_LABEL,
 } from "./searchConstants.js";
-import { getActiveSearchContext, moveFocusFromRetry } from "./searchContext.js";
+import { getSearchContext, moveFocusFromRetry } from "./searchContext.js";
 import {
   hideCardNavigationError,
   hideSearchApiError,
@@ -26,7 +22,8 @@ import {
 } from "./searchErrors.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { getMediaMode } from "./mediaMode.js";
-import { buildDisplayedShows, searchState, resetSearchOutcome } from "./searchState.js";
+import { buildDisplayedShows } from "./resultControls.js";
+import { searchState, resetSearchOutcome } from "./searchState.js";
 
 function getLoadingStatusMessage() {
   return getMediaMode() === "movies"
@@ -149,7 +146,7 @@ export async function handleSearchSubmit(event) {
   }
 
   const searchForm = event.currentTarget;
-  const context = getActiveSearchContext(searchForm);
+  const context = getSearchContext(searchForm);
 
   if (!context) {
     console.error("Cineverse: search UI elements are missing.");
@@ -186,7 +183,7 @@ export async function handleRetryClick() {
   }
 
   const searchForm = document.getElementById("search-form");
-  const context = getActiveSearchContext(searchForm);
+  const context = getSearchContext(searchForm);
 
   if (!context) {
     return;
