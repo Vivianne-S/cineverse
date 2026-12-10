@@ -1,3 +1,5 @@
+import { isSearchResultsViewActive } from "./browseVisibility.js";
+import { refreshMovieBrowseFromFilters, refreshTvBrowseFromFilters } from "./browse.js";
 import { getMovieGenresFromBrowseSample } from "../api/tmdb.js";
 import { getTvMazeGenreNames } from "../api/tvmaze.js";
 import {
@@ -124,4 +126,25 @@ export function applyBrowseMovieGenreNames(rows) {
   const preserveSelection = select.value !== "all";
   replaceGenreSelectOptions(select, genreNames, preserveSelection);
   return true;
+}
+
+export async function loadGenreFilterOptionsAndRefreshBrowse(
+  mode,
+  options = {},
+) {
+  await loadGenreFilterOptions(mode, options);
+  refreshBrowseFromActiveFilters();
+}
+
+export function refreshBrowseFromActiveFilters() {
+  if (isSearchResultsViewActive()) {
+    return;
+  }
+
+  if (getMediaMode() === "movies") {
+    refreshMovieBrowseFromFilters();
+    return;
+  }
+
+  refreshTvBrowseFromFilters();
 }

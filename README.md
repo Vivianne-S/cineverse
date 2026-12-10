@@ -72,11 +72,11 @@ User submit or Try again → scripts/search/search.js executeSearch()
 |--------|----------------|
 | **`scripts/main.js`** | Entry only — attaches listeners; watchlist, browse rails, media mode/back nav, restore lifecycle |
 | **`scripts/search/search.js`** | `executeSearch()`, submit/retry handlers, `setSearchLoading()`, result render orchestration |
-| **`scripts/search/searchState.js`** | `searchState`, client-side filter/sort (`buildDisplayedShows`) |
+| **`scripts/search/searchState.js`** | `searchState` and result state reset |
+| **`scripts/search/resultControls.js`** | Client-side filter/sort and dropdown listeners |
 | **`scripts/search/searchErrors.js`** | Inline validation + API + card navigation error UI |
 | **`scripts/search/restoreSearch.js`** | `pageshow` search restoration via `scripts/storage.js` |
-| **`scripts/search/browseShows.js`** | TV browse rows (All / Top rated / Latest) via `getShowsPage()` |
-| **`scripts/search/browseMovies.js`** | Movie browse rows (TMDB; extension) |
+| **`scripts/search/browse.js`** | TV and movie browse rows, shared row setup and Load more |
 | **`scripts/search/mediaMode.js`** | TV Shows vs Movies panels, copy, and nav state |
 | **`scripts/search/browseVisibility.js`** | `syncBrowseVisibility()` — browse vs search results, TV vs Movies sections |
 | **`scripts/search/backToBrowse.js`** | Clear search, restore browse, header **Back to Discover** |
@@ -198,7 +198,7 @@ Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes
 | **G — Missing-data fallbacks** | **Implemented** (English copy) on TV cards and details / episode labels |
 | **G — Loading feedback during search** | **Implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
 | **G — API / network error feedback + recovery** | **Implemented** (Phase 04) — error panel and **Try again** |
-| **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`search/searchState.js`) |
+| **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`search/resultControls.js`) |
 | **VG — Watchlist** | **Implemented** — panel + add/remove + list rendering |
 | **VG — `localStorage` (watchlist)** | **Implemented** — `watchlistStorage.js` |
 | **VG — `details.html`** | **Implemented** — `details.html` with metadata and episodes (`feature/tv-show-details`) |

@@ -1048,6 +1048,7 @@ button.nav-link {
 .browse-row__track {
   display: flex;
   flex-wrap: nowrap;
+  align-items: stretch;
   gap: var(--space-4);
   overflow-x: auto;
   padding-bottom: var(--space-2);
@@ -1059,6 +1060,7 @@ button.nav-link {
 .browse-row__track .show-card--skeleton {
   flex: 0 0 min(11rem, 72vw);
   max-width: 12rem;
+  align-self: stretch;
   scroll-snap-align: start;
 }
 
@@ -1592,6 +1594,7 @@ button.details-header__back {
 .results-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  align-items: stretch;
   gap: var(--space-6);
   margin-top: var(--space-6);
   min-width: 0;
@@ -1691,7 +1694,7 @@ button.details-header__back {
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-2);
-  min-height: 7.25rem;
+  min-height: 8.75rem;
   padding: var(--space-4);
 }
 
@@ -1706,6 +1709,8 @@ button.details-header__back {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: calc(2 * 1lh);
 }
 
 .show-card__genres {
@@ -1717,6 +1722,8 @@ button.details-header__back {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: calc(2 * 1lh);
 }
 
 .show-card__rating {
@@ -1815,11 +1822,12 @@ button.details-header__back {
 
 .show-card__skeleton-line--title {
   width: 78%;
-  height: 1rem;
+  min-height: calc(2 * 1rem);
 }
 
 .show-card__skeleton-line--genre {
   width: 92%;
+  min-height: calc(2 * 0.75rem);
 }
 
 .show-card__skeleton-line--rating {

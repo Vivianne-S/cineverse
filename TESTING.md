@@ -465,7 +465,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | `node --check scripts/main.js` | Pass |
 | `node --check scripts/render/resultsGrid.js` | Pass |
 | `node --check scripts/details.js` | Pass |
-| `node --check scripts/episodes.js` | Pass |
+| `node --check scripts/episodes/loadEpisodes.js` | Pass |
 | `node --check scripts/api/tvmaze.js` | Pass |
 | `git diff --check` (after doc edit) | Pass at edit time |
 | Credentials in tracked application files | Only `YOUR_TMDB_API_KEY_HERE` in `scripts/config.example.js` |
