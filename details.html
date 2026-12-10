@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Cineverse — TV show details."
+      content="Cineverse — movie and TV show details."
     />
-    <title>Cineverse — TV show details</title>
+    <title>Cineverse — Details</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,7 +42,7 @@
     </header>
 
     <main id="main-content" class="details-page">
-      <h1 id="show-title" class="details-page__heading">TV show details</h1>
+      <h1 id="show-title" class="details-page__heading">Details</h1>
 
       <div
         id="details-page-error"
@@ -61,7 +61,7 @@
           hidden
         >
           <p id="show-details-loading-text" class="show-details__loading-text">
-            Loading TV show details…
+            Loading details…
           </p>
         </div>
 
@@ -94,7 +94,7 @@
                 class="show-details__poster-fallback"
                 hidden
               >
-                Ingen bild
+                No image
               </div>
             </div>
 
@@ -120,7 +120,7 @@
                   class="show-details__watchlist"
                   disabled
                   aria-disabled="true"
-                  aria-label="Lägg till serien i min lista"
+                  aria-label="Add show to watchlist"
                 >
                   Add to Watchlist
                 </button>
@@ -217,14 +217,27 @@
           <div class="site-footer__credits">
             <p class="site-footer__provider-label">Powered by</p>
             <p class="site-footer__attribution">
+              TV show data from
               <a
                 class="site-footer__link"
                 href="https://www.tvmaze.com"
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                Data från TVmaze
+                TVMaze
               </a>
+            </p>
+            <p class="site-footer__attribution">
+              Movie data from
+              <a
+                class="site-footer__link"
+                href="https://www.themoviedb.org/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                TMDB
+              </a>
+              . This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
           </div>
         </div>

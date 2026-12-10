@@ -1,4 +1,5 @@
 import { STORAGE_KEYS, getLocalStorage } from "./storageKeys.js";
+import { normalizeMediaType, readSelectedMediaType, saveSelectedMediaType } from "./mediaTypeStorage.js";
 
 export function parseShowIdString(value) {
   if (typeof value !== "string") {
@@ -30,13 +31,30 @@ export function isValidShowId(value) {
   return false;
 }
 
-export function saveSelectedShowId(id) {
+function parseMediaTypeParam(value) {
+  if (value === "movie" || value === "movies") {
+    return "movie";
+  }
+
+  if (value === "tv") {
+    return "tv";
+  }
+
+  return null;
+}
+
+export function saveSelectedShowId(id, mediaType = "tv") {
   if (!isValidShowId(id)) {
     return { ok: false, error: "Invalid show id." };
   }
 
   const storage = getLocalStorage();
   if (!storage) {
+    return { ok: false, error: "Show selection could not be saved." };
+  }
+
+  const typeSaved = saveSelectedMediaType(mediaType);
+  if (!typeSaved.ok) {
     return { ok: false, error: "Show selection could not be saved." };
   }
 
@@ -69,7 +87,13 @@ export function resolveDetailsShowId() {
     if (parsed === null) {
       return { ok: false, error: "invalid-url" };
     }
-    return { ok: true, id: parsed, source: "url" };
+
+    const paramType = params.has("type")
+      ? parseMediaTypeParam(params.get("type") ?? "")
+      : null;
+    const mediaType = paramType ?? readSelectedMediaType();
+
+    return { ok: true, id: parsed, mediaType, source: "url" };
   }
 
   const storedId = readSelectedShowId();
@@ -77,5 +101,10 @@ export function resolveDetailsShowId() {
     return { ok: false, error: "missing" };
   }
 
-  return { ok: true, id: storedId, source: "storage" };
+  return {
+    ok: true,
+    id: storedId,
+    mediaType: readSelectedMediaType(),
+    source: "storage",
+  };
 }

@@ -1,6 +1,8 @@
 export const STORAGE_KEYS = {
   SELECTED_SHOW_ID: "cineverse.selectedShowId",
+  SELECTED_MEDIA_TYPE: "cineverse.selectedMediaType",
   SEARCH_QUERY: "cineverse.searchQuery",
+  SEARCH_MEDIA_MODE: "cineverse.searchMediaMode",
   SEARCH_RESTORE_ON_LOAD: "cineverse.searchRestoreOnLoad",
   WATCHLIST: "cineverse.watchlist",
 };

@@ -1,6 +1,7 @@
 import { buildShowDetailsHref } from "./storage.js";
 import {
   addShowToWatchlist,
+  isShowInWatchlist,
   readWatchlist,
   removeShowFromWatchlist,
 } from "./storage/watchlistStorage.js";
@@ -21,16 +22,20 @@ function getWatchlistDom() {
 }
 
 export function createWatchlistListItem(item) {
+  const mediaType = item.mediaType === "movie" ? "movie" : "tv";
   const listItem = document.createElement("li");
   listItem.className = "watchlist-item";
   listItem.dataset.showId = String(item.id);
+  listItem.dataset.mediaType = mediaType;
 
   const link = document.createElement("a");
   link.className = "watchlist-item__link";
-  link.href = buildShowDetailsHref(item.id);
+  link.href = buildShowDetailsHref(item.id, "", mediaType);
   link.setAttribute(
     "aria-label",
-    `${resolveTitle(item.name)} — view TV show details`,
+    `${resolveTitle(item.name)} — view ${
+      mediaType === "movie" ? "movie" : "TV show"
+    } details`,
   );
 
   if (hasValidImageUrl(item.image)) {
@@ -60,7 +65,7 @@ export function createWatchlistListItem(item) {
 
   const type = document.createElement("span");
   type.className = "watchlist-item__type";
-  type.textContent = "TV show";
+  type.textContent = mediaType === "movie" ? "Movie" : "TV show";
 
   meta.append(title, type);
   link.append(meta);
@@ -71,9 +76,9 @@ export function createWatchlistListItem(item) {
   removeButton.dataset.showId = String(item.id);
   removeButton.setAttribute(
     "aria-label",
-    `Ta bort ${resolveTitle(item.name)} från min lista`,
+    `Remove ${resolveTitle(item.name)} from watchlist`,
   );
-  removeButton.textContent = "Ta bort";
+  removeButton.textContent = "Remove";
 
   listItem.append(link, removeButton);
   return listItem;
@@ -117,7 +122,9 @@ function handleWatchlistListClick(event) {
     return;
   }
 
-  removeShowFromWatchlist(showId);
+  const listItem = removeButton.closest(".watchlist-item");
+  const itemType = listItem?.dataset.mediaType === "movie" ? "movie" : "tv";
+  removeShowFromWatchlist(showId, itemType);
   renderWatchlistPanel();
 }
 
@@ -159,7 +166,10 @@ function isCurrentShowInWatchlist() {
     return false;
   }
 
-  return readWatchlist().some((item) => item.id === currentWatchlistShow.id);
+  const currentType =
+    currentWatchlistShow.mediaType === "movie" ? "movie" : "tv";
+
+  return isShowInWatchlist(currentWatchlistShow.id, currentType);
 }
 
 function setWatchlistButtonInList(button, inList) {
@@ -175,9 +185,9 @@ function setWatchlistButtonInList(button, inList) {
   button.classList.toggle("show-details__watchlist--saved", inList);
 
   if (inList) {
-    button.setAttribute("aria-label", "Ta bort serien från min lista");
+    button.setAttribute("aria-label", "Remove show from watchlist");
   } else {
-    button.setAttribute("aria-label", "Lägg till serien i min lista");
+    button.setAttribute("aria-label", "Add show to watchlist");
   }
 }
 
@@ -213,7 +223,10 @@ export function initDetailsWatchlistButton(button) {
       }
 
       if (isCurrentShowInWatchlist()) {
-        const removed = removeShowFromWatchlist(currentWatchlistShow.id);
+        const removed = removeShowFromWatchlist(
+          currentWatchlistShow.id,
+          currentWatchlistShow.mediaType === "movie" ? "movie" : "tv",
+        );
         if (removed.ok) {
           setWatchlistButtonInList(button, false);
         }

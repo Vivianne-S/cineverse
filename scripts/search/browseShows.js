@@ -1,5 +1,10 @@
 import { getShowsPage } from "../api/tvmaze.js";
 import { createShowCard, createSkeletonCard } from "../render.js";
+import {
+  applyGenreAndSort,
+  filterShowsByGenre,
+  getSelectedGenreValue,
+} from "./searchState.js";
 import { showCardNavigationError } from "./searchErrors.js";
 
 const BROWSE_BATCH_SIZE = 12;
@@ -13,6 +18,40 @@ const browseCatalogState = {
   nextPage: INITIAL_PAGE_COUNT,
   catalogExhausted: false,
 };
+
+let tvBrowseRows = [];
+let tvBrowseOnStorageFailure = showCardNavigationError;
+let tvBrowseCatalogReady = false;
+
+function pickShowsForBrowseRow(row, catalog, displayLimit) {
+  const filtered = filterShowsByGenre(catalog, getSelectedGenreValue());
+  return row.pick(filtered, displayLimit);
+}
+
+export function refreshTvBrowseFromFilters() {
+  if (!tvBrowseCatalogReady || tvBrowseRows.length === 0) {
+    return;
+  }
+
+  void Promise.all(
+    tvBrowseRows.map(async (row) => {
+      if (row.isLoadingMore) {
+        return;
+      }
+
+      row.isLoadingMore = true;
+      try {
+        const picked = await ensurePickCapacity(row, row.displayLimit);
+        renderBrowseShows(row.track, picked, tvBrowseOnStorageFailure);
+        updateLoadMoreButton(row);
+      } catch (error) {
+        console.error("Cineverse TV browse filter refresh failed:", error);
+      } finally {
+        row.isLoadingMore = false;
+      }
+    }),
+  );
+}
 
 function dedupeShows(shows) {
   const seen = new Set();
@@ -37,6 +76,10 @@ function pickLatestShows(shows, limit) {
     .filter((show) => typeof show.premiered === "string" && show.premiered.length > 0)
     .sort((a, b) => b.premiered.localeCompare(a.premiered))
     .slice(0, limit);
+}
+
+function pickAllTvShows(shows, limit) {
+  return applyGenreAndSort(shows).slice(0, limit);
 }
 
 function clearBrowseTrack(track) {
@@ -145,13 +188,14 @@ function setLoadMoreBusy(button, busy) {
   button.textContent = busy ? LOADING_MORE_LABEL : LOAD_MORE_LABEL;
 }
 
-function countAvailableForPick(pick, displayLimit) {
-  return pick(browseCatalogState.catalog, displayLimit).length;
+function countAvailableForPick(row, displayLimit) {
+  return pickShowsForBrowseRow(row, browseCatalogState.catalog, displayLimit)
+    .length;
 }
 
-function canLoadMoreForRow(pick, displayLimit) {
-  const atCurrent = countAvailableForPick(pick, displayLimit);
-  const atNext = countAvailableForPick(pick, displayLimit + BROWSE_BATCH_SIZE);
+function canLoadMoreForRow(row, displayLimit) {
+  const atCurrent = countAvailableForPick(row, displayLimit);
+  const atNext = countAvailableForPick(row, displayLimit + BROWSE_BATCH_SIZE);
   if (atNext > atCurrent) {
     return true;
   }
@@ -163,7 +207,7 @@ function updateLoadMoreButton(row) {
     return;
   }
 
-  row.loadMoreButton.hidden = !canLoadMoreForRow(row.pick, row.displayLimit);
+  row.loadMoreButton.hidden = !canLoadMoreForRow(row, row.displayLimit);
 }
 
 async function fetchNextCatalogPage() {
@@ -186,8 +230,8 @@ async function fetchNextCatalogPage() {
   return true;
 }
 
-async function ensurePickCapacity(pick, displayLimit) {
-  let available = countAvailableForPick(pick, displayLimit);
+async function ensurePickCapacity(row, displayLimit) {
+  let available = countAvailableForPick(row, displayLimit);
 
   while (
     available < displayLimit &&
@@ -197,10 +241,10 @@ async function ensurePickCapacity(pick, displayLimit) {
     if (!added) {
       break;
     }
-    available = countAvailableForPick(pick, displayLimit);
+    available = countAvailableForPick(row, displayLimit);
   }
 
-  return pick(browseCatalogState.catalog, displayLimit);
+  return pickShowsForBrowseRow(row, browseCatalogState.catalog, displayLimit);
 }
 
 async function loadInitialCatalog() {
@@ -222,17 +266,25 @@ async function handleLoadMore(row, onStorageFailure) {
 
   try {
     row.displayLimit += BROWSE_BATCH_SIZE;
-    await ensurePickCapacity(row.pick, row.displayLimit);
-    const picked = row.pick(browseCatalogState.catalog, row.displayLimit);
+    await ensurePickCapacity(row, row.displayLimit);
+    const picked = pickShowsForBrowseRow(
+      row,
+      browseCatalogState.catalog,
+      row.displayLimit,
+    );
     let appended = appendBrowseCards(row.track, picked, onStorageFailure);
 
     while (
       appended === 0 &&
-      canLoadMoreForRow(row.pick, row.displayLimit) &&
+      canLoadMoreForRow(row, row.displayLimit) &&
       !browseCatalogState.catalogExhausted
     ) {
       await fetchNextCatalogPage();
-      const expanded = row.pick(browseCatalogState.catalog, row.displayLimit);
+      const expanded = pickShowsForBrowseRow(
+        row,
+        browseCatalogState.catalog,
+        row.displayLimit,
+      );
       appended = appendBrowseCards(row.track, expanded, onStorageFailure);
       if (appended > 0 || browseCatalogState.catalogExhausted) {
         break;
@@ -261,6 +313,11 @@ async function handleLoadMore(row, onStorageFailure) {
 
 export function initBrowseCollections() {
   const rows = [
+    {
+      id: "browse-all-tv",
+      loadMoreId: "browse-all-tv-load-more",
+      pick: pickAllTvShows,
+    },
     {
       id: "browse-top-rated",
       loadMoreId: "browse-top-rated-load-more",
@@ -300,6 +357,9 @@ export function initBrowseCollections() {
   }
 
   const onStorageFailure = showCardNavigationError;
+  tvBrowseRows = tracks;
+  tvBrowseOnStorageFailure = onStorageFailure;
+  tvBrowseCatalogReady = false;
 
   for (const row of tracks) {
     renderSkeletonRow(row.track);
@@ -307,8 +367,9 @@ export function initBrowseCollections() {
 
   void loadInitialCatalog()
     .then(async () => {
+      tvBrowseCatalogReady = true;
       for (const row of tracks) {
-        const picked = await ensurePickCapacity(row.pick, row.displayLimit);
+        const picked = await ensurePickCapacity(row, row.displayLimit);
         renderBrowseShows(row.track, picked, onStorageFailure);
         updateLoadMoreButton(row);
       }

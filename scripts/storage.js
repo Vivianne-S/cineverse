@@ -13,6 +13,11 @@ export {
 export { buildShowDetailsHref } from "./storage/detailsLinks.js";
 
 export {
+  readSearchMediaMode,
+  saveSearchMediaMode,
+} from "./storage/mediaTypeStorage.js";
+
+export {
   isValidShowId,
   parseShowIdString,
   readSelectedShowId,

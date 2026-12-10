@@ -1,4 +1,4 @@
-import { LOADING_STATUS_MESSAGE } from "./constants.js";
+import { getLoadingStatusMessage } from "./constants.js";
 
 export function setEpisodesSectionVisible(visible, elements) {
   if (elements.episodesSection) {
@@ -6,13 +6,15 @@ export function setEpisodesSectionVisible(visible, elements) {
   }
 }
 
-export function setShowLoading(loading, elements) {
+export function setShowLoading(loading, elements, mediaType = "tv") {
   if (elements.loading) {
     elements.loading.hidden = !loading;
   }
 
   if (elements.loadingText) {
-    elements.loadingText.textContent = loading ? LOADING_STATUS_MESSAGE : "";
+    elements.loadingText.textContent = loading
+      ? getLoadingStatusMessage(mediaType)
+      : "";
   }
 
   if (elements.panel) {

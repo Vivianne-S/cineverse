@@ -1,5 +1,5 @@
 import { initBackNavigation } from "./details/backNavigation.js";
-import { ERROR_MESSAGES } from "./details/constants.js";
+import { getPageErrorMessages } from "./details/constants.js";
 import { loadShowDetails } from "./details/loadShow.js";
 import { getShowDetailsElements } from "./details/domElements.js";
 import { setTextContent } from "./dom.js";
@@ -12,10 +12,21 @@ function initDetailsPage() {
 
   const resolved = resolveDetailsShowId();
 
+  const errorContextMediaType = (() => {
+    if (resolved.ok) {
+      return resolved.mediaType;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    return params.get("type") === "movie" ? "movie" : "tv";
+  })();
+
+  const pageErrors = getPageErrorMessages(errorContextMediaType);
+
   if (!resolved.ok) {
     setTextContent(
       elements.pageErrorText,
-      ERROR_MESSAGES[resolved.error] ?? ERROR_MESSAGES.missing,
+      pageErrors[resolved.error] ?? pageErrors.missing,
     );
     if (elements.pageError) {
       elements.pageError.hidden = false;
@@ -33,7 +44,7 @@ function initDetailsPage() {
     elements.showDetails.hidden = false;
   }
 
-  void loadShowDetails(resolved.id, elements);
+  void loadShowDetails(resolved.id, resolved.mediaType, elements);
 }
 
 initDetailsPage();

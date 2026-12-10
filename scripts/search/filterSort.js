@@ -1,5 +1,6 @@
-import { getSearchContext } from "./searchContext.js";
+import { getActiveSearchContext } from "./searchContext.js";
 import { renderDisplayedResults } from "./search.js";
+import { refreshBrowseFromActiveFilters } from "./browseFilters.js";
 import { searchState } from "./searchState.js";
 
 export function initResultsControls(searchForm) {
@@ -10,19 +11,36 @@ export function initResultsControls(searchForm) {
     return;
   }
 
-  const handleControlChange = () => {
-    if (searchState.isSearchInProgress || !searchState.hasCompletedSearch) {
+  const handleGenreChange = () => {
+    if (searchState.isSearchInProgress) {
       return;
     }
 
-    const context = getSearchContext(searchForm);
-    if (!context) {
-      return;
+    if (searchState.hasCompletedSearch) {
+      const context = getActiveSearchContext(searchForm);
+      if (context) {
+        renderDisplayedResults(context);
+      }
     }
 
-    renderDisplayedResults(context);
+    refreshBrowseFromActiveFilters();
   };
 
-  genreSelect.addEventListener("change", handleControlChange);
-  sortSelect.addEventListener("change", handleControlChange);
+  const handleSortChange = () => {
+    if (searchState.isSearchInProgress) {
+      return;
+    }
+
+    if (searchState.hasCompletedSearch) {
+      const context = getActiveSearchContext(searchForm);
+      if (context) {
+        renderDisplayedResults(context);
+      }
+    }
+
+    refreshBrowseFromActiveFilters();
+  };
+
+  genreSelect.addEventListener("change", handleGenreChange);
+  sortSelect.addEventListener("change", handleSortChange);
 }

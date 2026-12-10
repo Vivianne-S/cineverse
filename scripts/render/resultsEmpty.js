@@ -1,11 +1,26 @@
-const EMPTY_INITIAL_HEADING = "Your next favorite awaits";
-const EMPTY_INITIAL_TEXT = "Search for a movie or TV show to start exploring.";
-const EMPTY_NO_RESULTS_HEADING = "No matching shows";
-const EMPTY_NO_RESULTS_TEXT = "Try a different search term or check the spelling.";
+const COPY = {
+  tv: {
+    initialHeading: "Your next favorite awaits",
+    initialText: "Search for a TV show to start exploring.",
+    noResultsHeading: "No matching shows",
+    noResultsText: "Try a different search term or check the spelling.",
+  },
+  movie: {
+    initialHeading: "Your next favorite awaits",
+    initialText: "Search for a movie to start exploring.",
+    noResultsHeading: "No matching movies",
+    noResultsText: "Try a different search term or check the spelling.",
+  },
+};
 
-export function updateResultsEmptyState(resultsEmpty, hasSearched) {
+function getCopy(resultsKind) {
+  return resultsKind === "movie" ? COPY.movie : COPY.tv;
+}
+
+export function updateResultsEmptyState(resultsEmpty, hasSearched, resultsKind = "tv") {
   const heading = resultsEmpty.querySelector(".results-empty__heading");
   const text = resultsEmpty.querySelector(".results-empty__text");
+  const copy = getCopy(resultsKind);
 
   if (!heading || !text) {
     return;
@@ -14,11 +29,11 @@ export function updateResultsEmptyState(resultsEmpty, hasSearched) {
   resultsEmpty.classList.toggle("results-empty--no-results", hasSearched);
 
   if (hasSearched) {
-    heading.textContent = EMPTY_NO_RESULTS_HEADING;
-    text.textContent = EMPTY_NO_RESULTS_TEXT;
+    heading.textContent = copy.noResultsHeading;
+    text.textContent = copy.noResultsText;
     return;
   }
 
-  heading.textContent = EMPTY_INITIAL_HEADING;
-  text.textContent = EMPTY_INITIAL_TEXT;
+  heading.textContent = copy.initialHeading;
+  text.textContent = copy.initialText;
 }

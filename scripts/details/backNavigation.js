@@ -3,6 +3,7 @@ import {
   clearSearchQuery,
   markSearchRestorePending,
   readSearchQueryParam,
+  saveSearchMediaMode,
   saveSearchQuery,
 } from "../storage.js";
 
@@ -14,6 +15,8 @@ export function initBackNavigation() {
 
   backLink.addEventListener("click", () => {
     const params = new URLSearchParams(window.location.search);
+    const mediaMode = params.get("type") === "movie" ? "movies" : "tv";
+    saveSearchMediaMode(mediaMode);
 
     if (!params.has("query")) {
       markSearchRestorePending();

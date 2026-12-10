@@ -154,21 +154,19 @@
                 name="genre"
               >
                 <option value="all">All</option>
-                <option value="comedy">Comedy</option>
-                <option value="drama">Drama</option>
-                <option value="crime">Crime</option>
-                <option value="action">Action</option>
-                <option value="science-fiction">Science-Fiction</option>
               </select>
             </div>
             <div class="search-form__filter">
               <label class="visually-hidden" for="sort-select">Sort by</label>
               <select class="media-section__select" id="sort-select" name="sort">
                 <option value="name-asc">Name (A–Z)</option>
-                <option value="rating-desc">Rating (highest first)</option>
+                <option value="name-desc">Name (Z–A)</option>
               </select>
             </div>
           </div>
+          <p class="search-form__filters-hint">
+            Genre list matches the active tab (TV shows or movies) and is built from titles in browse. Name sort applies to the “All …” row and search; Top rated and Latest keep their own order.
+          </p>
           <p
             id="search-validation-error"
             class="search-form__validation-error"
@@ -356,7 +354,7 @@
             </svg>
             <h3 class="results-empty__heading">Your next favorite awaits</h3>
             <p class="results-empty__text">
-              Search for a movie or TV show to start exploring.
+              Search for a TV show to start exploring.
             </p>
           </div>
         </div>
@@ -364,6 +362,31 @@
 
       <section id="browse-tv-shows" class="browse-collections" aria-labelledby="browse-collections-heading">
         <h2 id="browse-collections-heading" class="browse-collections__heading">Browse TV shows</h2>
+
+        <article class="browse-row" aria-labelledby="browse-all-tv-heading">
+          <h3 id="browse-all-tv-heading" class="browse-row__title">All TV shows</h3>
+          <div
+            id="browse-all-tv"
+            class="browse-row__track"
+            role="list"
+            aria-live="polite"
+          ></div>
+          <button
+            type="button"
+            id="browse-all-tv-load-more"
+            class="browse-row__load-more"
+            aria-controls="browse-all-tv"
+            hidden
+          >
+            Load more
+          </button>
+          <p
+            class="browse-row__load-more-status"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+        </article>
 
         <article class="browse-row" aria-labelledby="browse-top-rated-heading">
           <h3 id="browse-top-rated-heading" class="browse-row__title">Top rated</h3>
@@ -418,7 +441,6 @@
       </div>
 
       <div id="search-panel-movies" hidden>
-      <!-- Movies (TMDB) — visible placeholder until movie search is implemented -->
       <section
         id="movies"
         class="media-section media-section--movies"
@@ -458,28 +480,164 @@
           </h2>
         </header>
 
-        <div class="browse-collections browse-collections--movies" aria-labelledby="browse-movies-heading">
+        <div
+          id="movies-loading-message"
+          class="visually-hidden"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p id="movies-loading-message-text"></p>
+        </div>
+
+        <div id="movies-error-message" class="search-error" hidden>
+          <div class="search-error__alert" role="alert" aria-atomic="true">
+            <div class="search-error__content">
+              <div class="search-error__copy">
+                <h3 class="search-error__heading" id="movies-error-message-heading">
+                  Unable to load movies
+                </h3>
+                <p id="movies-error-message-text" class="search-error__text"></p>
+                <p class="search-error__query">
+                  <span class="search-error__query-label">Last search:</span>
+                  <span id="movies-error-message-query" class="search-error__query-value"></span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="movies-error-retry-button" class="search-error__retry">
+            <span class="search-error__retry-label">Try again</span>
+          </button>
+        </div>
+
+        <div
+          id="movies-card-navigation-error"
+          class="card-navigation-error"
+          role="alert"
+          hidden
+        >
+          <p class="card-navigation-error__text"></p>
+        </div>
+
+        <div
+          id="movies-results-grid"
+          class="results-grid"
+          role="region"
+          aria-labelledby="movies-heading"
+          aria-live="polite"
+          aria-busy="false"
+        >
+          <div class="results-empty" id="movies-results-empty">
+            <svg
+              class="results-empty__icon"
+              width="56"
+              height="56"
+              viewBox="0 0 64 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 18h30l4 8H10V18z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M10 26v24a4 4 0 004 4h36a4 4 0 004-4V26H10z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path d="M22 14v8M30 10v12M38 16v6" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <h3 class="results-empty__heading">Your next favorite awaits</h3>
+            <p class="results-empty__text">
+              Search for a movie to start exploring.
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="browse-movies"
+          class="browse-collections browse-collections--movies"
+          aria-labelledby="browse-movies-heading"
+        >
           <h3 id="browse-movies-heading" class="browse-collections__heading">Browse movies</h3>
+
+          <article class="browse-row" aria-labelledby="movies-browse-all-heading">
+            <h4 id="movies-browse-all-heading" class="browse-row__title">All movies</h4>
+            <div
+              id="browse-movies-all"
+              class="browse-row__track"
+              role="list"
+              aria-live="polite"
+            ></div>
+            <button
+              type="button"
+              id="browse-movies-all-load-more"
+              class="browse-row__load-more"
+              aria-controls="browse-movies-all"
+              hidden
+            >
+              Load more
+            </button>
+            <p
+              class="browse-row__load-more-status"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </article>
 
           <article class="browse-row" aria-labelledby="movies-browse-top-rated-heading">
             <h4 id="movies-browse-top-rated-heading" class="browse-row__title">Top rated</h4>
-            <div class="browse-row__track browse-row__track--placeholder" role="status">
-              <p class="browse-row__soon">Coming with TMDB</p>
-            </div>
+            <div
+              id="browse-movies-top-rated"
+              class="browse-row__track"
+              role="list"
+              aria-live="polite"
+            ></div>
+            <button
+              type="button"
+              id="browse-movies-top-rated-load-more"
+              class="browse-row__load-more"
+              aria-controls="browse-movies-top-rated"
+              hidden
+            >
+              Load more
+            </button>
+            <p
+              class="browse-row__load-more-status"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
           </article>
 
           <article class="browse-row" aria-labelledby="movies-browse-latest-heading">
             <h4 id="movies-browse-latest-heading" class="browse-row__title">Latest</h4>
-            <div class="browse-row__track browse-row__track--placeholder" role="status">
-              <p class="browse-row__soon">Coming with TMDB</p>
-            </div>
-          </article>
-
-          <article class="browse-row" aria-labelledby="movies-browse-popular-heading">
-            <h4 id="movies-browse-popular-heading" class="browse-row__title">Popular</h4>
-            <div class="browse-row__track browse-row__track--placeholder" role="status">
-              <p class="browse-row__soon">Coming with TMDB</p>
-            </div>
+            <div
+              id="browse-movies-latest"
+              class="browse-row__track"
+              role="list"
+              aria-live="polite"
+            ></div>
+            <button
+              type="button"
+              id="browse-movies-latest-load-more"
+              class="browse-row__load-more"
+              aria-controls="browse-movies-latest"
+              hidden
+            >
+              Load more
+            </button>
+            <p
+              class="browse-row__load-more-status"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
           </article>
         </div>
       </section>
@@ -565,17 +723,27 @@
         <div class="site-footer__credits">
           <p class="site-footer__provider-label">Powered by</p>
           <p class="site-footer__attribution">
+            TV show data from
             <a
               class="site-footer__link"
               href="https://www.tvmaze.com"
               rel="noopener noreferrer"
               target="_blank"
             >
-              Data från TVmaze
+              TVMaze
             </a>
           </p>
-          <p class="site-footer__attribution site-footer__attribution--placeholder">
-            Movie data and TMDB attribution will be added when movie features are available.
+          <p class="site-footer__attribution">
+            Movie data from
+            <a
+              class="site-footer__link"
+              href="https://www.themoviedb.org/"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              TMDB
+            </a>
+            . This product uses the TMDB API but is not endorsed or certified by TMDB.
           </p>
         </div>
       </div>
