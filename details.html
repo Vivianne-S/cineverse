@@ -43,14 +43,14 @@
 
       <div
         id="details-page-error"
-        class="details-page-error"
+        class="details-page-error glass-surface"
         role="alert"
         hidden
       >
         <p id="details-page-error-text" class="details-page-error__text"></p>
       </div>
 
-      <article id="show-details" class="show-details" hidden>
+      <article id="show-details" class="show-details glass-panel" hidden>
         <div
           id="show-details-loading"
           class="show-details__loading"
@@ -96,8 +96,10 @@
             </div>
 
             <div class="show-details__intro">
-              <p id="show-genres" class="show-details__genres" hidden></p>
-              <p id="show-rating" class="show-details__rating" hidden></p>
+              <div class="show-details__facts">
+                <p id="show-genres" class="show-details__genres" hidden></p>
+                <p id="show-rating" class="show-details__rating" hidden></p>
+              </div>
               <button
                 type="button"
                 id="show-watchlist-button"
@@ -118,7 +120,7 @@
 
           <div id="show-details-content" class="show-details__content" hidden>
           <section
-            class="show-details__summary-block"
+            class="show-details__summary-block glass-surface"
             aria-labelledby="show-summary-heading"
           >
             <h2 id="show-summary-heading" class="show-details__section-heading">
@@ -128,7 +130,7 @@
           </section>
 
           <dl class="show-details__meta">
-            <div class="show-details__meta-item">
+            <div class="show-details__meta-item glass-surface">
               <dt class="show-details__meta-label">Premiere</dt>
               <dd
                 id="show-premiere"
@@ -136,11 +138,11 @@
                 hidden
               ></dd>
             </div>
-            <div class="show-details__meta-item">
+            <div class="show-details__meta-item glass-surface">
               <dt class="show-details__meta-label">Status</dt>
               <dd id="show-status" class="show-details__meta-value" hidden></dd>
             </div>
-            <div class="show-details__meta-item">
+            <div class="show-details__meta-item glass-surface">
               <dt class="show-details__meta-label">Language</dt>
               <dd
                 id="show-language"
@@ -188,7 +190,7 @@
 
           <div
             id="episodes-content"
-            class="episodes__content"
+            class="episodes__content glass-surface"
             aria-busy="false"
           >
             <nav
