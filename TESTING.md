@@ -312,7 +312,7 @@ This checklist confirms **UX/visual** acceptance; it does **not** certify WCAG o
 
 | Check | Method | Result |
 |-------|--------|--------|
-| **Ingen bild** / **Ingen genre** / **Inget betyg** | **Simulated** `createShowCard` import | **Verified** — fallbacks in `showDisplay.js`, used from `ui/showCard.js` |
+| **Ingen bild** / **Ingen genre** / **Inget betyg** | **Simulated** `createShowCard` import | **Verified** — fallbacks in `showDisplay.js`, used from `render/showCard.js` |
 | Rating `0` with `show-card__rating--has-value` | **Simulated** `createShowCard` | **Verified** — displays `0`, not fallback text |
 
 ### 4.5 Responsive verification (Phase 04) — **Partially verified**
@@ -353,7 +353,7 @@ Disabled `#tv-genre-select` / `#sort-select` and hidden `#movies` — **Verified
 | Check | Result |
 |-------|--------|
 | `node --check scripts/main.js` | Pass |
-| `node --check scripts/ui.js` | Pass |
+| `node --check scripts/render.js` | Pass |
 | `git diff --check` (documentation edit) | Pass at edit time |
 | Credentials in tracked application files | Only `YOUR_TMDB_API_KEY_HERE` in `config.example.js` |
 
@@ -426,7 +426,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Show slow / in-flight | **Mocked** delay on `shows/6` | **Verified** — `#episodes-section` **hidden** while show loading; visible after success |
 | Swedish fallbacks on show fields | **Mocked** show `id=88` | **Verified** — **Ingen bild**, **Ingen genre**, **Inget betyg**, **Ingen sammanfattning**, **Ingen status**, **Inget språk** |
 | Rating **0** on details | **Mocked** show `id=77` | **Verified** — displays **0** with `--has-value`, not **Inget betyg** |
-| Rating **0** on Discover cards | **Static review** (+ Phase 03 simulated) | **Verified** — `Number.isFinite` in `showDisplay.js` / `ui/showCard.js` |
+| Rating **0** on Discover cards | **Static review** (+ Phase 03 simulated) | **Verified** — `Number.isFinite` in `showDisplay.js` / `render/showCard.js` |
 
 ### 5.5 — Episodes (independent loading, error, empty)
 
@@ -463,7 +463,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Check | Result |
 |-------|--------|
 | `node --check scripts/main.js` | Pass |
-| `node --check scripts/ui.js` | Pass |
+| `node --check scripts/render.js` | Pass |
 | `node --check scripts/details.js` | Pass |
 | `node --check scripts/episodes.js` | Pass |
 | `node --check scripts/api/tvmaze.js` | Pass |

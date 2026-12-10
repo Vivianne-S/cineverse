@@ -34,9 +34,9 @@ cineverse/
 ├── assets/images/bg.png    # Fixed background artwork
 ├── scripts/
 │   ├── main.js             # Discover entry — wires form, retry, watchlist, restore lifecycle
-│   ├── ui.js               # Barrel: result grid, show cards, skeleton helpers
-│   ├── ui/                 # Discover result DOM (showCard, resultsGrid, skeletonCards, …)
-│   ├── discover/           # Search state, controller, errors, restore, results controls
+│   ├── render.js           # Barrel: Discover search result cards, grid, skeletons
+│   ├── render/             # Shared Discover render helpers (showCard, resultsGrid, …)
+│   ├── discover/           # Search state, controller, errors, restore, render.js, …
 │   ├── watchlistPanel.js   # Watchlist open/close shell (no persistence yet)
 │   ├── details.js          # Details page entry
 │   ├── details/            # Show metadata view, summary text, back navigation, load flow
@@ -64,7 +64,7 @@ Three layers keep responsibilities separate (examination-friendly):
 User submit or Try again → scripts/discover/searchController.js executeSearch()
                         → scripts/api/tvmaze.js (fetch, normalize)
                         → scripts/discover/searchState.js (discoverState.searchResults)
-                        → scripts/ui/* renderResults() / skeleton / createShowCard()
+                        → scripts/discover/render.js → renderResults() / skeleton / createShowCard()
                         → #results-grid DOM
 ```
 
@@ -75,7 +75,9 @@ User submit or Try again → scripts/discover/searchController.js executeSearch(
 | **`scripts/discover/searchState.js`** | `discoverState`, client-side filter/sort (`buildDisplayedShows`) |
 | **`scripts/discover/searchErrors.js`** | Inline validation + API + card navigation error UI |
 | **`scripts/discover/discoverRestore.js`** | `pageshow` Discover restoration via `scripts/storage.js` |
-| **`scripts/ui/`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
+| **`scripts/render/`** + **`scripts/discover/render.js`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
+| **`scripts/details/render.js`** | `renderShowDetail()` — poster, metadata, summary text into `#show-details` |
+| **`scripts/episodes/render.js`** | Season nav buttons + episode list DOM |
 | **`scripts/api/tvmaze.js`** | No DOM; `searchShows`, `getShowById`, `getEpisodes` with shared error handling |
 
 ### Six search lifecycle states
@@ -98,7 +100,7 @@ Only one primary results-area presentation should dominate at a time (loading us
 - **`setSearchLoading(false, …)`** (always from `finally`) restores the submit label, `aria-busy="false"`, clears status text, removes skeleton cards, and re-enables the retry button when present.
 - **Guards:** `handleSearchSubmit`, `executeSearch`, and `handleRetryClick` return early when `isSearchInProgress` is already true.
 
-### Skeleton card architecture (`scripts/ui/skeletonCards.js`)
+### Skeleton card architecture (`scripts/render/skeletonCards.js`)
 
 - **`createSkeletonCard()`** — decorative `article.show-card.show-card--skeleton` with `aria-hidden="true"`.
 - **`renderSkeletonResults(grid, count)`** — idempotent: removes existing skeletons, appends six cards by default.

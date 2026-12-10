@@ -5,7 +5,7 @@ import {
   renderResults,
   renderSkeletonResults,
   removeSkeletonCards,
-} from "../ui.js";
+} from "./render.js";
 import {
   EMPTY_SEARCH_MESSAGE,
   LOADING_STATUS_MESSAGE,

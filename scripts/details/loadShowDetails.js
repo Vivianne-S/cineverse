@@ -1,8 +1,8 @@
 import { getShowById } from "../api/tvmaze.js";
 import { loadEpisodes } from "../episodes.js";
 import { SHOW_API_ERROR_MESSAGE } from "./constants.js";
+import { renderShowDetail } from "./render.js";
 import {
-  renderShowDetail,
   setEpisodesSectionVisible,
   setShowLoading,
   showShowApiError,
