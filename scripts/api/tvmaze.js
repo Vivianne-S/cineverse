@@ -88,6 +88,7 @@ function mapShowDetail(show) {
     status,
     language,
     summary: summaryHtml,
+    mediaType: "tv",
   };
 }
 
@@ -133,6 +134,33 @@ export async function getEpisodes(showId) {
         episode && typeof episode === "object" && !Array.isArray(episode),
     )
     .map((episode) => mapEpisode(episode));
+}
+
+const TVMAZE_GENRE_SAMPLE_PAGE_COUNT = 8;
+
+/** TVMaze has no genre list endpoint — sample show pages and collect unique genres. */
+export async function getTvMazeGenreNames() {
+  const pages = await Promise.all(
+    Array.from({ length: TVMAZE_GENRE_SAMPLE_PAGE_COUNT }, (_, index) =>
+      getShowsPage(index),
+    ),
+  );
+
+  const genres = new Set();
+
+  pages.flat().forEach((show) => {
+    if (!Array.isArray(show.genres)) {
+      return;
+    }
+
+    show.genres.forEach((genre) => {
+      if (typeof genre === "string" && genre.trim().length > 0) {
+        genres.add(genre.trim());
+      }
+    });
+  });
+
+  return [...genres].sort((a, b) => a.localeCompare(b, "en"));
 }
 
 export async function searchShows(query) {

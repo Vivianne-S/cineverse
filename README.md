@@ -14,11 +14,11 @@ Cineverse is a movie and TV show discovery application built for a Backend Web D
 | Search loading, skeleton cards, error + retry (Phase 04) | **Complete** (merged to `main` via PR #4) |
 | TV show details page and episodes (Phase 05) | **Complete** on `feature/tv-show-details` (six implementation commits + Phase **05.7** documentation review at HEAD `69fd801`) — **not merged to `main` at documentation time** |
 | Sorting and genre filtering (client-side) | **Implemented** — `#tv-genre-select` and `#sort-select` re-render cached `searchResults` (no extra API) |
-| Watchlist data and `localStorage` for watchlist | **Not implemented** — collapsible panel UI only; show selection uses `localStorage` for detail navigation fallback |
-| TMDB movies (**approved extension**, not an original examination requirement) | **Not implemented** — hidden Movies scaffold in markup only |
+| Watchlist data and `localStorage` for watchlist | **Implemented** — `scripts/storage/watchlistStorage.js`, panel in `scripts/watchlist.js` |
+| TMDB movies (**approved extension**, not an original examination requirement) | **Implemented** — `scripts/api/tmdb.js`, Movies mode in `scripts/search/mediaMode.js` |
 | Featured carousel data / Top 10 browsing | **Planned** — see [Future Discover browsing](#future-discover-browsing-top-10) |
 
-The UI includes a featured carousel shell, semantic search form, **TV Shows** results section with Neon Liquid Glass cards, loading skeleton placeholders, a glass error panel with **Try again**, a collapsible watchlist panel, footer attribution, and a **TV show details** page with season-based episode lists. There is no fake movie data and no TMDB-backed results.
+The UI includes a featured carousel shell (placeholder), semantic search form, **TV Shows** and **Movies** modes with Neon Liquid Glass cards, browse rows (All / Top rated / Latest), loading skeleton placeholders, glass error panels with **Try again**, a watchlist panel with `localStorage` persistence, footer attribution, and **details** for TV (`details.html`) and movies (same page, `type=movie`).
 
 See [TESTING.md](TESTING.md) for verification logs, regression notes, and known limitations.
 
@@ -37,7 +37,8 @@ cineverse/
 │   ├── render.js           # Barrel: Discover search result cards, grid, skeletons
 │   ├── render/             # Shared Discover render helpers (showCard, resultsGrid, …)
 │   ├── search/           # Search, browse rails, TV/Movies mode, errors, restore, …
-│   ├── watchlistPanel.js   # Watchlist open/close shell (no persistence yet)
+│   ├── watchlist.js        # Watchlist list + details-page add/remove
+│   ├── watchlistPanel.js   # Watchlist drawer open/close
 │   ├── details.js          # Details page entry
 │   ├── details/            # Show metadata view, summary text, back navigation, load flow
 │   ├── episodes.js         # Barrel: exports loadEpisodes()
@@ -48,7 +49,8 @@ cineverse/
 │   ├── dom.js              # setTextContent, resolveMetaText
 │   ├── validation.js       # isPositiveInteger (API + UI)
 │   ├── api/
-│   │   └── tvmaze.js       # TVMaze fetch layer (ES module, no DOM)
+│   │   ├── tvmaze.js       # TVMaze fetch layer (ES module, no DOM)
+│   │   └── tmdb.js         # TMDB movies (extension; requires config.js)
 │   └── config.example.js   # TMDB key template (copy to config.js locally)
 ├── TESTING.md              # Manual and automated verification log
 └── README.md
@@ -75,8 +77,10 @@ User submit or Try again → scripts/search/search.js executeSearch()
 | **`scripts/search/searchState.js`** | `searchState`, client-side filter/sort (`buildDisplayedShows`) |
 | **`scripts/search/searchErrors.js`** | Inline validation + API + card navigation error UI |
 | **`scripts/search/restoreSearch.js`** | `pageshow` search restoration via `scripts/storage.js` |
-| **`scripts/search/browseShows.js`** | TV browse rails (Top rated / Latest) via `getShowsPage()` |
+| **`scripts/search/browseShows.js`** | TV browse rows (All / Top rated / Latest) via `getShowsPage()` |
+| **`scripts/search/browseMovies.js`** | Movie browse rows (TMDB; extension) |
 | **`scripts/search/mediaMode.js`** | TV Shows vs Movies panels, copy, and nav state |
+| **`scripts/search/browseVisibility.js`** | `syncBrowseVisibility()` — browse vs search results, TV vs Movies sections |
 | **`scripts/search/backToBrowse.js`** | Clear search, restore browse, header **Back to Discover** |
 | **`scripts/render/`** + **`scripts/render.js`** | `createShowCard(show)` as semantic `<a>` links to `details.html`; `renderResults(...)`; skeleton helpers — DOM only, no fetch |
 | **`scripts/details/renderShow.js`** | `renderShowDetail()` — poster, metadata, summary text into `#show-details` |
@@ -149,17 +153,16 @@ details.html → scripts/details.js
 ## TV Shows section and filters
 
 - Section heading: **TV Shows** with a TV icon (`#tv-shows-heading`, `#results`).
-- **Genre:** `<select id="tv-genre-select">` — first option **All**; filters the last successful search in memory (Comedy, Drama, Crime, Action, Science-Fiction).
-- **Sort:** `<select id="sort-select">` — name A–Z (`localeCompare` with `"en"`) or rating (highest first); applied to a copy of the filtered array (original API order preserved in `searchState.searchResults`).
-- Changing genre or sort does **not** call TVMaze again; `initResultsControls` re-runs `renderDisplayedResults`.
-- **Movies:** `#movies` section is `hidden` — scaffold for TMDB (own genre/sort selects); not shown to users.
+- **Genre:** `<select id="tv-genre-select">` — shared control for the active tab; options are built from sampled browse titles (TV via TVMaze pages, movies via TMDB browse). Filters search results and browse rows (with extra TMDB pages loaded when a genre needs more matches).
+- **Sort:** `<select id="sort-select">` — **Name (A–Z)** or **Name (Z–A)** (`localeCompare`, `"en"`); applied to search results and the **All TV shows** / **All movies** browse rows. **Top rated** / **Latest** keep their own ordering.
+- Changing genre or sort does **not** re-run search API calls; `initResultsControls` re-renders cached search results and refreshes browse from filters.
 
 ## Watchlist panel
 
 - Toggle: `#watchlist-toggle` (`aria-expanded`, `aria-controls="watchlist-panel"`).
 - Panel: `#watchlist-panel` — desktop: third column when open (`≥75rem`); smaller viewports: slide-in drawer.
 - Close: panel close button; **Escape** closes when open.
-- **No** watchlist `localStorage`, dynamic list items, or add/remove logic yet.
+- **Implemented:** `scripts/storage/watchlistStorage.js` persists titles with `mediaType` (`tv` / `movie`); list UI in `scripts/watchlist.js`; add/remove from cards and details.
 
 ## TVMaze API module
 
@@ -182,8 +185,8 @@ Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes
 - HTML5, CSS3, vanilla JavaScript (ES modules)
 - [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)
 - [TVMaze API](https://www.tvmaze.com/api) — TV shows (no API key)
-- [TMDB API](https://developer.themoviedb.org/docs/getting-started) — movies (**approved extension**, planned)
-- `localStorage` / `sessionStorage` — show selection and Discover restoration (watchlist persistence planned)
+- [TMDB API](https://developer.themoviedb.org/docs/getting-started) — movies (**approved extension**; requires `scripts/config.js`)
+- `localStorage` / `sessionStorage` — show selection, watchlist, and Discover search restoration
 - Local development via HTTP (e.g. Live Server)
 
 ## Examination objectives (honest summary)
@@ -198,13 +201,13 @@ Episode display labels such as `S1E1 Pilot` are formatted in **`scripts/episodes
 | **G — Loading feedback during search** | **Implemented** (Phase 04) — status region, `aria-busy`, skeleton cards |
 | **G — API / network error feedback + recovery** | **Implemented** (Phase 04) — error panel and **Try again** |
 | **VG — Sort / genre filter** | **Implemented** — client-side on cached search results (`search/searchState.js`) |
-| **VG — Watchlist** | **Partial** — collapsible shell only |
-| **VG — `localStorage` (watchlist)** | **Remaining** |
+| **VG — Watchlist** | **Implemented** — panel + add/remove + list rendering |
+| **VG — `localStorage` (watchlist)** | **Implemented** — `watchlistStorage.js` |
 | **VG — `details.html`** | **Implemented** — `details.html` with metadata and episodes (`feature/tv-show-details`) |
 
-**Approved extensions (not original G or VG examination requirements):** TMDB / movies and unified search are documented in the roadmap only; they do not belong in the G/VG requirement checklist above.
+**Approved extensions (not original G or VG examination requirements):** TMDB / movies mode and movie details — implemented beyond core TV-only scope; treat as extension in examination narrative.
 
-Overall **VG** completion is **still not closed**: watchlist persistence and other VG items defined in the original assignment remain. Phase 05 is **not merged to `main` yet** (Git/delivery status — see project status table). Passing grade (**G**) or **VG** is **not** claimed by this documentation.
+Git/merge status may lag this documentation — see the project status table at the top.
 
 ## Development roadmap
 
@@ -218,7 +221,7 @@ Overall **VG** completion is **still not closed**: watchlist persistence and oth
 | **03** | **TV show search, cards, rendering, media section layout** | **Complete** (merged to `main` via PR #3) |
 | **04** | Loading UX, skeleton cards, error panel, retry, regression review | **Complete** (merged to `main` via PR #4) |
 | **05** | TV show cards → details page, metadata, episodes, glass styling, 05.7 docs | **Complete** on `feature/tv-show-details` (six implementation commits + **05.7** verification documented in [TESTING.md](TESTING.md)) |
-| **06+** | Watchlist data + `localStorage`, TMDB extension, carousel / Top 10 data | Planned (sort/filter done on branch) |
+| **06+** | Watchlist + TMDB movies browse/search (extension); carousel / Top 10 data | **Partial** — watchlist + movies done; carousel data **planned** |
 | **09** (future) | Optional client-side filter to hide titles without poster images (off by default; **No image** fallback preserved for visible titles) | Planned — not implemented |
 
 ### Phase 05 commits (`feature/tv-show-details`)
@@ -270,16 +273,18 @@ API-only console check (optional):
 import("./scripts/api/tvmaze.js").then((api) => api.searchShows("girls"));
 ```
 
-## TMDB configuration (future movie features)
+## TMDB configuration (Movies mode)
 
 1. Copy `scripts/config.example.js` to `scripts/config.js`.
 2. Replace `YOUR_TMDB_API_KEY_HERE` with your key from [TMDB Settings](https://www.themoviedb.org/settings/api).
 3. Never commit `config.js`.
 
+Without a valid key, movie browse/search shows configured-error copy in the UI.
+
 ## API attribution
 
 - TV: **Data from TVmaze** linked to https://www.tvmaze.com (footer).
-- Movies: TMDB attribution and terms apply when movie features are implemented.
+- Movies: TMDB attribution and terms apply when Movies mode is used (footer / extension).
 
 ## License
 

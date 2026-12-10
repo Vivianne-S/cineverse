@@ -24,18 +24,20 @@ export function renderResults(shows, resultsGrid, resultsEmpty, options) {
   }
 
   const hasSearched = Boolean(options && options.hasSearched === true);
+  const resultsKind =
+    options && options.resultsKind === "movie" ? "movie" : "tv";
 
   removeSkeletonCards(resultsGrid);
   removeResultCards(resultsGrid);
 
   if (!Array.isArray(shows) || shows.length === 0) {
-    updateResultsEmptyState(resultsEmpty, hasSearched);
+    updateResultsEmptyState(resultsEmpty, hasSearched, resultsKind);
     resultsEmpty.hidden = false;
     return;
   }
 
   resultsEmpty.hidden = true;
-  updateResultsEmptyState(resultsEmpty, false);
+  updateResultsEmptyState(resultsEmpty, false, resultsKind);
 
   const onCardStorageFailure =
     options && typeof options.onCardStorageFailure === "function"

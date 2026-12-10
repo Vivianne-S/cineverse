@@ -1,10 +1,11 @@
+import { getMovieById } from "../api/tmdb.js";
 import { getShowById } from "../api/tvmaze.js";
 import { loadEpisodes } from "../episodes.js";
 import {
   initDetailsWatchlistButton,
   updateDetailsWatchlistButton,
 } from "../watchlist.js";
-import { SHOW_API_ERROR_MESSAGE } from "./constants.js";
+import { getShowApiErrorMessage } from "./constants.js";
 import { renderShowDetail } from "./renderShow.js";
 import {
   setEpisodesSectionVisible,
@@ -14,26 +15,30 @@ import {
 
 let isShowLoadInProgress = false;
 
-export async function loadShowDetails(showId, elements) {
+export async function loadShowDetails(showId, mediaType, elements) {
   if (isShowLoadInProgress) {
     return;
   }
 
+  const isMovie = mediaType === "movie";
+
   isShowLoadInProgress = true;
-  setShowLoading(true, elements);
+  setShowLoading(true, elements, mediaType);
 
   try {
-    const show = await getShowById(showId);
+    const show = isMovie ? await getMovieById(showId) : await getShowById(showId);
     renderShowDetail(show, elements);
     initDetailsWatchlistButton(elements.watchlistButton);
     updateDetailsWatchlistButton(show, elements.watchlistButton);
-    setEpisodesSectionVisible(true, elements);
-    void loadEpisodes(showId);
+    setEpisodesSectionVisible(!isMovie, elements);
+    if (!isMovie) {
+      void loadEpisodes(showId);
+    }
   } catch (error) {
     console.error("Cineverse show details failed:", error);
-    showShowApiError(elements, SHOW_API_ERROR_MESSAGE);
+    showShowApiError(elements, getShowApiErrorMessage(mediaType));
   } finally {
-    setShowLoading(false, elements);
+    setShowLoading(false, elements, mediaType);
     isShowLoadInProgress = false;
   }
 }

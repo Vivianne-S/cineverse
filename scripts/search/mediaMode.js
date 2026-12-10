@@ -1,7 +1,9 @@
 import { returnToBrowse } from "./backToBrowse.js";
-import { getSearchContext } from "./searchContext.js";
-import { syncTvBrowseVisibility } from "./browseVisibility.js";
+import { getMovieSearchContext, getSearchContext } from "./searchContext.js";
+import { syncBrowseVisibility } from "./browseVisibility.js";
 import { scrollToSearchSection } from "./scroll.js";
+import { readSearchMediaMode, saveSearchMediaMode } from "../storage.js";
+import { loadGenreFilterOptionsAndRefreshBrowse } from "./browseFilters.js";
 
 const MODES = ["tv", "movies"];
 
@@ -69,15 +71,6 @@ function setPanelVisible(panelId, visible) {
   panel.hidden = !visible;
 }
 
-function updateSearchFilters(mode) {
-  const filters = document.querySelector(".search-form__filters");
-  if (!filters) {
-    return;
-  }
-
-  filters.hidden = mode !== "tv";
-}
-
 export function syncMediaModeUi() {
   const mode = mediaModeState.mode;
   const isTv = mode === "tv";
@@ -85,10 +78,9 @@ export function syncMediaModeUi() {
   setPanelVisible("search-panel-tv", isTv);
   setPanelVisible("search-panel-movies", !isTv);
   updateSearchCopy(mode);
-  updateSearchFilters(mode);
   setNavActive(mode);
 
-  syncTvBrowseVisibility();
+  syncBrowseVisibility();
 }
 
 export function setMediaMode(mode, options = {}) {
@@ -96,19 +88,33 @@ export function setMediaMode(mode, options = {}) {
     return;
   }
 
-  if (mediaModeState.mode === "tv") {
-    const searchForm = document.getElementById("search-form");
-    const context = getSearchContext(searchForm);
+  const searchForm = document.getElementById("search-form");
+  if (searchForm) {
+    const context =
+      mediaModeState.mode === "movies"
+        ? getMovieSearchContext(searchForm)
+        : getSearchContext(searchForm);
+
     if (context) {
       returnToBrowse(context);
     }
   }
 
   mediaModeState.mode = mode;
+  saveSearchMediaMode(mode);
   syncMediaModeUi();
+
+  void loadGenreFilterOptionsAndRefreshBrowse(mode, { preserveSelection: false });
 
   if (options.scrollToSearch !== false) {
     scrollToSearchSection();
+  }
+}
+
+function restorePersistedMediaMode() {
+  const savedMode = readSearchMediaMode();
+  if (savedMode === "tv" || savedMode === "movies") {
+    mediaModeState.mode = savedMode;
   }
 }
 
@@ -128,5 +134,6 @@ export function initMediaModeNavigation() {
     });
   });
 
+  restorePersistedMediaMode();
   syncMediaModeUi();
 }

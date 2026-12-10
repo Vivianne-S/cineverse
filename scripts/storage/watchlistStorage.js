@@ -1,6 +1,11 @@
 import { STORAGE_KEYS, getLocalStorage } from "./storageKeys.js";
+import { normalizeMediaType } from "./mediaTypeStorage.js";
 import { isValidShowId } from "./showIdStorage.js";
 import { hasValidImageUrl, resolveTitle } from "../showDisplay.js";
+
+function watchlistItemKey(item) {
+  return `${normalizeMediaType(item.mediaType)}:${item.id}`;
+}
 
 function normalizeWatchlistItem(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -17,8 +22,9 @@ function normalizeWatchlistItem(raw) {
     typeof raw.image === "string" && hasValidImageUrl(raw.image)
       ? raw.image.trim()
       : null;
+  const mediaType = normalizeMediaType(raw.mediaType);
 
-  return { id, name, image };
+  return { id, name, image, mediaType };
 }
 
 export function readWatchlist() {
@@ -43,14 +49,20 @@ export function readWatchlist() {
   }
 
   const items = [];
-  const seenIds = new Set();
+  const seenKeys = new Set();
 
   parsed.forEach((entry) => {
     const item = normalizeWatchlistItem(entry);
-    if (!item || seenIds.has(item.id)) {
+    if (!item) {
       return;
     }
-    seenIds.add(item.id);
+
+    const key = watchlistItemKey(item);
+    if (seenKeys.has(key)) {
+      return;
+    }
+
+    seenKeys.add(key);
     items.push(item);
   });
 
@@ -71,13 +83,17 @@ function writeWatchlist(items) {
   }
 }
 
-export function isShowInWatchlist(showId) {
+export function isShowInWatchlist(showId, mediaType = "tv") {
   if (!isValidShowId(showId)) {
     return false;
   }
 
   const id = typeof showId === "number" ? showId : Number(showId);
-  return readWatchlist().some((item) => item.id === id);
+  const type = normalizeMediaType(mediaType);
+
+  return readWatchlist().some(
+    (item) => item.id === id && normalizeMediaType(item.mediaType) === type,
+  );
 }
 
 export function addShowToWatchlist(show) {
@@ -87,7 +103,8 @@ export function addShowToWatchlist(show) {
   }
 
   const items = readWatchlist();
-  if (items.some((entry) => entry.id === item.id)) {
+  const key = watchlistItemKey(item);
+  if (items.some((entry) => watchlistItemKey(entry) === key)) {
     return { ok: false, error: "duplicate" };
   }
 
@@ -100,14 +117,17 @@ export function addShowToWatchlist(show) {
   return { ok: true, item };
 }
 
-export function removeShowFromWatchlist(showId) {
+export function removeShowFromWatchlist(showId, mediaType = "tv") {
   if (!isValidShowId(showId)) {
     return { ok: false, error: "invalid-id" };
   }
 
   const id = typeof showId === "number" ? showId : Number(showId);
+  const type = normalizeMediaType(mediaType);
   const items = readWatchlist();
-  const next = items.filter((entry) => entry.id !== id);
+  const next = items.filter(
+    (entry) => !(entry.id === id && normalizeMediaType(entry.mediaType) === type),
+  );
 
   if (next.length === items.length) {
     return { ok: false, error: "not-found" };

@@ -2,6 +2,7 @@ import {
   buildShowDetailsHref,
   isValidShowId,
   markSearchRestorePending,
+  saveSearchMediaMode,
   saveSelectedShowId,
 } from "../storage.js";
 import { isPositiveInteger } from "../validation.js";
@@ -85,21 +86,28 @@ export function createShowCard(show, options = {}) {
 
   const link = document.createElement("a");
   link.classList.add("show-card", "show-card--link");
-  link.href = buildShowDetailsHref(show.id, options.searchQuery ?? "");
-  link.dataset.showId = String(show.id);
 
   const titleText = resolveTitle(show.name);
+  const isMovie = show.mediaType === "movie";
+
+  const mediaType = isMovie ? "movie" : "tv";
+
+  link.href = buildShowDetailsHref(show.id, options.searchQuery ?? "", mediaType);
+  link.dataset.showId = String(show.id);
+  link.dataset.mediaType = mediaType;
+
   link.setAttribute("aria-label", `View details for ${titleText}`);
 
   appendShowCardContent(link, show);
 
   link.addEventListener("click", (event) => {
     if (isModifiedCardNavigation(event)) {
-      saveSelectedShowId(show.id);
+      saveSelectedShowId(show.id, mediaType);
+      saveSearchMediaMode(isMovie ? "movies" : "tv");
       return;
     }
 
-    const result = saveSelectedShowId(show.id);
+    const result = saveSelectedShowId(show.id, mediaType);
     if (!result.ok) {
       event.preventDefault();
       if (onStorageFailure) {
@@ -110,6 +118,7 @@ export function createShowCard(show, options = {}) {
       return;
     }
 
+    saveSearchMediaMode(isMovie ? "movies" : "tv");
     markSearchRestorePending();
   });
 

@@ -1150,6 +1150,14 @@ button.nav-link {
   margin-top: var(--space-4);
 }
 
+.search-form__filters-hint {
+  flex: 1 1 100%;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-base);
+}
+
 .search-form__filter {
   flex: 1 1 9.5rem;
   max-width: 14rem;

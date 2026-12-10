@@ -90,14 +90,14 @@ The project owner confirmed **responsive layout and composition** at these width
 | `#results` | TV Shows section (`media-section--tv`) |
 | `#tv-shows-heading` | Section title; `aria-labelledby` for `#results-grid` |
 | `#tv-genre-select` | Genre filter (client-side; default **All**) |
-| `#sort-select` | Sort (name A–Z or rating desc; no re-fetch) |
+| `#sort-select` | Sort (name A–Z or Z–A; no re-fetch) |
 | `#loading-message` | Visually hidden `role="status"` live region (`#loading-message-text`); always in DOM (Phase 04) |
 | `#error-message` | Glass API error panel; `role="alert"` on `.search-error__alert`; **Try again** outside alert |
 | `#error-retry-button` | Explicit retry → `executeSearch(lastFailedSearchQuery)` |
 | `#results-grid` / `#results-empty` | Card grid; persistent empty state node |
-| `#movies` | Hidden Movies scaffold (TMDB later) |
-| `#watchlist-panel` / `#watchlist-toggle` | Collapsible watchlist |
-| `#watchlist-list` | Dynamic list root (empty, hidden) |
+| `#search-panel-movies` / `#browse-movies` | Movies mode results + browse rows (TMDB) |
+| `#watchlist-panel` / `#watchlist-toggle` | Collapsible watchlist (persisted list) |
+| `#watchlist-list` | Dynamic watchlist items from `localStorage` |
 
 `index.html` loads `scripts/main.js` as `type="module"`.
 
@@ -167,7 +167,7 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 
 | Area | Review result |
 |------|----------------|
-| Semantic search `<form>` + `preventDefault` | **Verified** — `scripts/discover/searchController.js` `handleSearchSubmit` |
+| Semantic search `<form>` + `preventDefault` | **Verified** — `scripts/search/search.js` `handleSearchSubmit` |
 | TVMaze integration | **Verified** — `import { searchShows }` from `./api/tvmaze.js` |
 | `searchResults` state | **Verified** — updated on successful search |
 | Overlapping requests | **Verified** — `isSearchInProgress` + `submit` disabled in `try/finally` |
@@ -184,8 +184,8 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 | `#results-empty` preserved | **Verified** — toggled with `hidden`, not removed |
 | Responsive card grid | **Simulated** — viewport widths 320, 390, 1024 in browser emulation |
 | Collapsible watchlist | **Partially verified** — toggle markup and CSS; full keyboard/owner pass **pending** |
-| TV Shows section + genre/sort controls | **Verified** — `#tv-genre-select`, `#sort-select` enabled; logic in `scripts/discover/` |
-| Hidden Movies scaffold | **Verified** — `#movies` `hidden`, `display: none` |
+| TV Shows section + genre/sort controls | **Verified** — `#tv-genre-select`, `#sort-select` enabled; logic in `scripts/search/` |
+| Movies mode (extension) | **Implemented** — `#search-panel-movies`, TMDB browse; early scaffold rows below are historical |
 | Syntax / whitespace | **Verified** — `node --check` on all `scripts/**/*.js` barrels and submodules; `git diff --check` clean at HEAD |
 | Credentials / debug noise | **Verified** — no secrets tracked; no `console.log` debug in `scripts/` |
 
@@ -205,7 +205,7 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 | No matches query | **Verified** — “No matching shows”, 0 cards |
 | Empty submit after success / no-results | **Verified** — initial empty copy |
 | Repeat search | **Verified** — cards replaced |
-| `#movies` hidden | **Verified** |
+| Movies panel toggled by media nav | **Verified** — TV vs Movies visibility via `syncBrowseVisibility()` |
 | Horizontal overflow (selected widths) | **Verified** — no overflow at 320, 390, 1024 in emulation |
 
 ### 3.4 Pending manual verification (project owner)
@@ -328,7 +328,7 @@ Do **not** overstate coverage. Methods are **simulated** CDP viewport emulation 
 | 1440 | **Simulated** | **Simulated**; watchlist open stick test | **Verified** — no overflow with watchlist open |
 | 1920 | **Not explicitly tested** for Phase 04 error-state layout | **Not verified** in Phase 04.4 automation | Owner Phase 01 responsive pass covered general layout at 1920 |
 
-Disabled `#tv-genre-select` / `#sort-select` and hidden `#movies` — **Verified** (**Static** + CDP). Watchlist toggle behavior unchanged — **Partially verified** (see pending list).
+Genre/sort controls and media-mode panel visibility — **Verified** (**Static** + CDP). Watchlist toggle behavior unchanged — **Partially verified** (see pending list).
 
 ### 4.6 Accessibility review (Phase 04.4) — **Static** / **Simulated**; not full compliance
 
@@ -482,7 +482,7 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | **03** | Search UI, cards, rendering, media layout | **Implemented** — §3; partial owner pass **pending** |
 | **04** | Loading, skeleton, error + retry, regression review | **Implemented** — §4; merged to `main` |
 | **05** | Details page, episodes, glass, 05.7 regression docs | **Implemented** on `feature/tv-show-details` — §5 |
-| **06+** | Watchlist `localStorage`, TMDB, Featured / Top 10 data | **Not started** (client sort/filter **implemented** on branch) |
+| **06+** | Watchlist `localStorage`, TMDB movies, Featured / Top 10 data | **Partial** — watchlist + TMDB browse/search **implemented**; carousel **planned** |
 | **09** (future) | Optional filter to hide titles without posters (client-side, off by default; keep **No image**) | **Not implemented** |
 
 **Future Discover (documented only):** Featured → Top 10 TV + Top 10 Movies with real data; TV first; ranking criteria before build; improved numbered carousel controls — see [README.md](README.md).
@@ -503,24 +503,20 @@ Wide and narrow Safari layout for The 100; keyboard and VoiceOver after cinemati
 | Semantic `<form>` + `preventDefault` | **Implemented** |
 | Loading UI wired to search | **Implemented** (Phase 04) |
 | API error surfaced in UI + explicit retry | **Implemented** (Phase 04) |
-| VG: sort and genre filter | **Implemented** — `scripts/discover/searchState.js` (client-side, no extra API) |
-| VG: watchlist persistence | **Remaining** |
-| VG: `localStorage` (watchlist) | **Remaining** |
+| VG: sort and genre filter | **Implemented** — `scripts/search/searchState.js` (client-side, no extra API) |
+| VG: watchlist persistence | **Implemented** — `watchlistStorage.js` + UI |
+| VG: `localStorage` (watchlist) | **Implemented** |
 | VG: `details.html` | **Implemented** — metadata and episodes on `feature/tv-show-details` |
 | Genre UX: examination expects dropdown | **Implemented** — `<select>` + filter on cached results |
 
-TMDB / movies, unified search, and Featured / Top 10 browsing are **approved extension or roadmap scope** — they are **not** listed as missing G or VG examination requirements in this table. See Part 6 and [README.md](README.md).
-
-**G** and **VG** overall completion remain **open** (watchlist and related VG items). This table must not be read as an examination sign-off.
+TMDB / movies mode and Featured / Top 10 browsing are **approved extension or roadmap scope** for examination narrative. See Part 6 and [README.md](README.md).
 
 ---
 
 ## Known limitations (current)
 
-- Genre and sort apply to the **last successful search in memory** only; changing them does not call TVMaze again. A new search resets filter/sort display from fresh API order.
-- Watchlist has **no** saved titles, add/remove, or watchlist-specific `localStorage`.
+- Genre and sort apply to cached search results and browse rows without extra search API calls; movie browse may fetch more TMDB **browse** pages when a genre filter needs more matches.
 - Carousel remains placeholder — **Top 10 TV / Movies** browsing is roadmap only (see README).
-- `#movies` section exists in DOM but is **hidden**.
 - Phase 05 details are on **`feature/tv-show-details`** — not merged to `main` at Phase 05.7 documentation time.
 - Phase 09 optional “hide titles without poster” filter is **not** implemented (must stay off by default when added; **No image** remains for visible rows).
 

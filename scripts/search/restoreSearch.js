@@ -2,11 +2,14 @@ import {
   clearSearchRestorePending,
   consumeSearchRestorePending,
   isSearchRestorePending,
+  readSearchMediaMode,
   readSearchQuery,
 } from "../storage.js";
-import { getSearchContext } from "./searchContext.js";
+import { getActiveSearchContext } from "./searchContext.js";
 import { isSearchApiErrorVisible } from "./searchErrors.js";
-import { syncTvBrowseVisibility } from "./browseVisibility.js";
+import { loadGenreFilterOptionsAndRefreshBrowse } from "./browseFilters.js";
+import { mediaModeState, syncMediaModeUi, getMediaMode } from "./mediaMode.js";
+import { syncBrowseVisibility } from "./browseVisibility.js";
 import { executeSearch, renderDisplayedResults } from "./search.js";
 import { buildDisplayedShows, searchState } from "./searchState.js";
 
@@ -63,6 +66,16 @@ function searchUiMatchesCompletedSearch(context, query) {
   return false;
 }
 
+function restoreSearchMediaMode() {
+  const savedMode = readSearchMediaMode();
+  if (savedMode !== "tv" && savedMode !== "movies") {
+    return;
+  }
+
+  mediaModeState.mode = savedMode;
+  syncMediaModeUi();
+}
+
 async function handleSearchPageShow(searchForm) {
   if (!isSearchRestorePending()) {
     return;
@@ -74,7 +87,12 @@ async function handleSearchPageShow(searchForm) {
     return;
   }
 
-  const context = getSearchContext(searchForm);
+  restoreSearchMediaMode();
+  void loadGenreFilterOptionsAndRefreshBrowse(getMediaMode(), {
+    preserveSelection: false,
+  });
+
+  const context = getActiveSearchContext(searchForm);
   if (!context) {
     return;
   }
@@ -82,7 +100,7 @@ async function handleSearchPageShow(searchForm) {
   const query = savedQuery.trim();
 
   if (searchUiMatchesCompletedSearch(context, query)) {
-    syncTvBrowseVisibility();
+    syncBrowseVisibility();
     clearSearchRestorePending();
     return;
   }
@@ -90,7 +108,7 @@ async function handleSearchPageShow(searchForm) {
   if (memoryMatchesCompletedSearch(context, query)) {
     searchState.hasCompletedSearch = true;
     renderDisplayedResults(context);
-    syncTvBrowseVisibility();
+    syncBrowseVisibility();
     clearSearchRestorePending();
     return;
   }
