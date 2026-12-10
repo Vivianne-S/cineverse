@@ -1,5 +1,19 @@
 import { getShowsPage } from "../api/tvmaze.js";
-import { createShowCard, createSkeletonCard } from "../render.js";
+import {
+  pickLatestShows,
+  pickTopRatedShows,
+} from "./browseEditorial.js";
+import {
+  appendShowCardsToBrowseTrack,
+  BROWSE_BATCH_SIZE,
+  clearBrowseTrack,
+  dedupeMediaById,
+  renderBrowseSkeletonRow,
+  renderBrowseTrackError,
+  revealAppendedBrowseCards,
+  setBrowseLoadMoreBusy,
+  setBrowseLoadMoreStatus,
+} from "./browseRowDom.js";
 import {
   applyGenreAndSort,
   filterShowsByGenre,
@@ -7,11 +21,7 @@ import {
 } from "./searchState.js";
 import { showCardNavigationError } from "./searchErrors.js";
 
-const BROWSE_BATCH_SIZE = 12;
 const INITIAL_PAGE_COUNT = 2;
-const SKELETON_COUNT = 6;
-const LOAD_MORE_LABEL = "Load more";
-const LOADING_MORE_LABEL = "Loading…";
 
 const browseCatalogState = {
   catalog: [],
@@ -53,101 +63,8 @@ export function refreshTvBrowseFromFilters() {
   );
 }
 
-function dedupeShows(shows) {
-  const seen = new Set();
-  return shows.filter((show) => {
-    if (seen.has(show.id)) {
-      return false;
-    }
-    seen.add(show.id);
-    return true;
-  });
-}
-
-function pickTopRatedShows(shows, limit) {
-  return [...shows]
-    .filter((show) => Number.isFinite(show.rating))
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, limit);
-}
-
-function pickLatestShows(shows, limit) {
-  return [...shows]
-    .filter((show) => typeof show.premiered === "string" && show.premiered.length > 0)
-    .sort((a, b) => b.premiered.localeCompare(a.premiered))
-    .slice(0, limit);
-}
-
 function pickAllTvShows(shows, limit) {
   return applyGenreAndSort(shows).slice(0, limit);
-}
-
-function clearBrowseTrack(track) {
-  track.replaceChildren();
-  track.removeAttribute("data-loading");
-}
-
-function renderSkeletonRow(track) {
-  clearBrowseTrack(track);
-  track.dataset.loading = "true";
-  for (let index = 0; index < SKELETON_COUNT; index += 1) {
-    track.append(createSkeletonCard());
-  }
-}
-
-function getTrackShowIds(track) {
-  const ids = new Set();
-  track.querySelectorAll(".show-card[data-show-id]").forEach((card) => {
-    const id = Number.parseInt(card.dataset.showId ?? "", 10);
-    if (Number.isInteger(id)) {
-      ids.add(id);
-    }
-  });
-  return ids;
-}
-
-function appendBrowseCards(track, shows, onStorageFailure) {
-  const shownIds = getTrackShowIds(track);
-  const fresh = shows.filter((show) => !shownIds.has(show.id));
-
-  for (const show of fresh) {
-    const card = createShowCard(show, {
-      searchQuery: "",
-      onStorageFailure,
-    });
-    card.setAttribute("role", "listitem");
-    track.append(card);
-  }
-
-  return fresh.length;
-}
-
-function revealAppendedBrowseCards(track, appendedCount) {
-  if (appendedCount <= 0) {
-    return;
-  }
-
-  const cards = track.querySelectorAll(".show-card[data-show-id]");
-  const firstNew = cards[cards.length - appendedCount];
-  if (firstNew) {
-    firstNew.scrollIntoView({
-      behavior: "smooth",
-      inline: "start",
-      block: "nearest",
-    });
-    return;
-  }
-
-  track.scrollTo({ left: track.scrollWidth, behavior: "smooth" });
-}
-
-function setLoadMoreStatus(row, message) {
-  if (!row.loadMoreStatus) {
-    return;
-  }
-
-  row.loadMoreStatus.textContent = message;
-  row.loadMoreStatus.hidden = message.length === 0;
 }
 
 function renderBrowseShows(track, shows, onStorageFailure) {
@@ -166,26 +83,10 @@ function renderBrowseShows(track, shows, onStorageFailure) {
     row.hidden = false;
   }
 
-  appendBrowseCards(track, shows, onStorageFailure);
-}
-
-function renderBrowseError(track, message) {
-  clearBrowseTrack(track);
-  const error = document.createElement("p");
-  error.className = "browse-row__empty browse-row__empty--error";
-  error.setAttribute("role", "status");
-  error.textContent = message;
-  track.append(error);
-}
-
-function setLoadMoreBusy(button, busy) {
-  if (!button) {
-    return;
-  }
-
-  button.disabled = busy;
-  button.setAttribute("aria-busy", busy ? "true" : "false");
-  button.textContent = busy ? LOADING_MORE_LABEL : LOAD_MORE_LABEL;
+  appendShowCardsToBrowseTrack(track, shows, {
+    searchQuery: "",
+    onStorageFailure,
+  });
 }
 
 function countAvailableForPick(row, displayLimit) {
@@ -223,7 +124,7 @@ async function fetchNextCatalogPage() {
     return false;
   }
 
-  browseCatalogState.catalog = dedupeShows([
+  browseCatalogState.catalog = dedupeMediaById([
     ...browseCatalogState.catalog,
     ...pageShows,
   ]);
@@ -251,7 +152,7 @@ async function loadInitialCatalog() {
   const pages = await Promise.all(
     Array.from({ length: INITIAL_PAGE_COUNT }, (_, index) => getShowsPage(index)),
   );
-  browseCatalogState.catalog = dedupeShows(pages.flat());
+  browseCatalogState.catalog = dedupeMediaById(pages.flat());
   browseCatalogState.nextPage = INITIAL_PAGE_COUNT;
   browseCatalogState.catalogExhausted = false;
 }
@@ -262,7 +163,7 @@ async function handleLoadMore(row, onStorageFailure) {
   }
 
   row.isLoadingMore = true;
-  setLoadMoreBusy(row.loadMoreButton, true);
+  setBrowseLoadMoreBusy(row.loadMoreButton, true);
 
   try {
     row.displayLimit += BROWSE_BATCH_SIZE;
@@ -272,7 +173,10 @@ async function handleLoadMore(row, onStorageFailure) {
       browseCatalogState.catalog,
       row.displayLimit,
     );
-    let appended = appendBrowseCards(row.track, picked, onStorageFailure);
+    let appended = appendShowCardsToBrowseTrack(row.track, picked, {
+      searchQuery: "",
+      onStorageFailure,
+    });
 
     while (
       appended === 0 &&
@@ -285,7 +189,10 @@ async function handleLoadMore(row, onStorageFailure) {
         browseCatalogState.catalog,
         row.displayLimit,
       );
-      appended = appendBrowseCards(row.track, expanded, onStorageFailure);
+      appended = appendShowCardsToBrowseTrack(row.track, expanded, {
+        searchQuery: "",
+        onStorageFailure,
+      });
       if (appended > 0 || browseCatalogState.catalogExhausted) {
         break;
       }
@@ -294,9 +201,9 @@ async function handleLoadMore(row, onStorageFailure) {
     updateLoadMoreButton(row);
     if (appended > 0) {
       revealAppendedBrowseCards(row.track, appended);
-      setLoadMoreStatus(row, `Loaded ${appended} more.`);
+      setBrowseLoadMoreStatus(row, `Loaded ${appended} more.`);
     } else {
-      setLoadMoreStatus(row, "No more titles to show right now.");
+      setBrowseLoadMoreStatus(row, "No more titles to show right now.");
     }
   } catch (error) {
     console.error("Cineverse browse load more failed:", error);
@@ -304,10 +211,10 @@ async function handleLoadMore(row, onStorageFailure) {
     if (row.loadMoreButton) {
       row.loadMoreButton.hidden = false;
     }
-    setLoadMoreStatus(row, "Could not load more. Try again.");
+    setBrowseLoadMoreStatus(row, "Could not load more. Try again.");
   } finally {
     row.isLoadingMore = false;
-    setLoadMoreBusy(row.loadMoreButton, false);
+    setBrowseLoadMoreBusy(row.loadMoreButton, false);
   }
 }
 
@@ -362,7 +269,7 @@ export function initBrowseCollections() {
   tvBrowseCatalogReady = false;
 
   for (const row of tracks) {
-    renderSkeletonRow(row.track);
+    renderBrowseSkeletonRow(row.track);
   }
 
   void loadInitialCatalog()
@@ -378,7 +285,7 @@ export function initBrowseCollections() {
       console.error("Cineverse browse collections failed:", error);
       const message = "Could not load browse collections. Try searching instead.";
       for (const row of tracks) {
-        renderBrowseError(row.track, message);
+        renderBrowseTrackError(row.track, message);
         if (row.loadMoreButton) {
           row.loadMoreButton.hidden = true;
         }
