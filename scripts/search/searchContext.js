@@ -1,14 +1,12 @@
-import { getMediaMode } from "./mediaMode.js";
-
-export function getSearchContext(searchForm, mode = getMediaMode()) {
-  const prefix = mode === "movies" ? "movies-" : "";
+// Samlar elementen som sökningen behöver. Film och TV delar samma resultatpanel.
+export function getSearchContext(searchForm) {
   const searchInput = document.getElementById("search-query");
   const submitButton = searchForm?.querySelector(".search-form__submit");
-  const resultsGrid = document.getElementById(`${prefix}results-grid`);
-  const resultsEmpty = document.getElementById(`${prefix}results-empty`);
-  const loadingMessage = document.getElementById(`${prefix}loading-message`);
-  const loadingMessageText = document.getElementById(`${prefix}loading-message-text`);
-  const retryButton = document.getElementById(`${prefix}error-retry-button`);
+  const resultsGrid = document.getElementById("results-grid");
+  const resultsEmpty = document.getElementById("results-empty");
+  const loadingMessage = document.getElementById("loading-message");
+  const loadingMessageText = document.getElementById("loading-message-text");
+  const retryButton = document.getElementById("error-retry-button");
 
   if (
     !searchForm ||
@@ -31,12 +29,6 @@ export function getSearchContext(searchForm, mode = getMediaMode()) {
     loadingMessage,
     loadingMessageText,
     retryButton,
-    ...(prefix && {
-      errorBoxId: "movies-error-message",
-      errorTextId: "movies-error-message-text",
-      errorQueryId: "movies-error-message-query",
-      errorHeadingId: "movies-error-message-heading",
-    }),
   };
 }
 

@@ -1,3 +1,4 @@
+// Sparar bevakningslistan i localStorage. ID och medietyp tillsammans skiljer en film från en serie med samma ID.
 import { STORAGE_KEYS, getLocalStorage } from "./storageKeys.js";
 import { normalizeMediaType } from "./mediaTypeStorage.js";
 import { isValidShowId } from "./showIdStorage.js";

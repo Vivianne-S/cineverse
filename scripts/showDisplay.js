@@ -1,3 +1,4 @@
+// Delar regler för titlar, genrer, bilder och betyg mellan kort och detaljsida. Betyget 0 behandlas som giltigt.
 export const FALLBACK_IMAGE = "No image";
 export const FALLBACK_GENRE = "No genre";
 export const FALLBACK_RATING = "No rating";

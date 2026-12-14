@@ -1,3 +1,4 @@
+// Visar återkoppling vid tom sökning, API-fel och problem med att spara ett titelval.
 import {
   API_ERROR_DESCRIPTION,
   CARD_NAVIGATION_ERROR_ID,
@@ -5,26 +6,6 @@ import {
   VALIDATION_ERROR_ID,
 } from "./searchConstants.js";
 import { getMediaMode } from "./mediaMode.js";
-
-function readErrorElements(context) {
-  if (context?.errorBoxId) {
-    return {
-      errorBox: document.getElementById(context.errorBoxId),
-      errorText: document.getElementById(context.errorTextId),
-      errorQuery: document.getElementById(context.errorQueryId),
-      retryButton: context.retryButton ?? null,
-      description: MOVIE_API_ERROR_DESCRIPTION,
-    };
-  }
-
-  return {
-    errorBox: document.getElementById("error-message"),
-    errorText: document.getElementById("error-message-text"),
-    errorQuery: document.getElementById("error-message-query"),
-    retryButton: document.getElementById("error-retry-button"),
-    description: API_ERROR_DESCRIPTION,
-  };
-}
 
 export function showValidationError(searchInput, message) {
   const validationBox = document.getElementById(VALIDATION_ERROR_ID);
@@ -58,19 +39,19 @@ export function hideValidationError(searchInput) {
   searchInput.removeAttribute("aria-describedby");
 }
 
-export function showSearchApiError(failedQuery, resultsEmpty, context = null) {
-  const { errorBox, errorText, errorQuery, retryButton, description } =
-    readErrorElements(context);
+export function showSearchApiError(failedQuery, resultsEmpty) {
+  const errorBox = document.getElementById("error-message");
+  const errorText = document.getElementById("error-message-text");
+  const errorQuery = document.getElementById("error-message-query");
 
   if (!errorBox || !errorText || !errorQuery) {
     return;
   }
 
-  errorText.textContent = description;
+  errorText.textContent = getMediaMode() === "movies"
+    ? MOVIE_API_ERROR_DESCRIPTION
+    : API_ERROR_DESCRIPTION;
   errorQuery.textContent = failedQuery;
-  if (retryButton) {
-    retryButton.disabled = false;
-  }
   errorBox.hidden = false;
 
   if (resultsEmpty) {
@@ -78,17 +59,8 @@ export function showSearchApiError(failedQuery, resultsEmpty, context = null) {
   }
 }
 
-function resolveCardNavigationErrorBox() {
-  const movieBox = document.getElementById("movies-card-navigation-error");
-  if (getMediaMode() === "movies" && movieBox) {
-    return movieBox;
-  }
-
-  return document.getElementById(CARD_NAVIGATION_ERROR_ID);
-}
-
 export function showCardNavigationError(message) {
-  const errorBox = resolveCardNavigationErrorBox();
+  const errorBox = document.getElementById(CARD_NAVIGATION_ERROR_ID);
   const errorText = errorBox?.querySelector(".card-navigation-error__text");
 
   if (!errorBox || !errorText) {
@@ -100,48 +72,20 @@ export function showCardNavigationError(message) {
 }
 
 export function hideCardNavigationError() {
-  [CARD_NAVIGATION_ERROR_ID, "movies-card-navigation-error"].forEach((id) => {
-    const errorBox = document.getElementById(id);
-    const errorText = errorBox?.querySelector(".card-navigation-error__text");
-
-    if (!errorBox || !errorText) {
-      return;
-    }
-
-    errorText.textContent = "";
-    errorBox.hidden = true;
-  });
-}
-
-function hideSearchApiErrorPanel(context = null) {
-  const { errorBox, errorText, errorQuery, retryButton } = readErrorElements(context);
-
-  if (!errorBox || !errorText || !errorQuery) {
-    return;
+  const box = document.getElementById(CARD_NAVIGATION_ERROR_ID);
+  if (box) {
+    box.hidden = true;
   }
-
-  errorText.textContent = "";
-  errorQuery.textContent = "";
-  if (retryButton) {
-    retryButton.disabled = false;
-  }
-  errorBox.hidden = true;
 }
 
 export function hideSearchApiError() {
-  hideSearchApiErrorPanel();
-  hideSearchApiErrorPanel({
-    errorBoxId: "movies-error-message",
-    errorTextId: "movies-error-message-text",
-    errorQueryId: "movies-error-message-query",
-    retryButton: document.getElementById("movies-error-retry-button"),
-  });
+  const box = document.getElementById("error-message");
+  if (box) {
+    box.hidden = true;
+  }
 }
 
 export function isSearchApiErrorVisible() {
-  const tvError = document.getElementById("error-message");
-  const movieError = document.getElementById("movies-error-message");
-  return Boolean(
-    (tvError && !tvError.hidden) || (movieError && !movieError.hidden),
-  );
+  const box = document.getElementById("error-message");
+  return Boolean(box && !box.hidden);
 }

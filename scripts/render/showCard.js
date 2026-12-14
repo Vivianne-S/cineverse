@@ -1,3 +1,4 @@
+// Bygger kort för katalog och sökning. Länken bär titelns ID och kan även bära frågan som gav träffen.
 import {
   buildShowDetailsHref,
   isValidShowId,
@@ -101,6 +102,7 @@ export function createShowCard(show, options = {}) {
   appendShowCardContent(link, show);
 
   link.addEventListener("click", (event) => {
+    // Ctrl- och Cmd-klick kan följa länken direkt eftersom URL:en innehåller titelns ID.
     if (isModifiedCardNavigation(event)) {
       saveSelectedShowId(show.id, mediaType);
       saveSearchMediaMode(isMovie ? "movies" : "tv");

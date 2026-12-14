@@ -1,3 +1,4 @@
+// Startar Discover. Formuläret, flikarna och bevakningslistan kopplas här till sina egna funktioner.
 import { initSearchPageLifecycle } from "./search/restoreSearch.js";
 import { handleRetryClick, handleSearchSubmit } from "./search/search.js";
 import {
@@ -8,7 +9,7 @@ import { initBrowseCollections, initBrowseMovies } from "./search/browse.js";
 import { initSearchBackNavigation } from "./search/backToBrowse.js";
 import { getMediaMode, initMediaModeNavigation } from "./search/mediaMode.js";
 import { initResultsControls } from "./search/resultControls.js";
-import { loadGenreFilterOptionsAndRefreshBrowse } from "./search/genreFilterOptions.js";
+import { updateGenreFilter } from "./search/genreFilterOptions.js";
 import { initWatchlistPanel } from "./watchlistPanel.js";
 import { initWatchlistList } from "./watchlist.js";
 
@@ -32,20 +33,14 @@ function init() {
     retryButton.addEventListener("click", handleRetryClick);
   }
 
-  const movieRetryButton = document.getElementById("movies-error-retry-button");
-  if (movieRetryButton) {
-    movieRetryButton.addEventListener("click", handleRetryClick);
-  }
-
   initWatchlistPanel();
   initWatchlistList();
+
   initBrowseCollections();
   initBrowseMovies();
   initSearchBackNavigation();
   initMediaModeNavigation();
-  void loadGenreFilterOptionsAndRefreshBrowse(getMediaMode(), {
-    preserveSelection: false,
-  });
+  updateGenreFilter(getMediaMode());
   initResultsControls(searchForm);
   initSearchPageLifecycle(searchForm);
 }

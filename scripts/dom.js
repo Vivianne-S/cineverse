@@ -1,3 +1,4 @@
+// Skriver text till ett befintligt element och väljer reservtext för saknad metadata.
 export function setTextContent(element, message) {
   if (!element) {
     return;

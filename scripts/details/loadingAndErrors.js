@@ -1,3 +1,4 @@
+// Visar laddning och fel för själva titeln. Avsnittsdelen har egna tillstånd.
 import { getLoadingStatusMessage } from "./constants.js";
 
 export function setEpisodesSectionVisible(visible, elements) {

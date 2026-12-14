@@ -1,3 +1,4 @@
+// Sparar sökfrågan och flaggan för återställning i sessionStorage för den aktuella fliken.
 import {
   RESTORE_FLAG_VALUE,
   STORAGE_KEYS,
@@ -38,7 +39,6 @@ export function clearSearchQuery() {
   try {
     storage.removeItem(STORAGE_KEYS.SEARCH_QUERY);
   } catch {
-    // Ignore cleanup failures.
   }
 }
 
@@ -120,6 +120,7 @@ export function consumeSearchRestorePending() {
   }
 }
 
+// Städning av flaggan är frivillig när webbläsaren blockerar sessionslagring.
 export function clearSearchRestorePending() {
   const storage = getSessionStorage();
   if (!storage) {
@@ -129,6 +130,6 @@ export function clearSearchRestorePending() {
   try {
     storage.removeItem(STORAGE_KEYS.SEARCH_RESTORE_ON_LOAD);
   } catch {
-    // Ignore cleanup failures.
+
   }
 }

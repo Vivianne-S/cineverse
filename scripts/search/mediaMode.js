@@ -1,9 +1,12 @@
+// Flikvalet styr vilket API, vilka texter, vilka genrer och vilken katalog Discover använder.
 import { returnToBrowse } from "./backToBrowse.js";
 import { getSearchContext } from "./searchContext.js";
-import { syncBrowseVisibility } from "./browseVisibility.js";
-import { scrollToSearchSection } from "./scroll.js";
+import { isSearchResultsViewActive, syncBrowseVisibility } from "./browseVisibility.js";
+import { scrollToSearchSection, updateSearchHash } from "./scroll.js";
 import { readSearchMediaMode, saveSearchMediaMode } from "../storage.js";
-import { loadGenreFilterOptionsAndRefreshBrowse } from "./genreFilterOptions.js";
+import { updateGenreFilter } from "./genreFilterOptions.js";
+import { searchState } from "./searchState.js";
+import { closeWatchlistPanel } from "../watchlistPanel.js";
 
 const MODES = ["tv", "movies"];
 
@@ -30,6 +33,25 @@ function isMediaMode(value) {
 
 export function getMediaMode() {
   return mediaModeState.mode;
+}
+
+function scrollDiscoverToTop() {
+  closeWatchlistPanel();
+  scrollToSearchSection();
+  updateSearchHash();
+}
+
+
+// Ett nytt klick på den valda fliken visar katalogen igen och skrollar tillbaka till sökformuläret.
+function revisitActiveMediaMode() {
+  const searchForm = document.getElementById("search-form");
+  const context = searchForm ? getSearchContext(searchForm) : null;
+
+  if (context && isSearchResultsViewActive()) {
+    returnToBrowse(context);
+  }
+
+  scrollDiscoverToTop();
 }
 
 function setNavActive(mode) {
@@ -62,21 +84,12 @@ function updateSearchCopy(mode) {
   }
 }
 
-function setPanelVisible(panelId, visible) {
-  const panel = document.getElementById(panelId);
-  if (!panel) {
-    return;
-  }
-
-  panel.hidden = !visible;
-}
-
 export function syncMediaModeUi() {
   const mode = mediaModeState.mode;
-  const isTv = mode === "tv";
-
-  setPanelVisible("search-panel-tv", isTv);
-  setPanelVisible("search-panel-movies", !isTv);
+  const title = document.getElementById("results-title");
+  if (title) {
+    title.textContent = mode === "tv" ? "TV Shows" : "Movies";
+  }
   updateSearchCopy(mode);
   setNavActive(mode);
 
@@ -84,13 +97,20 @@ export function syncMediaModeUi() {
 }
 
 export function setMediaMode(mode, options = {}) {
-  if (!isMediaMode(mode) || mode === mediaModeState.mode) {
+  if (!isMediaMode(mode) || searchState.isSearchInProgress) {
+    return;
+  }
+
+  if (mode === mediaModeState.mode) {
+    if (options.scrollToSearch !== false) {
+      revisitActiveMediaMode();
+    }
     return;
   }
 
   const searchForm = document.getElementById("search-form");
   if (searchForm) {
-    const context = getSearchContext(searchForm, mediaModeState.mode);
+    const context = getSearchContext(searchForm);
 
     if (context) {
       returnToBrowse(context);
@@ -101,10 +121,10 @@ export function setMediaMode(mode, options = {}) {
   saveSearchMediaMode(mode);
   syncMediaModeUi();
 
-  void loadGenreFilterOptionsAndRefreshBrowse(mode, { preserveSelection: false });
+  updateGenreFilter(mode);
 
   if (options.scrollToSearch !== false) {
-    scrollToSearchSection();
+    scrollDiscoverToTop();
   }
 }
 

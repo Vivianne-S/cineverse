@@ -1,3 +1,4 @@
+// Detaljknappen lägger till eller tar bort titlar. Discover läser samma sparade lista och ritar den i panelen.
 import { buildShowDetailsHref } from "./storage.js";
 import {
   addShowToWatchlist,

@@ -1,3 +1,4 @@
+// Tillbakalänken sparar sökfrågan i flikens session så att Discover kan återställa sökningen.
 import {
   clearSearchRestorePending,
   clearSearchQuery,

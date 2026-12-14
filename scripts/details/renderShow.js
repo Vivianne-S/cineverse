@@ -1,3 +1,4 @@
+// Fyller detaljsidans HTML med normaliserad data. Samma funktion visar både filmer och serier.
 import {
   FALLBACK_LANGUAGE,
   FALLBACK_PREMIERE,

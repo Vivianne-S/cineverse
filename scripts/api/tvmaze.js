@@ -1,24 +1,8 @@
+// Hämtar serier, metadata och avsnitt från TVMaze och lämnar tillbaka data som gränssnittet kan rendera.
+import { fetchJson } from "./fetchJson.js";
 import { isPositiveInteger } from "../validation.js";
 
 const TVMAZE_BASE_URL = "https://api.tvmaze.com";
-
-async function fetchJson(url) {
-  let response;
-
-  try {
-    response = await fetch(url);
-  } catch (error) {
-    // fetch failed before a response (offline, DNS, etc.)
-    const message = error instanceof Error ? error.message : "Network request failed";
-    throw new Error(`TVMaze network error: ${message}`);
-  }
-
-  if (!response.ok) {
-    throw new Error(`TVMaze request failed: ${response.status} ${response.statusText}`);
-  }
-
-  return response.json();
-}
 
 function mapShowSummary(show) {
   if (!show || typeof show !== "object") {
@@ -49,7 +33,7 @@ export async function getShowsPage(page) {
   }
 
   const url = `${TVMAZE_BASE_URL}/shows?page=${page}`;
-  const data = await fetchJson(url);
+  const data = await fetchJson(url, "TVMaze");
 
   if (!Array.isArray(data)) {
     throw new Error("TVMaze shows page returned an unexpected response format");
@@ -98,7 +82,7 @@ export async function getShowById(id) {
   }
 
   const url = `${TVMAZE_BASE_URL}/shows/${id}`;
-  const data = await fetchJson(url);
+  const data = await fetchJson(url, "TVMaze");
   const detail = mapShowDetail(data);
 
   if (detail.id !== id) {
@@ -122,7 +106,7 @@ export async function getEpisodes(showId) {
   }
 
   const url = `${TVMAZE_BASE_URL}/shows/${showId}/episodes`;
-  const data = await fetchJson(url);
+  const data = await fetchJson(url, "TVMaze");
 
   if (!Array.isArray(data)) {
     throw new Error("TVMaze episodes response is not an array");
@@ -136,33 +120,6 @@ export async function getEpisodes(showId) {
     .map((episode) => mapEpisode(episode));
 }
 
-const TVMAZE_GENRE_SAMPLE_PAGE_COUNT = 8;
-
-/** TVMaze has no genre list endpoint — sample show pages and collect unique genres. */
-export async function getTvMazeGenreNames() {
-  const pages = await Promise.all(
-    Array.from({ length: TVMAZE_GENRE_SAMPLE_PAGE_COUNT }, (_, index) =>
-      getShowsPage(index),
-    ),
-  );
-
-  const genres = new Set();
-
-  pages.flat().forEach((show) => {
-    if (!Array.isArray(show.genres)) {
-      return;
-    }
-
-    show.genres.forEach((genre) => {
-      if (typeof genre === "string" && genre.trim().length > 0) {
-        genres.add(genre.trim());
-      }
-    });
-  });
-
-  return [...genres].sort((a, b) => a.localeCompare(b, "en"));
-}
-
 export async function searchShows(query) {
   if (typeof query !== "string") {
     throw new Error("Search query must be a string");
@@ -174,13 +131,12 @@ export async function searchShows(query) {
   }
 
   const url = `${TVMAZE_BASE_URL}/search/shows?q=${encodeURIComponent(trimmed)}`;
-  const data = await fetchJson(url);
+  const data = await fetchJson(url, "TVMaze");
 
   if (!Array.isArray(data)) {
     throw new Error("TVMaze search returned an unexpected response format");
   }
 
-  // TVMaze returns [] when there are no matches — not an error
   return data
     .filter(
       (entry) =>

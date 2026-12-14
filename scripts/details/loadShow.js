@@ -1,3 +1,4 @@
+// Hämtar metadata från rätt API. För en serie startar den separata avsnittshämtningen när metadata visas.
 import { getMovieById } from "../api/tmdb.js";
 import { getShowById } from "../api/tvmaze.js";
 import { loadEpisodes } from "../episodes/loadEpisodes.js";
