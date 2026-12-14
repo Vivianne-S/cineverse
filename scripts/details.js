@@ -1,3 +1,4 @@
+// Startar detaljsidan. Lagringsmodulen väljer titelns ID och typ innan sidan ber om metadata.
 import { initBackNavigation } from "./details/backNavigation.js";
 import { getPageErrorMessages } from "./details/constants.js";
 import { loadShowDetails } from "./details/loadShow.js";

@@ -1,3 +1,4 @@
+// Samlar lagringsfunktionerna som sidorna importerar. Varje lagringsmodul hanterar sin egen data.
 export {
   clearSearchRestorePending,
   clearSearchQuery,

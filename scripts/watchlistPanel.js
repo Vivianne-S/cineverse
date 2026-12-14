@@ -1,3 +1,4 @@
+// Öppnar och stänger bevakningslistan och håller fokus och aria-expanded i synk med panelens läge.
 const WATCHLIST_CLOSE_MS = 300;
 
 let isWatchlistOpen = false;

@@ -1,3 +1,4 @@
+// Filtrerar och sorterar titlar som redan är hämtade. Samma regler gäller för sökresultat och katalog.
 import { genreLabelMatchesShowGenre } from "./genreListCleanup.js";
 import { getSearchContext } from "./searchContext.js";
 import { renderDisplayedResults } from "./search.js";
@@ -70,8 +71,6 @@ export function applyGenreAndSort(shows) {
 export function buildDisplayedShows() {
   return applyGenreAndSort(searchState.searchResults);
 }
-
-export { filterShowsByGenre };
 
 export function initResultsControls(searchForm) {
   const genreSelect = document.getElementById("tv-genre-select");

@@ -1,3 +1,4 @@
+// Håller isär typen på den valda titeln och den aktiva fliken i Discover.
 import { STORAGE_KEYS, getLocalStorage, getSessionStorage } from "./storageKeys.js";
 
 export const MEDIA_TYPES = ["tv", "movie"];

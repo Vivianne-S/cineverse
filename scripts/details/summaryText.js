@@ -1,3 +1,4 @@
+// Plockar ut vanlig text ur sammanfattningens HTML innan den visas på sidan.
 import { FALLBACK_SUMMARY } from "./constants.js";
 
 function htmlSummaryToPlainText(html) {

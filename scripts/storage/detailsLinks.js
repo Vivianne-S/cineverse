@@ -1,3 +1,4 @@
+// Bygger detaljlänkar med URLSearchParams så att ID, typ och sökfråga kan läsas tillbaka från URL:en.
 import { normalizeMediaType } from "./mediaTypeStorage.js";
 import { parseSearchQueryString } from "./searchSessionStorage.js";
 

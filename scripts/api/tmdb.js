@@ -1,3 +1,5 @@
+// Läser den lokala TMDB-nyckeln och omvandlar filmsvaren till samma format som korten och detaljsidan använder.
+import { fetchJson } from "./fetchJson.js";
 import { isPositiveInteger } from "../validation.js";
 
 const TMDB_API_BASE = "https://api.themoviedb.org/3";
@@ -40,19 +42,7 @@ async function fetchTmdbJson(path, query = {}) {
 
   const url = `${TMDB_API_BASE}${path}?${params.toString()}`;
 
-  let response;
-  try {
-    response = await fetch(url);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Network request failed";
-    throw new Error(`TMDB network error: ${message}`);
-  }
-
-  if (!response.ok) {
-    throw new Error(`TMDB request failed: ${response.status} ${response.statusText}`);
-  }
-
-  return response.json();
+  return fetchJson(url, "TMDB");
 }
 
 async function getMovieGenreMap() {
@@ -159,62 +149,14 @@ export async function searchMovies(query) {
   return mapMovieResults(data, genreMap);
 }
 
-async function fetchMoviePage(path, page) {
+export async function getPopularMovies(page = 1) {
   if (!Number.isInteger(page) || page < 1) {
     throw new Error("TMDB page must be a positive integer");
   }
 
   const genreMap = await getMovieGenreMap();
-  const data = await fetchTmdbJson(path, { page });
+  const data = await fetchTmdbJson("/movie/popular", { page });
   return mapMovieResults(data, genreMap);
-}
-
-export async function getTopRatedMovies(page = 1) {
-  return fetchMoviePage("/movie/top_rated", page);
-}
-
-export async function getPopularMovies(page = 1) {
-  return fetchMoviePage("/movie/popular", page);
-}
-
-export async function getNowPlayingMovies(page = 1) {
-  return fetchMoviePage("/movie/now_playing", page);
-}
-
-function collectGenresFromMovies(movies) {
-  const genres = new Set();
-
-  if (!Array.isArray(movies)) {
-    return [];
-  }
-
-  movies.forEach((movie) => {
-    if (!Array.isArray(movie.genres)) {
-      return;
-    }
-
-    movie.genres.forEach((genre) => {
-      if (typeof genre === "string" && genre.trim().length > 0) {
-        genres.add(genre.trim());
-      }
-    });
-  });
-
-  return [...genres];
-}
-
-/** Genres that appear on movies we actually load for browse (not the full TMDB genre list). */
-export async function getMovieGenresFromBrowseSample() {
-  const pages = await Promise.all([
-    fetchMoviePage("/movie/popular", 1),
-    fetchMoviePage("/movie/popular", 2),
-    fetchMoviePage("/movie/top_rated", 1),
-    fetchMoviePage("/movie/top_rated", 2),
-    fetchMoviePage("/movie/now_playing", 1),
-    fetchMoviePage("/movie/now_playing", 2),
-  ]);
-
-  return collectGenresFromMovies(pages.flat());
 }
 
 function mapMovieDetail(movie, genreMap) {

@@ -1,3 +1,4 @@
+// Skapar tillfälliga kort som sökningen och katalogen kan visa medan data laddas.
 const DEFAULT_SKELETON_COUNT = 6;
 
 export function removeSkeletonCards(resultsGrid) {

@@ -1,3 +1,4 @@
+// Formulär, omförsök och återställning använder samma sökflöde. Svaret sparas i söktillståndet innan korten ritas.
 import { searchMovies } from "../api/tmdb.js";
 import { searchShows } from "../api/tvmaze.js";
 import { saveSearchMediaMode, saveSearchQuery } from "../storage.js";
@@ -67,6 +68,9 @@ function setSearchLoading(loading, context) {
   }
 
   searchState.isSearchInProgress = loading;
+  for (const button of document.querySelectorAll("button[data-media-mode], #search-back-button")) {
+    button.disabled = loading;
+  }
 
   if (loading) {
     syncBrowseVisibility();
@@ -90,9 +94,12 @@ function setSearchLoading(loading, context) {
   if (retryButton) {
     retryButton.disabled = false;
   }
+  for (const button of document.querySelectorAll("button[data-media-mode], #search-back-button")) {
+    button.disabled = false;
+  }
 }
 
-async function runSearchRequest(query, context) {
+async function runSearchRequest(query) {
   return getMediaMode() === "movies"
     ? searchMovies(query)
     : searchShows(query);
@@ -116,21 +123,23 @@ export async function executeSearch(query, context) {
   clearResultsGrid(context.resultsGrid);
   context.searchInput.value = trimmedQuery;
 
+  // Laddningen ersätter tidigare träffar med skelettkort tills API:t svarar.
   setSearchLoading(true, context);
 
   try {
-    const results = await runSearchRequest(trimmedQuery, context);
+    const results = await runSearchRequest(trimmedQuery);
     searchState.searchResults = results;
     searchState.lastFailedSearchQuery = null;
     searchState.lastSuccessfulSearchQuery = trimmedQuery;
     searchState.hasCompletedSearch = true;
     renderDisplayedResults(context);
+    // Spara den lyckade frågan så att den kan återställas efter ett detaljbesök.
     saveSearchQuery(trimmedQuery);
     saveSearchMediaMode(getMediaMode());
   } catch (error) {
     console.error("Cineverse search failed:", error);
     searchState.lastFailedSearchQuery = trimmedQuery;
-    showSearchApiError(trimmedQuery, context.resultsEmpty, context);
+    showSearchApiError(trimmedQuery, context.resultsEmpty);
     clearResultsGrid(context.resultsGrid);
   } finally {
     setSearchLoading(false, context);

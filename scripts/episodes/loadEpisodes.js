@@ -1,3 +1,4 @@
+// Hämtar seriens avsnitt en gång och lämnar de grupperade säsongerna till avsnittsvyn.
 import { getEpisodes } from "../api/tvmaze.js";
 import { groupEpisodesBySeason } from "./episodeGrouping.js";
 import {

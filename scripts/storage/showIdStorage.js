@@ -1,3 +1,4 @@
+// Validerar titelns ID. Detaljsidan läser URL:en först och använder localStorage om URL:en saknar ID.
 import { STORAGE_KEYS, getLocalStorage } from "./storageKeys.js";
 import { normalizeMediaType, readSelectedMediaType, saveSelectedMediaType } from "./mediaTypeStorage.js";
 

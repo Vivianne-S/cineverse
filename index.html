@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Cineverse — Explore beyond the screen. Search movies and TV shows."
+      content="Cineverse — Search movies and TV shows."
     />
     <title>Cineverse — Search for movies and TV shows.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +19,6 @@
   <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Background -->
   <div class="app-background" aria-hidden="true">
     <div class="app-background__glow app-background__glow--primary"></div>
     <div class="app-background__glow app-background__glow--secondary"></div>
@@ -107,7 +106,7 @@
 
   <div class="app-shell">
     <main id="main-content" class="glass-panel" tabindex="-1">
-      <!-- Search -->
+      <!-- Formulär och filter delas av serie- och filmfliken. -->
       <section id="search" class="search-section" aria-labelledby="search-heading">
         <h1 id="search-heading" class="search-section__heading">
           Search your next favorite TV show
@@ -165,7 +164,7 @@
             </div>
           </div>
           <p class="search-form__filters-hint">
-            Genre list matches the active tab (TV shows or movies) and is built from titles in browse. Name sort applies to the “All …” row and search; Top rated and Latest keep their own order.
+            Genre and sorting apply to loaded titles and search results in the active tab.
           </p>
           <p
             id="search-validation-error"
@@ -191,11 +190,10 @@
         </form>
       </section>
 
-      <div id="search-panel-tv">
-      <!-- TV Shows (TVMaze) -->
-      <section id="results" class="media-section media-section--tv" aria-labelledby="tv-shows-heading">
+      <!-- Samma resultatpanel visar laddning, fel och träffar för båda flikarna. -->
+      <section id="results" class="media-section" aria-labelledby="results-heading">
         <header class="media-section__header">
-          <h2 id="tv-shows-heading" class="media-section__heading">
+          <h2 id="results-heading" class="media-section__heading">
             <span class="media-section__title">
               <svg
                 class="media-section__icon"
@@ -223,7 +221,7 @@
                   stroke-linecap="round"
                 />
               </svg>
-              TV Shows
+              <span id="results-title">TV Shows</span>
             </span>
           </h2>
         </header>
@@ -324,7 +322,7 @@
           id="results-grid"
           class="results-grid"
           role="region"
-          aria-labelledby="tv-shows-heading"
+          aria-labelledby="results-heading"
           aria-live="polite"
           aria-busy="false"
         >
@@ -354,12 +352,13 @@
             </svg>
             <h3 class="results-empty__heading">Your next favorite awaits</h3>
             <p class="results-empty__text">
-              Search for a TV show to start exploring.
+              Enter a title to start exploring.
             </p>
           </div>
         </div>
       </section>
 
+      <!-- Katalogen visar titlar innan en sökning görs. Bara den aktiva flikens katalog visas. -->
       <section id="browse-tv-shows" class="browse-collections" aria-labelledby="browse-collections-heading">
         <h2 id="browse-collections-heading" class="browse-collections__heading">Browse TV shows</h2>
 
@@ -387,264 +386,43 @@
             hidden
           ></p>
         </article>
-
-        <article class="browse-row" aria-labelledby="browse-top-rated-heading">
-          <h3 id="browse-top-rated-heading" class="browse-row__title">Top rated</h3>
-          <div
-            id="browse-top-rated"
-            class="browse-row__track"
-            role="list"
-            aria-live="polite"
-          ></div>
-          <button
-            type="button"
-            id="browse-top-rated-load-more"
-            class="browse-row__load-more"
-            aria-controls="browse-top-rated"
-            hidden
-          >
-            Load more
-          </button>
-          <p
-            class="browse-row__load-more-status"
-            role="status"
-            aria-live="polite"
-            hidden
-          ></p>
-        </article>
-
-        <article class="browse-row" aria-labelledby="browse-latest-heading">
-          <h3 id="browse-latest-heading" class="browse-row__title">Latest</h3>
-          <div
-            id="browse-latest"
-            class="browse-row__track"
-            role="list"
-            aria-live="polite"
-          ></div>
-          <button
-            type="button"
-            id="browse-latest-load-more"
-            class="browse-row__load-more"
-            aria-controls="browse-latest"
-            hidden
-          >
-            Load more
-          </button>
-          <p
-            class="browse-row__load-more-status"
-            role="status"
-            aria-live="polite"
-            hidden
-          ></p>
-        </article>
       </section>
-      </div>
 
-      <div id="search-panel-movies" hidden>
       <section
-        id="movies"
-        class="media-section media-section--movies"
-        aria-labelledby="movies-heading"
+        id="browse-movies"
+        class="browse-collections browse-collections--movies"
+        aria-labelledby="browse-movies-heading"
+        hidden
       >
-        <header class="media-section__header">
-          <h2 id="movies-heading" class="media-section__heading">
-            <span class="media-section__title">
-              <svg
-                class="media-section__icon media-section__icon--film"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <rect
-                  x="3"
-                  y="5"
-                  width="18"
-                  height="14"
-                  rx="2"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                />
-                <path
-                  d="M7 5l2 4M17 5l-2 4M7 19l2-4M17 19l-2-4"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  stroke-linecap="round"
-                />
-              </svg>
-              Movies
-            </span>
-          </h2>
-        </header>
-
-        <div
-          id="movies-loading-message"
-          class="visually-hidden"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <p id="movies-loading-message-text"></p>
-        </div>
-
-        <div id="movies-error-message" class="search-error" hidden>
-          <div class="search-error__alert" role="alert" aria-atomic="true">
-            <div class="search-error__content">
-              <div class="search-error__copy">
-                <h3 class="search-error__heading" id="movies-error-message-heading">
-                  Unable to load movies
-                </h3>
-                <p id="movies-error-message-text" class="search-error__text"></p>
-                <p class="search-error__query">
-                  <span class="search-error__query-label">Last search:</span>
-                  <span id="movies-error-message-query" class="search-error__query-value"></span>
-                </p>
-              </div>
-            </div>
-          </div>
-          <button type="button" id="movies-error-retry-button" class="search-error__retry">
-            <span class="search-error__retry-label">Try again</span>
+        <h2 id="browse-movies-heading" class="browse-collections__heading">Browse movies</h2>
+        <article class="browse-row" aria-labelledby="movies-browse-all-heading">
+          <h3 id="movies-browse-all-heading" class="browse-row__title">All movies</h3>
+          <div
+            id="browse-movies-all"
+            class="browse-row__track"
+            role="list"
+            aria-live="polite"
+          ></div>
+          <button
+            type="button"
+            id="browse-movies-all-load-more"
+            class="browse-row__load-more"
+            aria-controls="browse-movies-all"
+            hidden
+          >
+            Load more
           </button>
-        </div>
-
-        <div
-          id="movies-card-navigation-error"
-          class="card-navigation-error"
-          role="alert"
-          hidden
-        >
-          <p class="card-navigation-error__text"></p>
-        </div>
-
-        <div
-          id="movies-results-grid"
-          class="results-grid"
-          role="region"
-          aria-labelledby="movies-heading"
-          aria-live="polite"
-          aria-busy="false"
-        >
-          <div class="results-empty" id="movies-results-empty">
-            <svg
-              class="results-empty__icon"
-              width="56"
-              height="56"
-              viewBox="0 0 64 64"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M10 18h30l4 8H10V18z"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M10 26v24a4 4 0 004 4h36a4 4 0 004-4V26H10z"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-              <path d="M22 14v8M30 10v12M38 16v6" stroke="currentColor" stroke-width="2" />
-            </svg>
-            <h3 class="results-empty__heading">Your next favorite awaits</h3>
-            <p class="results-empty__text">
-              Search for a movie to start exploring.
-            </p>
-          </div>
-        </div>
-
-        <div
-          id="browse-movies"
-          class="browse-collections browse-collections--movies"
-          aria-labelledby="browse-movies-heading"
-        >
-          <h3 id="browse-movies-heading" class="browse-collections__heading">Browse movies</h3>
-
-          <article class="browse-row" aria-labelledby="movies-browse-all-heading">
-            <h4 id="movies-browse-all-heading" class="browse-row__title">All movies</h4>
-            <div
-              id="browse-movies-all"
-              class="browse-row__track"
-              role="list"
-              aria-live="polite"
-            ></div>
-            <button
-              type="button"
-              id="browse-movies-all-load-more"
-              class="browse-row__load-more"
-              aria-controls="browse-movies-all"
-              hidden
-            >
-              Load more
-            </button>
-            <p
-              class="browse-row__load-more-status"
-              role="status"
-              aria-live="polite"
-              hidden
-            ></p>
-          </article>
-
-          <article class="browse-row" aria-labelledby="movies-browse-top-rated-heading">
-            <h4 id="movies-browse-top-rated-heading" class="browse-row__title">Top rated</h4>
-            <div
-              id="browse-movies-top-rated"
-              class="browse-row__track"
-              role="list"
-              aria-live="polite"
-            ></div>
-            <button
-              type="button"
-              id="browse-movies-top-rated-load-more"
-              class="browse-row__load-more"
-              aria-controls="browse-movies-top-rated"
-              hidden
-            >
-              Load more
-            </button>
-            <p
-              class="browse-row__load-more-status"
-              role="status"
-              aria-live="polite"
-              hidden
-            ></p>
-          </article>
-
-          <article class="browse-row" aria-labelledby="movies-browse-latest-heading">
-            <h4 id="movies-browse-latest-heading" class="browse-row__title">Latest</h4>
-            <div
-              id="browse-movies-latest"
-              class="browse-row__track"
-              role="list"
-              aria-live="polite"
-            ></div>
-            <button
-              type="button"
-              id="browse-movies-latest-load-more"
-              class="browse-row__load-more"
-              aria-controls="browse-movies-latest"
-              hidden
-            >
-              Load more
-            </button>
-            <p
-              class="browse-row__load-more-status"
-              role="status"
-              aria-live="polite"
-              hidden
-            ></p>
-          </article>
-        </div>
+          <p
+            class="browse-row__load-more-status"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+        </article>
       </section>
-      </div>
     </main>
 
-    <!-- Watchlist -->
+    <!-- watchlist.js fyller panelen med de titlar som sparats i webbläsaren. -->
     <aside
       id="watchlist-panel"
       class="watchlist-panel glass-panel"
@@ -712,7 +490,6 @@
     </aside>
   </div>
 
-  <!-- Footer -->
   <footer class="site-footer glass-panel">
     <div class="site-footer__inner">
       <div class="site-footer__top">

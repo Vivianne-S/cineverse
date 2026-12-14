@@ -1,16 +1,17 @@
+// Ritar sökresultat från en array med hjälp av kortmodulen. Vid en tom lista visas relevant text.
 import { createShowCard } from "./showCard.js";
 import { removeSkeletonCards } from "./skeletonCards.js";
 
 const COPY = {
   tv: {
     initialHeading: "Your next favorite awaits",
-    initialText: "Search for a TV show to start exploring.",
+    initialText: "Enter a title to start exploring.",
     noResultsHeading: "No matching shows",
     noResultsText: "Try a different search term or check the spelling.",
   },
   movie: {
     initialHeading: "Your next favorite awaits",
-    initialText: "Search for a movie to start exploring.",
+    initialText: "Enter a title to start exploring.",
     noResultsHeading: "No matching movies",
     noResultsText: "Try a different search term or check the spelling.",
   },
@@ -66,8 +67,7 @@ export function renderResults(shows, resultsGrid, resultsEmpty, options) {
   const resultsKind =
     options && options.resultsKind === "movie" ? "movie" : "tv";
 
-  removeSkeletonCards(resultsGrid);
-  removeResultCards(resultsGrid);
+  clearResultsGrid(resultsGrid);
 
   if (!Array.isArray(shows) || shows.length === 0) {
     updateResultsEmptyState(resultsEmpty, hasSearched, resultsKind);

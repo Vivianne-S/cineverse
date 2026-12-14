@@ -1,3 +1,4 @@
+// Byter listans innehåll när en säsong väljs. Alla säsonger finns redan i minnet.
 import {
   formatEpisodeLabel,
   seasonKeyToButtonLabel,

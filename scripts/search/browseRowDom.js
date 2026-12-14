@@ -1,7 +1,8 @@
+// Ritar katalogradernas kort, laddning och fel och uppdaterar knappen Load more.
 import { createShowCard } from "../render/showCard.js";
 import { createSkeletonCard } from "../render/skeletonCards.js";
 
-export const BROWSE_BATCH_SIZE = 12;
+export const BROWSE_BATCH_SIZE = 14;
 export const BROWSE_SKELETON_COUNT = 6;
 export const BROWSE_LOAD_MORE_LABEL = "Load more";
 export const BROWSE_LOADING_MORE_LABEL = "Loading…";
@@ -44,60 +45,12 @@ export function renderBrowseSkeletonRow(
   }
 }
 
-function getTrackCardIds(track) {
-  const ids = new Set();
-
-  track.querySelectorAll(".show-card[data-show-id]").forEach((card) => {
-    const id = Number.parseInt(card.dataset.showId ?? "", 10);
-
-    if (Number.isInteger(id)) {
-      ids.add(id);
-    }
-  });
-
-  return ids;
-}
-
-export function appendShowCardsToBrowseTrack(track, shows, cardOptions = {}) {
-  if (!track) {
-    return 0;
-  }
-
-  const shownIds = getTrackCardIds(track);
-  let appended = 0;
-
-  shows.forEach((show) => {
-    if (shownIds.has(show.id)) {
-      return;
-    }
-
+export function renderBrowseCards(track, shows, cardOptions) {
+  for (const show of shows) {
     const card = createShowCard(show, cardOptions);
     card.setAttribute("role", "listitem");
     track.append(card);
-    appended += 1;
-  });
-
-  return appended;
-}
-
-export function revealAppendedBrowseCards(track, appendedCount) {
-  if (!track || appendedCount <= 0) {
-    return;
   }
-
-  const cards = track.querySelectorAll(".show-card[data-show-id]");
-  const firstNew = cards[cards.length - appendedCount];
-
-  if (firstNew) {
-    firstNew.scrollIntoView({
-      behavior: "smooth",
-      inline: "start",
-      block: "nearest",
-    });
-    return;
-  }
-
-  track.scrollTo({ left: track.scrollWidth, behavior: "smooth" });
 }
 
 export function setBrowseLoadMoreStatus(row, message) {
@@ -131,12 +84,4 @@ export function setBrowseLoadMoreBusy(button, busy) {
   button.disabled = busy;
   button.setAttribute("aria-busy", busy ? "true" : "false");
   button.textContent = busy ? BROWSE_LOADING_MORE_LABEL : BROWSE_LOAD_MORE_LABEL;
-}
-
-export function countDisplayedBrowseCards(track) {
-  if (!track) {
-    return 0;
-  }
-
-  return track.querySelectorAll(".show-card[data-show-id]").length;
 }

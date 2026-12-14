@@ -11,8 +11,7 @@ export const SEARCH_SKELETON_COUNT = 6;
 export const API_ERROR_DESCRIPTION =
   "We could not load TV shows right now. Please check your connection and try again.";
 
-/** Used only if TV genre sampling fails. */
-export const FALLBACK_TV_GENRE_OPTIONS = [
+export const TV_GENRE_OPTIONS = [
   "Action",
   "Adventure",
   "Animation",
@@ -32,8 +31,7 @@ export const FALLBACK_TV_GENRE_OPTIONS = [
   "Western",
 ];
 
-/** Used only if movie genre sampling fails — no TV-only labels (e.g. Travel). */
-export const FALLBACK_MOVIE_GENRE_OPTIONS = [
+export const MOVIE_GENRE_OPTIONS = [
   "Action",
   "Adventure",
   "Animation",

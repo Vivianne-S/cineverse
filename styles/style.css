@@ -1,4 +1,4 @@
-/* Colors */
+/* Gemensamma värden för färger, avstånd, text och glas. details.css återanvänder dem. */
 :root {
   --color-bg: #08060f;
   --color-surface: #151020;
@@ -32,7 +32,6 @@
   --glass-fallback-bg: var(--color-surface);
   --glass-fallback-bg-strong: var(--color-surface-elevated);
 
-  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -63,7 +62,6 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
 
-  /* Typography */
   --font-heading: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -85,7 +83,6 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* Layout */
   --content-max-width: 100rem;
   --nav-button-size: 3rem;
   --watchlist-panel-width: 22rem;
@@ -97,7 +94,7 @@
   );
 }
 
-/* Safari / older browsers: solid glass if backdrop-filter is missing */
+/* Använd en mörk bakgrund när webbläsaren saknar stöd för att göra bakgrunden bakom glaset suddig. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass-bg: var(--glass-fallback-bg);
@@ -105,7 +102,7 @@
   }
 }
 
-/* Accessibility */
+/* Respektera användarens inställning för minskad rörelse. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -117,7 +114,6 @@
   }
 }
 
-/* Base styles */
 *,
 *::before,
 *::after {
@@ -223,7 +219,6 @@ p {
   text-wrap: pretty;
 }
 
-/* Keep native hidden behavior consistent */
 [hidden] {
   display: none !important;
 }
@@ -269,7 +264,6 @@ p {
   transform: translateY(0);
 }
 
-/* Background — body is transparent so fixed art shows; content stacks above */
 body > .app-shell,
 body > .site-footer {
   position: relative;
@@ -521,20 +515,7 @@ body > .details-header {
   }
 
   .browse-row__track {
-    display: flex;
-    flex-wrap: wrap;
-    overflow-x: visible;
     gap: var(--space-3);
-    padding-bottom: 0;
-    scroll-snap-type: none;
-  }
-
-  .browse-row__track .show-card,
-  .browse-row__track .show-card--skeleton {
-    flex: 1 1 calc(50% - var(--space-2));
-    max-width: calc(50% - var(--space-2));
-    min-width: min(100%, 9.5rem);
-    scroll-snap-align: unset;
   }
 
   .browse-row__load-more {
@@ -578,10 +559,8 @@ body > .details-header {
     white-space: nowrap;
   }
 
-  .browse-row__track .show-card,
-  .browse-row__track .show-card--skeleton {
-    flex: 1 1 100%;
-    max-width: 100%;
+  .browse-row__track {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -618,7 +597,6 @@ body > .details-header {
   pointer-events: none;
 }
 
-/* Background */
 .app-background {
   position: fixed;
   inset: 0;
@@ -632,12 +610,11 @@ body > .details-header {
   background-repeat: no-repeat;
 }
 
-/* Empty markup kept for structure; image is the background */
 .app-background__glow {
   display: none;
 }
 
-/* Glass panels */
+/* Glaseffekten delas av flera paneler. Före- och efterlagren målar kant och reflexer bakom innehållet. */
 .glass-panel,
 .glass-surface {
   position: relative;
@@ -693,7 +670,6 @@ body > .details-header {
     inset 0 -14px 28px rgba(59, 130, 246, 0.09);
 }
 
-/* Gradient border (mask leaves only the edge visible) */
 .glass-panel::before,
 .glass-surface::before {
   content: "";
@@ -728,7 +704,6 @@ body > .details-header {
   z-index: 0;
 }
 
-/* Highlights limited to edges so text stays clear */
 .glass-panel::after,
 .glass-surface::after {
   content: "";
@@ -767,14 +742,12 @@ body > .details-header {
   z-index: 1;
 }
 
-/* Light text shadow on busy background areas */
 .glass-panel :where(h1, h2, h3, h4, p, label, legend, li),
 .glass-surface :where(h2, h3, p) {
   text-shadow: 0 1px 3px rgba(8, 6, 15, 0.72);
 }
 
 
-/* Dashboard layout */
 #main-content,
 #watchlist-panel,
 #search,
@@ -811,7 +784,6 @@ body > .details-header {
   }
 }
 
-/* Navigation */
 .nav-list {
   display: flex;
   flex-direction: row;
@@ -898,7 +870,6 @@ button.nav-link {
     0 0 16px rgba(34, 211, 238, 0.2);
 }
 
-/* Narrow mobile */
 @media (max-width: 23.99rem) {
   .app-shell {
     gap: var(--space-4);
@@ -925,7 +896,6 @@ button.nav-link {
   }
 }
 
-/* Tablet layout */
 @media (min-width: 48rem) {
   .app-shell {
     gap: var(--space-6);
@@ -933,7 +903,6 @@ button.nav-link {
   }
 }
 
-/* Collapsible watchlist — mobile & tablet drawer */
 @media (max-width: 74.99rem) {
   .watchlist-panel.glass-panel {
     position: fixed;
@@ -964,7 +933,6 @@ button.nav-link {
   }
 }
 
-/* Desktop layout */
 @media (min-width: 75rem) {
   .app-shell {
     gap: var(--space-8);
@@ -999,7 +967,6 @@ button.nav-link {
   }
 }
 
-/* Tablet layout */
 @media (min-width: 48rem) and (max-width: 74.99rem) {
   .media-section__header {
     align-items: center;
@@ -1012,7 +979,7 @@ button.nav-link {
   }
 }
 
-/* Browse collections (horizontal rails) */
+/* Katalogen använder korten från sökningen och växer när användaren väljer Load more. */
 .browse-collections {
   margin-top: var(--space-10);
   min-width: 0;
@@ -1039,29 +1006,25 @@ button.nav-link {
   margin-bottom: 0;
 }
 
-.browse-row__title {
+.browse-row__title,
+.results-empty__heading {
   margin-bottom: var(--space-3);
   font-size: var(--text-lg);
   font-weight: var(--font-weight-semibold);
 }
 
 .browse-row__track {
-  display: flex;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
   align-items: stretch;
   gap: var(--space-4);
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
+  min-width: 0;
 }
 
 .browse-row__track .show-card,
 .browse-row__track .show-card--skeleton {
-  flex: 0 0 min(11rem, 72vw);
-  max-width: 12rem;
-  align-self: stretch;
-  scroll-snap-align: start;
+  width: 100%;
+  max-width: none;
 }
 
 .browse-row__load-more {
@@ -1104,7 +1067,7 @@ button.nav-link {
 }
 
 .browse-row__empty {
-  flex: 1 1 auto;
+  grid-column: 1 / -1;
   padding: var(--space-6);
   font-size: var(--text-sm);
   color: var(--color-lavender);
@@ -1115,24 +1078,7 @@ button.nav-link {
   color: var(--color-text);
 }
 
-.browse-row__track--placeholder {
-  display: flex;
-  align-items: center;
-  min-height: 5.5rem;
-  padding: var(--space-4) var(--space-5);
-  overflow: hidden;
-  background: var(--glass-bg);
-  border: 1px dashed rgba(217, 70, 239, 0.35);
-  border-radius: var(--radius-lg);
-}
-
-.browse-row__soon {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-lavender);
-}
-
-/* Search */
+/* Sökformuläret delas av film och TV. Stilarna visar bland annat fokus, validering och vänteläge. */
 .search-section {
   margin-top: 0;
   min-width: 0;
@@ -1286,12 +1232,12 @@ button.nav-link {
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.search-form__submit:not(:disabled):hover {
+.search-form__submit:not(:disabled):hover,
+.search-error__retry:not(:disabled):hover {
   filter: brightness(1.08);
   box-shadow: var(--glow-pink), 0 0 20px rgba(217, 70, 239, 0.35);
 }
 
-/* Safari paints disabled buttons with native styling unless appearance is reset */
 button.search-form__submit:disabled {
   cursor: not-allowed;
   opacity: 1;
@@ -1300,17 +1246,11 @@ button.search-form__submit:disabled {
   box-shadow: var(--glow-pink);
 }
 
-/* Media sections (TV Shows, Movies) */
 .media-section {
-  margin-top: var(--space-12);
+  margin-top: var(--space-8);
   min-width: 0;
 }
 
-.media-section--tv {
-  margin-top: var(--space-8);
-}
-
-/* Shared back control (details + search results) */
 .details-header__back {
   display: inline-flex;
   align-items: center;
@@ -1335,10 +1275,6 @@ button.details-header__back {
   outline-offset: 3px;
 }
 
-#search-panel-movies .media-section--movies {
-  margin-top: var(--space-8);
-}
-
 .media-section__header {
   display: flex;
   flex-wrap: wrap;
@@ -1359,31 +1295,11 @@ button.details-header__back {
   gap: var(--space-3);
 }
 
-.media-section__icon {
+.media-section__icon,
+.watchlist-panel__title-icon {
   flex-shrink: 0;
   color: var(--color-neon-pink);
   filter: drop-shadow(0 0 8px rgba(255, 45, 170, 0.35));
-}
-
-.media-section__icon--film {
-  color: #c4b5fd;
-  filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.35));
-}
-
-.media-section__controls {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
-  min-width: min(100%, 20rem);
-}
-
-.media-section__control {
-  flex: 1 1 9.5rem;
-  max-width: 14rem;
-  min-width: min(100%, 9.5rem);
 }
 
 .media-section__select {
@@ -1429,34 +1345,6 @@ button.details-header__back {
     var(--shadow-soft),
     inset 0 0 0 1px rgba(233, 213, 255, 0.1),
     0 0 16px rgba(255, 45, 170, 0.12);
-}
-
-.state-message {
-  margin-top: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-sm);
-}
-
-.state-message--loading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  color: var(--color-text);
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  -webkit-backdrop-filter: blur(var(--blur-subtle)) saturate(1.35);
-  backdrop-filter: blur(var(--blur-subtle)) saturate(1.35);
-}
-
-.state-message--loading::before {
-  content: "";
-  flex-shrink: 0;
-  width: 2.5rem;
-  height: 3px;
-  background: var(--gradient-brand);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--glow-pink);
 }
 
 .search-error {
@@ -1559,11 +1447,6 @@ button.details-header__back {
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.search-error__retry:not(:disabled):hover {
-  filter: brightness(1.08);
-  box-shadow: var(--glow-pink), 0 0 20px rgba(217, 70, 239, 0.35);
-}
-
 .search-error__retry:focus-visible {
   outline: 2px solid var(--color-cyan);
   outline-offset: 3px;
@@ -1604,7 +1487,7 @@ button.details-header__back {
   grid-column: 1 / -1;
 }
 
-/* TV show result cards (Neon Liquid Glass) */
+/* Resultat och katalog använder samma kortstil. Skelettkorten längre ner efterliknar kortens storlek. */
 .show-card {
   display: flex;
   flex-direction: column;
@@ -1771,7 +1654,6 @@ button.details-header__back {
   margin: 0;
 }
 
-/* Skeleton loading cards (decorative; aria-hidden in DOM) */
 .show-card--skeleton {
   pointer-events: none;
   cursor: default;
@@ -1904,12 +1786,6 @@ button.details-header__back {
   filter: drop-shadow(0 0 14px rgba(255, 45, 170, 0.35));
 }
 
-.results-empty__heading {
-  margin-bottom: var(--space-3);
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-semibold);
-}
-
 .results-empty__text {
   max-width: 28rem;
   color: var(--color-lavender);
@@ -1935,18 +1811,9 @@ button.details-header__back {
     margin-top: var(--space-10);
   }
 
-  .media-section__controls {
-    width: 100%;
-    justify-content: stretch;
-  }
-
-  .media-section__control {
-    flex: 1 1 calc(50% - var(--space-2));
-    max-width: none;
-  }
 }
 
-/* Watchlist panel */
+/* Bevakningslistan får sitt innehåll från watchlist.js. Stilarna hanterar både tom lista och sparade titlar. */
 .watchlist-panel__header-actions {
   display: flex;
   flex-shrink: 0;
@@ -2000,12 +1867,6 @@ button.details-header__back {
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-}
-
-.watchlist-panel__title-icon {
-  flex-shrink: 0;
-  color: var(--color-neon-pink);
-  filter: drop-shadow(0 0 8px rgba(255, 45, 170, 0.35));
 }
 
 .watchlist-panel__title {
@@ -2093,7 +1954,6 @@ button.details-header__back {
   color: var(--color-text-muted);
 }
 
-/* Filled later via createElement — list stays hidden until JS adds items */
 .watchlist-panel__list {
   display: flex;
   flex-direction: column;
@@ -2193,7 +2053,6 @@ button.details-header__back {
   outline-offset: 2px;
 }
 
-/* Footer */
 .site-footer {
   width: min(100%, var(--content-max-width));
   min-width: 0;
@@ -2273,12 +2132,6 @@ button.details-header__back {
 
 .site-footer__attribution {
   font-size: var(--text-sm);
-}
-
-.site-footer__attribution--placeholder {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  line-height: var(--line-height-body);
 }
 
 .site-footer__link {

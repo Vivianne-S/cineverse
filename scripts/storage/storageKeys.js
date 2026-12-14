@@ -1,3 +1,4 @@
+// Samlar lagringsnycklar och hanterar åtkomst till lagring när webbläsaren kan blockera den.
 export const STORAGE_KEYS = {
   SELECTED_SHOW_ID: "cineverse.selectedShowId",
   SELECTED_MEDIA_TYPE: "cineverse.selectedMediaType",

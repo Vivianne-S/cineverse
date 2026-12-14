@@ -1,9 +1,8 @@
-import {
-  FALLBACK_EPISODE_NAME,
-  FALLBACK_EPISODE_NUMBER,
-  FALLBACK_SEASON,
-  UNKNOWN_SEASON_KEY,
-} from "./constants.js";
+// Grupperar avsnitten efter säsong och bygger etiketter som S1E1 Pilot utifrån uppgifterna från API:t.
+const UNKNOWN_SEASON_KEY = "unknown";
+const FALLBACK_SEASON = "No season";
+const FALLBACK_EPISODE_NUMBER = "No episode number";
+const FALLBACK_EPISODE_NAME = "No episode title";
 
 export function getSeasonKey(episode) {
   if (Number.isInteger(episode.season)) {

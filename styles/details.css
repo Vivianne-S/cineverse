@@ -1,5 +1,3 @@
-/* Cineverse TV show details page — cinematic neon liquid glass layout.
-   Reuses design tokens and .glass-panel / .glass-surface from styles/style.css. */
 
 .details-page {
   position: relative;
@@ -56,6 +54,7 @@
   margin: 0;
 }
 
+/* Detaljvyn återanvänder glaspanelen och färgvärdena från style.css. */
 .show-details.glass-panel {
   padding: var(--space-6);
 }
@@ -66,6 +65,7 @@
   }
 }
 
+/* Poster och grunduppgifter ligger i samma del och får fler kolumner på bredare skärmar. */
 .show-details__hero {
   display: grid;
   grid-template-columns: minmax(6.75rem, 10.5rem) minmax(0, 1fr);
@@ -280,6 +280,7 @@
   outline-offset: 3px;
 }
 
+/* Metadata och avsnitt har egna laddnings- och felmeddelanden med gemensamt utseende. */
 .show-details__loading,
 .show-details__error,
 .episodes__loading,

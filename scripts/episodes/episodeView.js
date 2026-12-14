@@ -1,9 +1,10 @@
-import {
-  EMPTY_MESSAGE,
-  ERROR_MESSAGE,
-  LOADING_MESSAGE,
-} from "./constants.js";
+// Växlar mellan laddning, fel, tom lista och avsnitt för den aktuella serien.
 import { renderEpisodesForSelectedSeason } from "./render.js";
+
+const LOADING_MESSAGE = "Loading episodes…";
+const ERROR_MESSAGE =
+  "We could not load episodes right now. Please check your connection and try again.";
+const EMPTY_MESSAGE = "No episodes are listed for this show.";
 
 export function setEpisodeLoading(loading, elements) {
   if (elements.loading) {
@@ -37,6 +38,16 @@ export function setEpisodeLoading(loading, elements) {
   }
 }
 
+function clearEpisodeList(elements) {
+  if (elements.seasonNav) {
+    elements.seasonNav.hidden = true;
+    elements.seasonNav.replaceChildren();
+  }
+  if (elements.episodeList) {
+    elements.episodeList.replaceChildren();
+  }
+}
+
 export function showEpisodeError(elements, message = ERROR_MESSAGE) {
   if (elements.errorText) {
     elements.errorText.textContent = message;
@@ -47,13 +58,7 @@ export function showEpisodeError(elements, message = ERROR_MESSAGE) {
   if (elements.empty) {
     elements.empty.hidden = true;
   }
-  if (elements.seasonNav) {
-    elements.seasonNav.hidden = true;
-    elements.seasonNav.replaceChildren();
-  }
-  if (elements.episodeList) {
-    elements.episodeList.replaceChildren();
-  }
+  clearEpisodeList(elements);
 }
 
 export function showEpisodeEmpty(elements) {
@@ -64,13 +69,7 @@ export function showEpisodeEmpty(elements) {
   if (elements.error) {
     elements.error.hidden = true;
   }
-  if (elements.seasonNav) {
-    elements.seasonNav.hidden = true;
-    elements.seasonNav.replaceChildren();
-  }
-  if (elements.episodeList) {
-    elements.episodeList.replaceChildren();
-  }
+  clearEpisodeList(elements);
 }
 
 export function showEpisodeSuccess(elements, groupedEpisodes) {

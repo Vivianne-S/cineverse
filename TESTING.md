@@ -95,7 +95,7 @@ The project owner confirmed **responsive layout and composition** at these width
 | `#error-message` | Glass API error panel; `role="alert"` on `.search-error__alert`; **Try again** outside alert |
 | `#error-retry-button` | Explicit retry → `executeSearch(lastFailedSearchQuery)` |
 | `#results-grid` / `#results-empty` | Card grid; persistent empty state node |
-| `#search-panel-movies` / `#browse-movies` | Movies mode results + browse rows (TMDB) |
+| `#results-grid` / `#browse-movies` | Movies mode results + browse rows (TMDB) |
 | `#watchlist-panel` / `#watchlist-toggle` | Collapsible watchlist (persisted list) |
 | `#watchlist-list` | Dynamic watchlist items from `localStorage` |
 
@@ -185,7 +185,7 @@ Eight commits on `feature/tv-show-search` from `f257f05` through `8ccde3f`. See 
 | Responsive card grid | **Simulated** — viewport widths 320, 390, 1024 in browser emulation |
 | Collapsible watchlist | **Partially verified** — toggle markup and CSS; full keyboard/owner pass **pending** |
 | TV Shows section + genre/sort controls | **Verified** — `#tv-genre-select`, `#sort-select` enabled; logic in `scripts/search/` |
-| Movies mode (extension) | **Implemented** — `#search-panel-movies`, TMDB browse; early scaffold rows below are historical |
+| Movies mode (extension) | **Implemented** — shared `#results-grid`, TMDB browse; early scaffold rows below are historical |
 | Syntax / whitespace | **Verified** — `node --check` on all `scripts/**/*.js` barrels and submodules; `git diff --check` clean at HEAD |
 | Credentials / debug noise | **Verified** — no secrets tracked; no `console.log` debug in `scripts/` |
 

@@ -1,3 +1,4 @@
+// Rensar sökningen och dess felmeddelanden så att katalogen för den aktiva fliken kan visas igen.
 import { clearSearchQuery } from "../storage.js";
 import { getSearchContext } from "./searchContext.js";
 import {
@@ -5,7 +6,7 @@ import {
   hideSearchApiError,
   hideValidationError,
 } from "./searchErrors.js";
-import { clearResultsGrid, renderResults } from "../render/resultsGrid.js";
+import { renderResults } from "../render/resultsGrid.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { scrollToSearchSection, updateSearchHash } from "./scroll.js";
 import { searchState, resetSearchOutcome } from "./searchState.js";
@@ -24,35 +25,7 @@ export function returnToBrowse(context) {
   hideValidationError(context.searchInput);
 
   context.searchInput.value = "";
-
-  const grids = [
-    {
-      grid: context.resultsGrid,
-      empty: context.resultsEmpty,
-    },
-    {
-      grid: document.getElementById("results-grid"),
-      empty: document.getElementById("results-empty"),
-    },
-    {
-      grid: document.getElementById("movies-results-grid"),
-      empty: document.getElementById("movies-results-empty"),
-    },
-  ];
-
-  grids.forEach((entry) => {
-    if (!entry.grid || !entry.empty) {
-      return;
-    }
-
-    clearResultsGrid(entry.grid);
-    const resultsKind =
-      entry.grid.id === "movies-results-grid" ? "movie" : "tv";
-    renderResults([], entry.grid, entry.empty, {
-      hasSearched: false,
-      resultsKind,
-    });
-  });
+  renderResults([], context.resultsGrid, context.resultsEmpty, { hasSearched: false });
 
   syncBrowseVisibility();
 }

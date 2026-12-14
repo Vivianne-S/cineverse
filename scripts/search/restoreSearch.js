@@ -1,3 +1,4 @@
+// När Discover visas igen avgör pageshow om vi kan återanvända resultaten eller behöver köra sökningen igen.
 import {
   clearSearchRestorePending,
   consumeSearchRestorePending,
@@ -7,7 +8,7 @@ import {
 } from "../storage.js";
 import { getSearchContext } from "./searchContext.js";
 import { isSearchApiErrorVisible } from "./searchErrors.js";
-import { loadGenreFilterOptionsAndRefreshBrowse } from "./genreFilterOptions.js";
+import { updateGenreFilter } from "./genreFilterOptions.js";
 import { mediaModeState, syncMediaModeUi, getMediaMode } from "./mediaMode.js";
 import { syncBrowseVisibility } from "./browseVisibility.js";
 import { executeSearch, renderDisplayedResults } from "./search.js";
@@ -89,9 +90,7 @@ async function handleSearchPageShow(searchForm) {
   }
 
   restoreSearchMediaMode();
-  void loadGenreFilterOptionsAndRefreshBrowse(getMediaMode(), {
-    preserveSelection: false,
-  });
+  updateGenreFilter(getMediaMode());
 
   const context = getSearchContext(searchForm);
   if (!context) {
@@ -114,6 +113,7 @@ async function handleSearchPageShow(searchForm) {
     return;
   }
 
+  // Förbruka flaggan innan en ny sökning startar, så att den bara återställs en gång.
   if (!consumeSearchRestorePending()) {
     return;
   }
