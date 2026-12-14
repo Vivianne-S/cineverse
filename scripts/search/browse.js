@@ -112,7 +112,7 @@ export function initBrowseCollections() {
 
 export function initBrowseMovies() {
   movieRow = initBrowseRow("browse-movies-all", getPopularMovies, 1,
-    "Could not load movies from TMDB. Check your API key in config.js.");
+    "Could not load movies from TMDB. Check the TMDB configuration.");
 }
 
 export function refreshTvBrowseFromFilters() {

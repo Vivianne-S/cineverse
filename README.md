@@ -4,6 +4,10 @@
 
 Cineverse is a discovery guide for TV shows and movies, built for the JavaScript 1 course. The core series guide uses TVMaze. Movies are an instructor-approved extension powered by TMDB. The interface uses responsive Neon Liquid Glass styling with the same visual identity on Discover and the details page.
 
+## Live on Netlify
+
+Cineverse is hosted on Netlify. The site deploys from the `main` branch. TV shows use TVMaze directly, and the hosted Movies tab uses a Netlify Function for TMDB.
+
 ## Run locally
 
 1. Open the project root in VS Code and start Live Server, or run `python3 -m http.server 8765` from the project root and open <http://localhost:8765>.
@@ -11,6 +15,10 @@ Cineverse is a discovery guide for TV shows and movies, built for the JavaScript
 3. To enable **Movies**, copy `scripts/config.example.js` to `scripts/config.js` and replace `YOUR_TMDB_API_KEY_HERE` with your own TMDB v3 API key. Git ignores `scripts/config.js`. [TMDB API settings](https://www.themoviedb.org/settings/api)
 
 Use a local HTTP server so the browser can load the JavaScript modules. If the TMDB key is missing or invalid, the movie view shows an error. When sharing the project, include the example configuration and keep your local key out of the archive.
+
+## Deploy to Netlify
+
+Set the publish directory to `.` and leave the build command empty. Netlify deploys the movie endpoint in `netlify/functions/movies.mjs` from its default functions directory. Add `TMDB_API_KEY` as a secret environment variable available to Functions, then redeploy. The hosted film tab requests the Netlify endpoint, which sends the key to TMDB from the server. Keep `scripts/config.js` for local development.
 
 ## What you can do
 

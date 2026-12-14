@@ -6,7 +6,7 @@ export const SEARCHING_BUTTON_LABEL = "Searching...";
 export const LOADING_STATUS_MESSAGE = "Searching for TV shows…";
 export const MOVIE_LOADING_STATUS_MESSAGE = "Searching for movies…";
 export const MOVIE_API_ERROR_DESCRIPTION =
-  "We could not load movies from TMDB. Check your connection and scripts/config.js.";
+  "We could not load movies from TMDB. Check your connection and the TMDB configuration.";
 export const SEARCH_SKELETON_COUNT = 6;
 export const API_ERROR_DESCRIPTION =
   "We could not load TV shows right now. Please check your connection and try again.";

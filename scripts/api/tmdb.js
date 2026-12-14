@@ -1,4 +1,4 @@
-// Läser den lokala TMDB-nyckeln och omvandlar filmsvaren till samma format som korten och detaljsidan använder.
+// Hämtar filmdata via Netlify online och med lokal konfiguration under utveckling.
 import { fetchJson } from "./fetchJson.js";
 import { isPositiveInteger } from "../validation.js";
 
@@ -31,18 +31,17 @@ async function readTmdbApiKey() {
 }
 
 async function fetchTmdbJson(path, query = {}) {
-  const apiKey = await readTmdbApiKey();
-  const params = new URLSearchParams({ api_key: apiKey, language: "en-US" });
+  const params = new URLSearchParams(query);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 
-  Object.entries(query).forEach(([name, value]) => {
-    if (value !== undefined && value !== null && String(value).length > 0) {
-      params.set(name, String(value));
-    }
-  });
+  if (local) {
+    params.set("api_key", await readTmdbApiKey());
+    params.set("language", "en-US");
+    return fetchJson(`${TMDB_API_BASE}${path}?${params}`, "TMDB");
+  }
 
-  const url = `${TMDB_API_BASE}${path}?${params.toString()}`;
-
-  return fetchJson(url, "TMDB");
+  params.set("path", path);
+  return fetchJson(`/.netlify/functions/movies?${params}`, "TMDB");
 }
 
 async function getMovieGenreMap() {
@@ -56,6 +55,9 @@ async function getMovieGenreMap() {
         }
       });
       return map;
+    }).catch((error) => {
+      genreMapPromise = null;
+      throw error;
     });
   }
 
