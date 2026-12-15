@@ -7,6 +7,7 @@ Cineverse is a discovery guide for TV shows and movies, built for the JavaScript
 ## Live on Netlify
 
 Cineverse is hosted on Netlify. The site deploys from the `main` branch. TV shows use TVMaze directly, and the hosted Movies tab uses a Netlify Function for TMDB.
+https://cineverse-vivianne.netlify.app/#search
 
 ## Run locally
 
