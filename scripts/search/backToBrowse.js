@@ -1,5 +1,6 @@
 // Rensar sökningen och dess felmeddelanden så att katalogen för den aktiva fliken kan visas igen.
 import { clearSearchQuery } from "../storage.js";
+import { refreshBrowseFromActiveFilters } from "./genreFilterOptions.js";
 import { getSearchContext } from "./searchContext.js";
 import {
   hideCardNavigationError,
@@ -28,6 +29,7 @@ export function returnToBrowse(context) {
   renderResults([], context.resultsGrid, context.resultsEmpty, { hasSearched: false });
 
   syncBrowseVisibility();
+  refreshBrowseFromActiveFilters();
 }
 
 export function exitSearchResultsView(options = {}) {

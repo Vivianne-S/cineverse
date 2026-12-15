@@ -19,12 +19,21 @@ export default async function movies(request) {
     }
     upstreamParams.set("query", query);
     upstreamParams.set("include_adult", "false");
-  } else if (path === "/movie/popular") {
+  } else if (path === "/movie/popular" || path === "/discover/movie") {
     const page = Number(params.get("page") ?? 1);
     if (!Number.isInteger(page) || page < 1 || page > 500) {
       return Response.json({ error: "Invalid movie page." }, { status: 400 });
     }
     upstreamParams.set("page", String(page));
+    if (path === "/discover/movie") {
+      const genreId = params.get("with_genres") ?? "";
+      if (!/^[1-9]\d*$/.test(genreId)) {
+        return Response.json({ error: "Invalid movie genre." }, { status: 400 });
+      }
+      upstreamParams.set("with_genres", genreId);
+      upstreamParams.set("include_adult", "false");
+      upstreamParams.set("sort_by", "popularity.desc");
+    }
   } else if (path !== "/genre/movie/list" && !/^\/movie\/[1-9]\d*$/.test(path)) {
     return Response.json({ error: "Unknown movie route." }, { status: 404 });
   }

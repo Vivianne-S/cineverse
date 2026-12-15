@@ -11,13 +11,17 @@ import {
   setBrowseLoadMoreBusy,
   setBrowseLoadMoreStatus,
 } from "./browseRowDom.js";
-import { applyGenreAndSort } from "./resultControls.js";
+import { applyGenreAndSort, getSelectedGenreValue } from "./resultControls.js";
 import { showCardNavigationError } from "./searchErrors.js";
 
 const MAX_PAGES_PER_LOAD = 25;
 
 let tvRow;
 let movieRow;
+
+function isCurrentRow(row) {
+  return row === tvRow || row === movieRow;
+}
 
 function renderRow(row) {
   const matches = applyGenreAndSort(row.items);
@@ -56,21 +60,31 @@ async function loadMore(row) {
   try {
     for (
       let page = 0;
-      page < MAX_PAGES_PER_LOAD && !row.exhausted &&
+      page < MAX_PAGES_PER_LOAD && isCurrentRow(row) && !row.exhausted &&
       applyGenreAndSort(row.items).length < row.displayLimit;
       page += 1
     ) {
       await fetchNextPage(row);
     }
 
+    if (!isCurrentRow(row)) {
+      return;
+    }
+
     const added = renderRow(row) - previousCount;
     setBrowseLoadMoreStatus(row, added > 0 ? `Loaded ${added} more.` : "No more matching titles found.");
   } catch {
+    if (!isCurrentRow(row)) {
+      return;
+    }
+
     row.displayLimit = previousLimit;
     renderRow(row);
     setBrowseLoadMoreStatus(row, "Could not load more. Try again.");
   } finally {
-    setBrowseLoadMoreBusy(row.button, false);
+    if (isCurrentRow(row)) {
+      setBrowseLoadMoreBusy(row.button, false);
+    }
   }
 }
 
@@ -93,26 +107,43 @@ function initBrowseRow(id, fetchPage, firstPage, loadError) {
     ready: false,
   };
 
+  button.hidden = true;
+  setBrowseLoadMoreBusy(button, false);
+  setBrowseLoadMoreStatus(row, "");
   renderBrowseSkeletonRow(track);
   fetchNextPage(row)
     .then(() => {
+      if (!isCurrentRow(row)) {
+        return;
+      }
       row.ready = true;
       renderRow(row);
     })
-    .catch(() => renderBrowseTrackError(track, loadError));
-
-  button.addEventListener("click", () => void loadMore(row));
+    .catch(() => {
+      if (isCurrentRow(row)) {
+        renderBrowseTrackError(track, loadError);
+      }
+    });
   return row;
 }
 
 export function initBrowseCollections() {
   tvRow = initBrowseRow("browse-all-tv", getShowsPage, 0,
     "Could not load TV shows. Try searching instead.");
+  tvRow?.button.addEventListener("click", () => void loadMore(tvRow));
+}
+
+function loadMovieCatalog(genre) {
+  movieRow = initBrowseRow("browse-movies-all", (page) => getPopularMovies(page, genre), 1,
+    "Could not load movies from TMDB. Try changing the genre or searching instead.");
+  if (movieRow) {
+    movieRow.genre = genre;
+  }
 }
 
 export function initBrowseMovies() {
-  movieRow = initBrowseRow("browse-movies-all", getPopularMovies, 1,
-    "Could not load movies from TMDB. Check the TMDB configuration.");
+  loadMovieCatalog("all");
+  movieRow?.button.addEventListener("click", () => void loadMore(movieRow));
 }
 
 export function refreshTvBrowseFromFilters() {
@@ -123,6 +154,12 @@ export function refreshTvBrowseFromFilters() {
 }
 
 export function refreshMovieBrowseFromFilters() {
+  const genre = getSelectedGenreValue();
+  if (movieRow && movieRow.genre !== genre) {
+    loadMovieCatalog(genre);
+    return;
+  }
+
   if (movieRow?.ready) {
     setBrowseLoadMoreStatus(movieRow, "");
     renderRow(movieRow);

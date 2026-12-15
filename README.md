@@ -23,7 +23,7 @@ Set the publish directory to `.` and leave the build command empty. Netlify depl
 ## What you can do
 
 - **Discover.** Each mode has one catalog row with **Load more**. The first titles appear without submitting a search. Both modes use the same search form, result grid, loading state, and error panel.
-- **Filter and sort.** The genre menu has a fixed list for each media mode. Sort by **Name (A–Ö)** or **Högsta betyg först**. Missing ratings sort last and a rating of `0` is valid. These controls operate on loaded titles without making API requests. **Load more** can fetch more catalog titles.
+- **Filter and sort.** The genre menu has a fixed list for each media mode. Sort by **Name (A–Ö)** or **Högsta betyg först**. Missing ratings sort last and a rating of `0` is valid. Search results and the TV catalog are filtered from loaded titles. Choosing a genre in the movie catalog loads that genre from TMDB. Sorting uses the loaded titles, and **Load more** can fetch more catalog titles.
 - **Open a title.** TV details include poster, metadata, summary and episodes. The episode list has its own loading, empty and error states. Switching seasons reuses the episodes already loaded. Movie details use the same page and omit the episodes section.
 - **Save titles.** Add a TV show or movie to **My Watchlist** from its details page. Remove it from the details page or the Discover watchlist. The list persists across reloads in `localStorage`. Duplicate entries are prevented using both media type and ID.
 

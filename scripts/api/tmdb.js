@@ -151,13 +151,32 @@ export async function searchMovies(query) {
   return mapMovieResults(data, genreMap);
 }
 
-export async function getPopularMovies(page = 1) {
+export async function getPopularMovies(page = 1, genre = "all") {
   if (!Number.isInteger(page) || page < 1) {
     throw new Error("TMDB page must be a positive integer");
   }
 
+  if (page > 500) {
+    return [];
+  }
+
   const genreMap = await getMovieGenreMap();
-  const data = await fetchTmdbJson("/movie/popular", { page });
+  if (genre === "all") {
+    const data = await fetchTmdbJson("/movie/popular", { page });
+    return mapMovieResults(data, genreMap);
+  }
+
+  const match = [...genreMap].find(([, name]) => name === genre);
+  if (!match) {
+    return [];
+  }
+  const [genreId] = match;
+  const data = await fetchTmdbJson("/discover/movie", {
+    page,
+    with_genres: genreId,
+    include_adult: "false",
+    sort_by: "popularity.desc",
+  });
   return mapMovieResults(data, genreMap);
 }
 
